@@ -15,7 +15,7 @@ services:
       - name: auth-route
         paths:
           - /auth/v1
-        strip_path: false
+        strip_path: true
 
   # ---- REST API (PostgREST) ----
   - name: supabase-rest
@@ -24,7 +24,7 @@ services:
       - name: rest-route
         paths:
           - /rest/v1
-        strip_path: false
+        strip_path: true
 
   # ---- Storage API ----
   - name: supabase-storage

@@ -1,8 +1,11 @@
-// Minimal main service for Edge Runtime.
-// Serves as the required entry point for the edge-runtime Docker container.
-// Individual edge functions are deployed via the management API.
+import { handler as registerHandler } from '../register/index.ts';
 
-Deno.serve(async (_req: Request) => {
+Deno.serve(async (req: Request) => {
+  const path = new URL(req.url).pathname;
+  if (path === '/functions/v1/register' || path === '/register') {
+    return registerHandler(req);
+  }
+
   return new Response(
     JSON.stringify({ status: "ok", service: "openhr-edge-runtime" }),
     {

@@ -460,7 +460,7 @@ async function handleStart(
 }
 
 // ── Main handler ────────────────────────────────────────────────────────────
-Deno.serve(async (req: Request) => {
+export async function handler(req: Request): Promise<Response> {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
@@ -683,7 +683,11 @@ Deno.serve(async (req: Request) => {
     console.error('[REGISTER] Unhandled error:', err);
     return jsonError(500, 'Internal Server Error: ' + (err as Error).message);
   }
-});
+}
+
+if (import.meta.main) {
+  Deno.serve(handler);
+}
 
 function jsonError(status: number, message: string): Response {
   return new Response(JSON.stringify({ message }), {
