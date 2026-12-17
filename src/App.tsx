@@ -125,7 +125,10 @@ const AppContent: React.FC = () => {
 
   // Public Pages State
   // __heroIntent: a tap on the static hero in index.html before React mounted.
-  const [showLanding, setShowLanding] = useState(() => !(window as any).__heroIntent);
+  const [showLanding, setShowLanding] = useState(() => {
+    const path = window.location.pathname;
+    return !(window as any).__heroIntent && path !== '/login' && path !== '/login/';
+  });
   const [showRegister, setShowRegister] = useState(() => (window as any).__heroIntent === 'register');
   const [verificationToken, setVerificationToken] = useState<string | null>(null);
   const [showPasswordReset, setShowPasswordReset] = useState(false);
@@ -161,7 +164,7 @@ const AppContent: React.FC = () => {
     const path = window.location.pathname;
     const hash = window.location.hash;
     const search = window.location.search;
-    const knownPaths = ['/', '/privacy', '/privacy/', '/terms', '/terms/', '/features', '/features/', '/changelog', '/changelog/', '/about', '/about/', '/contact', '/contact/', '/pricing', '/pricing/', '/refund', '/refund/', '/_/', '/_'];
+    const knownPaths = ['/', '/login', '/login/', '/privacy', '/privacy/', '/terms', '/terms/', '/features', '/features/', '/changelog', '/changelog/', '/about', '/about/', '/contact', '/contact/', '/pricing', '/pricing/', '/refund', '/refund/', '/_/', '/_'];
 
     // Don't show 404 if URL contains a verification token
     if (new URLSearchParams(search).has('token')) return false;
@@ -340,7 +343,7 @@ const AppContent: React.FC = () => {
       const path = window.location.pathname;
       const hash = window.location.hash;
       const search = window.location.search;
-      const knownPaths = ['/', '/privacy', '/privacy/', '/terms', '/terms/', '/features', '/features/', '/changelog', '/changelog/', '/about', '/about/', '/contact', '/contact/', '/pricing', '/pricing/', '/refund', '/refund/', '/_/', '/_'];
+      const knownPaths = ['/', '/login', '/login/', '/privacy', '/privacy/', '/terms', '/terms/', '/features', '/features/', '/changelog', '/changelog/', '/about', '/about/', '/contact', '/contact/', '/pricing', '/pricing/', '/refund', '/refund/', '/_/', '/_'];
 
       // Never show 404 for verification tokens or hash-based routes
       const hasToken = new URLSearchParams(search).has('token') || hash.includes('token=') || hash.includes('/auth/confirm-verification/');
@@ -423,6 +426,10 @@ const AppContent: React.FC = () => {
       } else if (path === '/refund' || path === '/refund/') {
         clearAll();
         setPolicyRoute('refund');
+        setIs404(false);
+      } else if (path === '/login' || path === '/login/') {
+        clearAll();
+        setShowLanding(false);
         setIs404(false);
       } else if (path === '/' || knownPaths.includes(path) || hasToken || hasHashRoute) {
         clearAll();
@@ -629,7 +636,7 @@ const AppContent: React.FC = () => {
       return <RegisterOrganization onBack={() => { setShowRegister(false); setShowLanding(true); }} onSuccess={login} />;
     }
     if (!showLanding) {
-      return <Login onLoginSuccess={login} onRegisterClick={() => setShowRegister(true)} onBackToLanding={() => setShowLanding(true)} />;
+      return <Login onLoginSuccess={login} onRegisterClick={() => setShowRegister(true)} onBackToLanding={() => { navigateTo('/'); setShowLanding(true); }} />;
     }
     return (
       <LandingPage

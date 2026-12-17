@@ -19,6 +19,7 @@ export const changelog: ChangelogRelease[] = [
     title: 'Landing page demo disclaimer',
     entries: [
       { type: 'fix', description: 'Removed the persistent demo reset disclaimer from both the landing hero and its pre-rendered HTML shell. The warning remains available inside the live-demo account modal when users choose to explore the demo.' },
+      { type: 'fix', description: 'Login to Your Account now uses a real /login destination, and the app recognizes that URL so the login page renders reliably even when the static hero is clicked before React finishes loading.' },
     ],
   },
   {
