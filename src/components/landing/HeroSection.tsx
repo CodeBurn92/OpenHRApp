@@ -71,11 +71,6 @@ const HeroSection: React.FC<HeroSectionProps> = ({ onLoginClick, onRegisterClick
             </button>
           </div>
 
-          {/* Mobile demo disclaimer */}
-          <p className="sm:hidden text-dl-xs text-dl-muted text-center mb-4">
-            Demo resets daily. No data saved.
-          </p>
-
           {/* Badge */}
           <div className="inline-flex items-center gap-2 px-4 py-2 bg-dl-teal/5 border border-dl-teal/15 rounded-full mb-6">
             <div className="w-2 h-2 bg-dl-teal rounded-full"></div>
@@ -119,11 +114,6 @@ const HeroSection: React.FC<HeroSectionProps> = ({ onLoginClick, onRegisterClick
               Get Started Free <ArrowRight size={18} />
             </button>
           </div>
-
-          {/* Desktop demo disclaimer */}
-          <p className="hidden sm:block text-dl-xs text-dl-muted mb-12">
-            Demo resets daily. No data saved.
-          </p>
 
           {/* The shift arc — Daylight's motif, and the only page it appears on (AC-DL2). */}
           <div className="mb-10">

@@ -15,6 +15,13 @@ export interface ChangelogRelease {
 
 export const changelog: ChangelogRelease[] = [
   {
+    date: '2026-12-17',
+    title: 'Landing page demo disclaimer',
+    entries: [
+      { type: 'fix', description: 'Removed the persistent demo reset disclaimer from the landing hero. The warning remains available inside the live-demo account modal when users choose to explore the demo.' },
+    ],
+  },
+  {
     date: '2026-11-21',
     title: 'Handoff notes for leave approvals, check-in without location and backups',
     entries: [
