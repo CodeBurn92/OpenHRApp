@@ -75,16 +75,13 @@ export async function handler(req: Request): Promise<Response> {
     const { data: authData, error: createErr } = await adminClient.auth.admin.createUser({
       email,
       password,
-      email_confirm: false,
+      email_confirm: true,
       user_metadata: { name },
     });
 
     if (createErr || !authData.user) {
       return jsonError(400, 'Failed to create user: ' + createErr?.message);
     }
-
-    // admin.createUser does NOT auto-send verification email — trigger it explicitly
-    await adminClient.auth.resend({ type: 'signup', email });
 
     const userId = authData.user.id;
 
@@ -121,7 +118,7 @@ export async function handler(req: Request): Promise<Response> {
       mobile:          mobile || null,
       joining_date:    joiningDate,
       avatar:          avatarPath,
-      verified:        false,
+      verified:        true,
     }, { onConflict: 'id' });
 
     if (profileInsertErr) {
