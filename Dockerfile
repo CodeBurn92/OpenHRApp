@@ -19,21 +19,21 @@ ENV VITE_SUPABASE_URL=${VITE_SUPABASE_URL}
 ENV VITE_SUPABASE_ANON_KEY=${VITE_SUPABASE_ANON_KEY}
 ENV VITE_VAPID_PUBLIC_KEY=${VITE_VAPID_PUBLIC_KEY}
 
-# Install dependencies (devDependencies required for build)
-# better-sqlite3 is a native module — Alpine needs build tools to compile it
+# Install dependencies (devDependencies required for build).
+# better-sqlite3 is only used by migration scripts, not the frontend build.
 COPY package.json package-lock.json .npmrc ./
-RUN apk add --no-cache python3 make g++ sqlite-dev && \
-    npm ci && \
-    apk del --no-cache python3 make g++ sqlite-dev
+RUN npm ci --ignore-scripts
 
 # Copy source files
 COPY tsconfig.json vite.config.ts index.html ./
 COPY src/ src/
 COPY public/ public/
 COPY scripts/ scripts/
+COPY supabase/functions/_shared/ supabase/functions/_shared/
 
-# Build the app (vite build + sitemap + feed)
-RUN npm run build
+# Build the frontend bundle. Sitemap, feed and llms files are copied from public/
+# and do not require the backend to be reachable from the builder container.
+RUN npx vite build
 
 # ---- Stage 2: Runner ----
 FROM nginx:alpine AS runner
@@ -59,6 +59,6 @@ USER nginx
 EXPOSE 3000
 
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=2 \
-    CMD wget --no-verbose --tries=1 --spider http://localhost:3000/ || exit 1
+    CMD wget --no-verbose --tries=1 --spider http://127.0.0.1:3000/ || exit 1
 
 CMD ["nginx", "-g", "daemon off;"]
