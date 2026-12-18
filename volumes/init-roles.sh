@@ -23,6 +23,8 @@ ALTER ROLE supabase_auth_admin WITH PASSWORD '${PGPASS}' LOGIN;
 ALTER ROLE supabase_storage_admin WITH PASSWORD '${PGPASS}' LOGIN;
 ALTER ROLE supabase_replication_admin WITH PASSWORD '${PGPASS}' LOGIN;
 ALTER ROLE authenticator WITH PASSWORD '${PGPASS}' LOGIN;
+
+CREATE SCHEMA IF NOT EXISTS _realtime AUTHORIZATION supabase_auth_admin;
 SQL
 
 echo "[init-roles] Service role passwords set successfully."

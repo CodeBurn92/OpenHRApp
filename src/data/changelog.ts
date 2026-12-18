@@ -15,6 +15,13 @@ export interface ChangelogRelease {
 
 export const changelog: ChangelogRelease[] = [
   {
+    date: '2026-12-18',
+    title: 'Self-hosted database setup fixes',
+    entries: [
+      { type: 'fix', description: 'Fixed the self-hosted database setup so PostgREST API roles receive the table and sequence privileges they need, the Realtime database schema is created, and the MinIO healthcheck uses a tool included in its container image.' },
+    ],
+  },
+  {
     date: '2026-12-17',
     title: 'Landing page demo disclaimer',
     entries: [
