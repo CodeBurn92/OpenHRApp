@@ -38,7 +38,7 @@ export const mergeCheckOutRemarks = (existing: string | undefined, entered: stri
  * Logic: 
  * - Check In = Earliest Punch
  * - Check Out = Latest Punch
- * - Status = Worst Case (e.g., if one record is LATE, the day is LATE) or Priority based.
+ * - Status = the latest record's status. A stored LATE value counts as PRESENT.
  */
 export const consolidateAttendance = (logs: Attendance[]): Attendance[] => {
   const groupedMap = new Map<string, Attendance>();
@@ -75,26 +75,13 @@ export const consolidateAttendance = (logs: Attendance[]): Attendance[] => {
 };
 
 /**
- * Calculates if a user is Late based on Shift Start and Grace Period.
+ * Check-in is always Present. Late is no longer an attendance status.
  */
 export const calculatePunctuality = (
-  checkInTime: string, 
-  shiftStart: string, 
-  gracePeriodMinutes: number
-): 'PRESENT' | 'LATE' => {
-  if (!checkInTime || !shiftStart) return 'PRESENT';
-
-  const [cH, cM] = checkInTime.split(':').map(Number);
-  const [sH, sM] = shiftStart.split(':').map(Number);
-
-  const checkInMinutes = cH * 60 + cM;
-  const shiftStartMinutes = sH * 60 + sM;
-  
-  if (checkInMinutes > (shiftStartMinutes + gracePeriodMinutes)) {
-    return 'LATE';
-  }
-  return 'PRESENT';
-};
+  _checkInTime?: string,
+  _shiftStart?: string,
+  _gracePeriodMinutes?: number
+): 'PRESENT' => 'PRESENT';
 
 /**
  * Calculates effective duration in hours between two time strings
@@ -266,7 +253,6 @@ export const calculateEmployeeSummaries = (params: {
 
   // Build lookup: employeeId → Set<dateStr> for each status
   const presentMap = new Map<string, Set<string>>();
-  const lateMap = new Map<string, Set<string>>();
   const absentMap = new Map<string, Set<string>>();
   const halfDayMap = new Map<string, Set<string>>();
   // Track all dates that have ANY attendance record per employee (for gap analysis)
@@ -280,14 +266,10 @@ export const calculateEmployeeSummaries = (params: {
     dateSet.add(rec.date);
     recordedDateMap.set(rec.employeeId, dateSet);
 
-    if (rec.status === 'PRESENT') {
+    if (rec.status === 'PRESENT' || rec.status === 'LATE') {
       const set = presentMap.get(rec.employeeId) || new Set();
       set.add(rec.date);
       presentMap.set(rec.employeeId, set);
-    } else if (rec.status === 'LATE') {
-      const set = lateMap.get(rec.employeeId) || new Set();
-      set.add(rec.date);
-      lateMap.set(rec.employeeId, set);
     } else if (rec.status === 'ABSENT') {
       const set = absentMap.get(rec.employeeId) || new Set();
       set.add(rec.date);
@@ -399,7 +381,7 @@ export const calculateEmployeeSummaries = (params: {
     }
 
     const presentDays = presentMap.get(emp.id)?.size ?? 0;
-    const lateDays = lateMap.get(emp.id)?.size ?? 0;
+    const lateDays = 0;
     const recordedAbsentDays = absentMap.get(emp.id)?.size ?? 0;
     const halfDays = halfDayMap.get(emp.id)?.size ?? 0;
     // Absent = explicitly marked absent records + gap analysis (working days with no punch)

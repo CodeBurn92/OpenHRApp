@@ -434,6 +434,7 @@ const AppContent: React.FC = () => {
       } else if (path === '/' || knownPaths.includes(path) || hasToken || hasHashRoute) {
         clearAll();
         setIs404(false);
+        if (path === '/') setShowLanding(false);
       } else {
         clearAll();
         setIs404(true);

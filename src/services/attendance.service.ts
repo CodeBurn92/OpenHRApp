@@ -2,8 +2,6 @@
 import { supabase, isSupabaseConfigured } from './supabase';
 import { apiClient, dedupe } from './api.client';
 import { Attendance } from '../types';
-import { organizationService } from './organization.service';
-import { notificationService } from './notification.service';
 import { workdaySessionManager } from './workday/workdaySessionManager';
 import { ReconcileResult } from './workday/workdaySessionManager.types';
 import { convertToWebP } from '../utils/imageConvert';
@@ -111,26 +109,6 @@ const uploadSelfieWithRetry = async (recordId: string, selfieDataUrl: string): P
   throw lastErr;
 };
 
-const notifyLineManagerOfLate = async (data: Attendance): Promise<void> => {
-  if (!isSupabaseConfigured()) return;
-  const orgConfig = await organizationService.getNotificationConfig();
-  if (!orgConfig.enabledTypes.includes('ATTENDANCE')) return;
-  const { data: empRow } = await supabase
-    .from('profiles')
-    .select('line_manager_id')
-    .eq('id', data.employeeId.trim())
-    .single();
-  const managerId = empRow?.line_manager_id;
-  if (!managerId) return;
-  await notificationService.createNotification({
-    userId: managerId,
-    type: 'ATTENDANCE',
-    title: `${data.employeeName} checked in late`,
-    message: `Checked in at ${data.checkIn} on ${data.date}`,
-    referenceType: 'attendance',
-  });
-};
-
 // Combine YYYY-MM-DD date + HH:mm[:ss] time into ISO timestamp for timestamptz columns.
 // If value already looks like an ISO timestamp, pass through.
 function hhmmToISO(hhmm: string | undefined, dateYMD?: string): string | null {
@@ -178,7 +156,7 @@ const mapAttendance = (r: any): Attendance => ({
   date: r.date,
   checkIn: isoToHHMM(r.check_in),
   checkOut: isoToHHMM(r.check_out),
-  status: r.status as any,
+  status: (r.status === 'LATE' ? 'PRESENT' : r.status) as any,
   location: {
     lat: Number(r.latitude) || 0,
     lng: Number(r.longitude) || 0,
@@ -348,11 +326,6 @@ export const attendanceService = {
       });
     }
 
-    if (data.status === 'LATE') {
-      notifyLineManagerOfLate(data).catch((e: any) => {
-        console.error('[AttendanceService] Failed to send late alert:', e?.message || e);
-      });
-    }
   },
 
   async drainCheckInQueue(): Promise<void> {

@@ -353,8 +353,7 @@ export const reviewService = {
       summary.totalWorkingDays = consolidated.length;
       consolidated.forEach(log => {
         const status = (log.status || '').toUpperCase();
-        if (status === 'PRESENT') summary.presentDays++;
-        else if (status === 'LATE') { summary.lateDays++; summary.presentDays++; }
+        if (status === 'PRESENT' || status === 'LATE') summary.presentDays++;
         else if (status === 'ABSENT') summary.absentDays++;
         else if (status === 'EARLY_OUT') { summary.earlyOutDays++; summary.presentDays++; }
       });

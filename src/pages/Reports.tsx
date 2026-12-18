@@ -189,7 +189,7 @@ const Reports: React.FC<ReportsProps> = ({ user }) => {
 
   const reportData = useMemo(() => {
     let combinedData: any[] = [];
-    const isAttendanceReport = reportType === 'ATTENDANCE' || reportType === 'ABSENT' || reportType === 'LATE';
+    const isAttendanceReport = reportType === 'ATTENDANCE' || reportType === 'ABSENT';
 
     // 1. Filter Records
     const filteredAttendance = attendance.filter(item => {
@@ -299,7 +299,6 @@ const Reports: React.FC<ReportsProps> = ({ user }) => {
       combinedData = filteredLeaves;
     }
 
-    if (reportType === 'LATE') combinedData = combinedData.filter(a => a.status === 'LATE');
     if (reportType === 'ABSENT') combinedData = combinedData.filter(a => a.status === 'ABSENT');
 
     return combinedData.sort((a, b) => {
@@ -440,8 +439,7 @@ const Reports: React.FC<ReportsProps> = ({ user }) => {
       const totalRecords = reportData.length;
       const presentCount = reportData.filter((r: any) => r.status === 'PRESENT').length;
       const absentCount = reportData.filter((r: any) => r.status === 'ABSENT').length;
-      const lateCount = reportData.filter((r: any) => r.status === 'LATE').length;
-      const otherCount = totalRecords - presentCount - absentCount - lateCount;
+      const otherCount = totalRecords - presentCount - absentCount;
 
       doc.setFontSize(10);
       doc.setFont('helvetica', 'bold');
@@ -451,7 +449,7 @@ const Reports: React.FC<ReportsProps> = ({ user }) => {
       doc.setFontSize(8);
       doc.setFont('helvetica', 'normal');
       doc.setTextColor(71, 85, 105);
-      const statsText = `Total: ${totalRecords}    Present: ${presentCount}    Absent: ${absentCount}    Late: ${lateCount}    Other: ${otherCount}`;
+      const statsText = `Total: ${totalRecords}    Present: ${presentCount}    Absent: ${absentCount}    Other: ${otherCount}`;
       doc.text(statsText, 14, cursorY);
       cursorY += 8;
 
@@ -504,10 +502,10 @@ const Reports: React.FC<ReportsProps> = ({ user }) => {
     if (employeeSummaries.length === 0) { showToast("No summary data to export.", "warning"); return; }
     setIsGenerating(true);
     setTimeout(() => {
-      const headers = ['Employee ID', 'Name', 'Department', 'Designation', 'Working Days', 'Present', 'Absent', 'Late', 'Leave', 'Half Days', 'Attendance %'];
+      const headers = ['Employee ID', 'Name', 'Department', 'Designation', 'Working Days', 'Present', 'Absent', 'Leave', 'Half Days', 'Attendance %'];
       const rows = employeeSummaries.map(s => [
         s.employeeId, s.employeeName, s.department, s.designation,
-        s.totalWorkingDays, s.presentDays, s.absentDays, s.lateDays,
+        s.totalWorkingDays, s.presentDays, s.absentDays,
         s.leaveDays, s.halfDays, `${s.attendancePercentage}%`
       ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
       const csvContent = 'data:text/csv;charset=utf-8,﻿' + headers.join(',') + '\n' + rows.join('\n');
@@ -575,7 +573,6 @@ const Reports: React.FC<ReportsProps> = ({ user }) => {
       // --- Summary Stats ---
       const totalPresent = employeeSummaries.reduce((s, e) => s + e.presentDays, 0);
       const totalAbsent = employeeSummaries.reduce((s, e) => s + e.absentDays, 0);
-      const totalLate = employeeSummaries.reduce((s, e) => s + e.lateDays, 0);
       const totalLeave = employeeSummaries.reduce((s, e) => s + e.leaveDays, 0);
       const avgAttendance = employeeSummaries.length > 0
         ? Math.round(employeeSummaries.reduce((s, e) => s + e.attendancePercentage, 0) / employeeSummaries.length)
@@ -590,16 +587,16 @@ const Reports: React.FC<ReportsProps> = ({ user }) => {
       doc.setFont('helvetica', 'normal');
       doc.setTextColor(71, 85, 105);
       doc.text(
-        `Total Present: ${totalPresent}    Absent: ${totalAbsent}    Late: ${totalLate}    Leave: ${totalLeave}    Avg. Attendance: ${avgAttendance}%`,
+        `Total Present: ${totalPresent}    Absent: ${totalAbsent}    Leave: ${totalLeave}    Avg. Attendance: ${avgAttendance}%`,
         14, cursorY
       );
       cursorY += 8;
 
       // --- Table ---
-      const tableHeaders = ['#', 'Employee', 'Dept', 'Work Days', 'Present', 'Absent', 'Late', 'Leave', 'Half', '%'];
+      const tableHeaders = ['#', 'Employee', 'Dept', 'Work Days', 'Present', 'Absent', 'Leave', 'Half', '%'];
       const tableRows = employeeSummaries.map((s, i) => [
         i + 1, s.employeeName, s.department, s.totalWorkingDays,
-        s.presentDays, s.absentDays, s.lateDays, s.leaveDays, s.halfDays, `${s.attendancePercentage}%`
+        s.presentDays, s.absentDays, s.leaveDays, s.halfDays, `${s.attendancePercentage}%`
       ]);
 
       (doc as any).autoTable({

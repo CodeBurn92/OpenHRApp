@@ -377,7 +377,6 @@ const AttendanceLogs: React.FC<AttendanceLogsProps> = ({ user, viewMode = 'MY', 
                       {new Date(log.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </h4>
                     <span className={`px-2.5 py-1 rounded-lg text-[8px] font-semibold uppercase tracking-widest ${
-                      log.status === 'LATE' ? 'bg-amber-50 text-amber-600' : 
                       log.status === 'ABSENT' ? 'bg-rose-50 text-rose-600' : 
                       'bg-emerald-50 text-emerald-600'
                     }`}>
@@ -529,7 +528,6 @@ const AttendanceLogs: React.FC<AttendanceLogsProps> = ({ user, viewMode = 'MY', 
                           onChange={e => setEditState({...editState, status: e.target.value as any})}
                         >
                           <option value="PRESENT">Present</option>
-                          <option value="LATE">Late</option>
                           <option value="ABSENT">Absent</option>
                           <option value="EARLY_OUT">Early Out</option>
                           <option value="LEAVE">Leave</option>

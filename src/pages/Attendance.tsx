@@ -48,6 +48,7 @@ const Attendance: React.FC<AttendanceProps> = ({ user, autoStart, onFinish }) =>
   const [dutyType, setDutyType] = useState<'OFFICE' | 'FACTORY'>('OFFICE');
   const [isMobile, setIsMobile] = useState(false);
   const [skipLocationChosen, setSkipLocationChosen] = useState(false);
+  const [fallbackPhoto, setFallbackPhoto] = useState<string | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const cameraInitialized = useRef(false);
 
