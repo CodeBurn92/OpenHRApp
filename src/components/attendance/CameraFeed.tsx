@@ -28,7 +28,7 @@ export const CameraFeed: React.FC<Props> = ({
 }) => {
   const hasLiveStream = !!stream;
   const hasFallbackPhoto = !!fallbackPhoto;
-  const showFallbackButton = !hasLiveStream && !error && !hasFallbackPhoto && onTakePhoto;
+  const showFallbackButton = !hasLiveStream && !hasFallbackPhoto && !!onTakePhoto;
 
   return (
     <div className="relative w-full max-w-[280px] aspect-[3/4] rounded-[2.5rem] overflow-hidden bg-slate-900 shadow-2xl ring-8 ring-white">
@@ -50,11 +50,6 @@ export const CameraFeed: React.FC<Props> = ({
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-6 text-white/40">
           {photoLoading ? (
             <Loader2 size={40} className="text-primary animate-spin mb-3" />
-          ) : error ? (
-            <>
-              <CameraOff size={40} className="text-rose-500 mb-3" />
-              <p className="font-semibold uppercase text-[9px] tracking-widest">{error}</p>
-            </>
           ) : showFallbackButton ? (
             <button
               onClick={onTakePhoto}
@@ -63,8 +58,15 @@ export const CameraFeed: React.FC<Props> = ({
               <div className="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center">
                 <CameraIcon size={32} className="text-white/70" />
               </div>
-              <p className="font-semibold uppercase text-[9px] tracking-widest text-white/60">Tap to Take Photo</p>
+              <p className="font-semibold uppercase text-[9px] tracking-widest text-white/60">
+                {error ? 'Tap to Open Camera' : 'Tap to Take Photo'}
+              </p>
             </button>
+          ) : error ? (
+            <>
+              <CameraOff size={40} className="text-rose-500 mb-3" />
+              <p className="font-semibold uppercase text-[9px] tracking-widest">{error}</p>
+            </>
           ) : (
             <Loader2 size={40} className="text-primary animate-spin mb-3" />
           )}
