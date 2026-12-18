@@ -1,48 +1,5 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { convertToWebP } from '../../utils/imageConvert';
-
-const blobToDataURL = (blob: Blob): Promise<string> =>
-  new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(blob);
-  });
-
-const pickImageFile = (capture: 'user' | 'environment' | null): Promise<File | null> => {
-  return new Promise(resolve => {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = 'image/*';
-    if (capture) input.setAttribute('capture', capture);
-    input.style.position = 'fixed';
-    input.style.left = '-9999px';
-    input.style.opacity = '0';
-    document.body.appendChild(input);
-
-    let settled = false;
-    const finish = (file: File | null) => {
-      if (settled) return;
-      settled = true;
-      input.remove();
-      resolve(file);
-    };
-
-    input.onchange = () => finish(input.files?.[0] ?? null);
-    input.oncancel = () => finish(null);
-    // Some browsers don't fire `cancel`; clean up after a delay if window regains focus with no file
-    const onFocus = () => {
-      setTimeout(() => {
-        if (!settled && !input.files?.length) finish(null);
-      }, 500);
-      window.removeEventListener('focus', onFocus);
-    };
-    window.addEventListener('focus', onFocus);
-
-    input.click();
-  });
-};
 
 export const useCamera = () => {
   const [stream, setStream] = useState<MediaStream | null>(null);
@@ -107,12 +64,13 @@ export const useCamera = () => {
         };
       }
     } catch (err: any) {
-      // iOS PWA standalone: live stream may be blocked but takePhoto() still works via <input capture>
-      const isIOSPWA =
-        /iPad|iPhone|iPod/.test(navigator.userAgent) &&
-        ((navigator as any).standalone === true ||
-          window.matchMedia('(display-mode: standalone)').matches);
-      setError(isIOSPWA ? null : 'Camera permission denied.');
+      if (err?.name === 'NotAllowedError' || err?.name === 'SecurityError') {
+        setError('Camera permission denied. Allow Camera in the browser address-bar settings, then retry.');
+      } else if (err?.name === 'NotFoundError') {
+        setError('No camera was found on this device.');
+      } else {
+        setError('Could not open the camera. Check browser camera permissions and retry.');
+      }
     } finally {
       setLoading(false);
     }
@@ -158,40 +116,6 @@ export const useCamera = () => {
     return canvas.toDataURL('image/webp', 0.8);
   }, [facingMode]);
 
-  /** Fallback: open the device camera via <input type=file capture> when live stream isn't available */
-  const takePhoto = useCallback(async (): Promise<string | null> => {
-    try {
-      setLoading(true);
-      setError(null);
-      const file = await pickImageFile('user');
-      if (!file) return null;
-      const webp = await convertToWebP(file, 0.7, 1080);
-      return await blobToDataURL(webp);
-    } catch {
-      setError('Failed to take photo. Please try again.');
-      return null;
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  /** Pick a photo from the device gallery via <input type=file> (no capture attribute) */
-  const selectFromGallery = useCallback(async (): Promise<string | null> => {
-    try {
-      setLoading(true);
-      setError(null);
-      const file = await pickImageFile(null);
-      if (!file) return null;
-      const webp = await convertToWebP(file, 0.7, 1080);
-      return await blobToDataURL(webp);
-    } catch {
-      setError('Failed to select photo. Please try again.');
-      return null;
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
     if (stream && videoRef.current) {
       videoRef.current.srcObject = stream;
@@ -236,8 +160,6 @@ export const useCamera = () => {
     toggleCamera,
     toggleTorch,
     takeSelfie,
-    takePhoto,
-    selectFromGallery,
     loading
   };
 };

@@ -28,6 +28,7 @@ export const changelog: ChangelogRelease[] = [
       { type: 'fix', description: 'Fixed admin password resets so they update the selected employee account instead of changing the currently logged-in admin password.' },
       { type: 'improvement', description: 'Added a Windows scheduled-task setup for automatic OpenHRApp startup after logon. The task launches Docker Desktop, waits for the Docker engine, and starts all Compose containers.' },
       { type: 'fix', description: 'Fixed mobile camera access when getUserMedia is unavailable or denied by keeping the native camera fallback button visible, so tapping it opens the device camera and browser permission prompt.' },
+      { type: 'fix', description: 'Enabled local HTTPS for the LAN frontend and removed the native file-picker camera fallback, so mobile browsers use the in-page live camera and permission prompt.' },
     ],
   },
   {

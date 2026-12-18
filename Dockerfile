@@ -59,6 +59,6 @@ USER nginx
 EXPOSE 3000
 
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=2 \
-    CMD wget --no-verbose --tries=1 --spider http://127.0.0.1:3000/ || exit 1
+    CMD wget --no-check-certificate --no-verbose --tries=1 --spider https://127.0.0.1:3000/ || exit 1
 
 CMD ["nginx", "-g", "daemon off;"]

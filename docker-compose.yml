@@ -428,9 +428,12 @@ services:
         VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY:-${ANON_KEY:-}}
         VITE_VAPID_PUBLIC_KEY: ${VITE_VAPID_PUBLIC_KEY:-}
     container_name: openhr-frontend
+    user: root
     restart: unless-stopped
     networks:
       - openhr-network
+    volumes:
+      - ./certs:/etc/nginx/certs:ro
     ports:
       - "3000:3000"
     depends_on:

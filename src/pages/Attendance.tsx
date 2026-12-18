@@ -32,8 +32,7 @@ const Attendance: React.FC<AttendanceProps> = ({ user, autoStart, onFinish }) =>
 
   const {
     videoRef, stream, error: cameraError, facingMode, isTorchOn,
-    startCamera, stopCamera, toggleCamera, toggleTorch, takeSelfie,
-    takePhoto, loading: cameraLoading
+    startCamera, stopCamera, toggleCamera, toggleTorch, takeSelfie
   } = useCamera();
 
   const {
@@ -48,7 +47,6 @@ const Attendance: React.FC<AttendanceProps> = ({ user, autoStart, onFinish }) =>
   const [remarks, setRemarks] = useState('');
   const [dutyType, setDutyType] = useState<'OFFICE' | 'FACTORY'>('OFFICE');
   const [isMobile, setIsMobile] = useState(false);
-  const [fallbackPhoto, setFallbackPhoto] = useState<string | null>(null);
   const [skipLocationChosen, setSkipLocationChosen] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const cameraInitialized = useRef(false);
@@ -98,11 +96,6 @@ const Attendance: React.FC<AttendanceProps> = ({ user, autoStart, onFinish }) =>
   }, [autoStart, activeRecord?.dutyType]);
 
   // 4. Handlers
-  const handleTakePhoto = async () => {
-    const photo = await takePhoto();
-    if (photo) setFallbackPhoto(photo);
-  };
-
   const handlePunchSubmit = async () => {
     if (!canPunch) {
       if (subscription?.status === 'EXPIRED') {
@@ -127,15 +120,9 @@ const Attendance: React.FC<AttendanceProps> = ({ user, autoStart, onFinish }) =>
 
     let selfieData: string | null = null;
 
-    // Try live stream first, then fallback photo
+    // Capture from the live in-page stream only.
     if (stream && canvasRef.current) {
       selfieData = takeSelfie(canvasRef.current);
-    } else if (fallbackPhoto) {
-      selfieData = fallbackPhoto;
-    } else {
-      // No photo at all — try taking one now
-      selfieData = await takePhoto();
-      if (selfieData) setFallbackPhoto(selfieData);
     }
 
     if (!selfieData) return;
@@ -180,9 +167,6 @@ const Attendance: React.FC<AttendanceProps> = ({ user, autoStart, onFinish }) =>
           toggleTorch={toggleTorch}
           toggleCamera={toggleCamera}
           showSuccess={status === 'success'}
-          fallbackPhoto={fallbackPhoto}
-          onTakePhoto={handleTakePhoto}
-          photoLoading={cameraLoading}
         >
           {!isCheckOut && status !== 'success' && (
             <LocationDisplay

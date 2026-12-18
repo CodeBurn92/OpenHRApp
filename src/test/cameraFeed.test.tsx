@@ -1,9 +1,9 @@
 import React from 'react';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CameraFeed } from '../components/attendance/CameraFeed';
 
-const renderCameraFeed = (onTakePhoto: () => void) =>
+const renderCameraFeed = () =>
   render(
     <CameraFeed
       videoRef={{ current: null }}
@@ -15,20 +15,16 @@ const renderCameraFeed = (onTakePhoto: () => void) =>
       toggleTorch={vi.fn()}
       toggleCamera={vi.fn()}
       showSuccess={false}
-      onTakePhoto={onTakePhoto}
     />
   );
 
 describe('CameraFeed', () => {
   afterEach(cleanup);
 
-  it('offers the native camera fallback after getUserMedia fails', () => {
-    const onTakePhoto = vi.fn();
-    renderCameraFeed(onTakePhoto);
+  it('shows an in-page camera error without offering a native file picker', () => {
+    renderCameraFeed();
 
-    const button = screen.getByRole('button', { name: /tap to open camera/i });
-    fireEvent.click(button);
-
-    expect(onTakePhoto).toHaveBeenCalledOnce();
+    expect(screen.getByText(/camera permission denied/i)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /open camera/i })).toBeNull();
   });
 });
