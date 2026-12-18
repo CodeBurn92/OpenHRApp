@@ -154,29 +154,43 @@ export const employeeService = {
       }
     }
 
-    // Self-service password change via supabase.auth.updateUser.
-    // Only works for the currently authenticated user changing their own password.
     if (updates.password) {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session?.user?.email) {
         throw new Error('No active session. Please log in again.');
       }
 
-      // Verify current password before allowing change
-      if (updates.oldPassword) {
-        const { error: signInError } = await supabase.auth.signInWithPassword({
-          email: session.user.email,
-          password: updates.oldPassword,
-        });
-        if (signInError) {
-          throw new Error('Current password is incorrect.');
+      if (id === session.user.id) {
+        if (updates.oldPassword) {
+          const { error: signInError } = await supabase.auth.signInWithPassword({
+            email: session.user.email,
+            password: updates.oldPassword,
+          });
+          if (signInError) {
+            throw new Error('Current password is incorrect.');
+          }
         }
-      }
 
-      const { error: updateError } = await supabase.auth.updateUser({
-        password: updates.password,
-      });
-      if (updateError) throw updateError;
+        const { error: updateError } = await supabase.auth.updateUser({
+          password: updates.password,
+        });
+        if (updateError) throw updateError;
+      } else {
+        if (!SUPABASE_FUNCTIONS_URL) {
+          throw new Error('Password reset service is not configured.');
+        }
+
+        const res = await fetch(`${SUPABASE_FUNCTIONS_URL}/admin-reset-password`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${session.access_token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ userId: id, password: updates.password }),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(json.message || 'Failed to reset employee password');
+      }
     }
 
     console.log('[EmployeeService] Updating profile:', id, payload);
