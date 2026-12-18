@@ -26,6 +26,7 @@ export const changelog: ChangelogRelease[] = [
       { type: 'fix', description: 'Enabled RLS bypass for the service_role database role so employee provisioning can read and create organization profiles.' },
       { type: 'fix', description: 'New employees are now created with their email confirmed and profile verified, so they can log in immediately without a separate activation step.' },
       { type: 'fix', description: 'Fixed admin password resets so they update the selected employee account instead of changing the currently logged-in admin password.' },
+      { type: 'improvement', description: 'Added a Windows scheduled-task setup for automatic OpenHRApp startup after logon. The task launches Docker Desktop, waits for the Docker engine, and starts all Compose containers.' },
     ],
   },
   {

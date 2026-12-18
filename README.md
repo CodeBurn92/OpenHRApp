@@ -210,6 +210,18 @@ DASHBOARD_PASSWORD=your-secure-password
 docker compose up -d
 ```
 
+##### Automatic startup on Windows
+
+To start Docker Desktop and the OpenHRApp containers automatically after Windows
+logon, run this once from PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/setup-openhr-autostart.ps1
+```
+
+The scheduled task waits for Docker Engine, then runs `docker compose up -d`.
+It does not need to be run again after a PC restart.
+
 The first startup takes **2–3 minutes** while Docker pulls images, PostgreSQL initializes, all 21 database migrations run, 21 edge functions deploy, and cron jobs are configured. Check progress with:
 
 ```bash
