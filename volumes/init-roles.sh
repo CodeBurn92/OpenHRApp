@@ -23,6 +23,7 @@ ALTER ROLE supabase_auth_admin WITH PASSWORD '${PGPASS}' LOGIN;
 ALTER ROLE supabase_storage_admin WITH PASSWORD '${PGPASS}' LOGIN;
 ALTER ROLE supabase_replication_admin WITH PASSWORD '${PGPASS}' LOGIN;
 ALTER ROLE authenticator WITH PASSWORD '${PGPASS}' LOGIN;
+ALTER ROLE service_role WITH BYPASSRLS;
 
 CREATE SCHEMA IF NOT EXISTS _realtime AUTHORIZATION supabase_auth_admin;
 SQL

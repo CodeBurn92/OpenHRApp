@@ -8,7 +8,7 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-Deno.serve(async (req: Request) => {
+export async function handler(req: Request): Promise<Response> {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
@@ -139,11 +139,15 @@ Deno.serve(async (req: Request) => {
     console.error('[CREATE-EMPLOYEE] Unhandled error:', err);
     return jsonError(500, 'Internal Server Error: ' + (err as Error).message);
   }
-});
+}
 
 function jsonError(status: number, message: string): Response {
   return new Response(JSON.stringify({ message }), {
     status,
     headers: { ...corsHeaders, 'Content-Type': 'application/json' },
   });
+}
+
+if (import.meta.main) {
+  Deno.serve(handler);
 }
