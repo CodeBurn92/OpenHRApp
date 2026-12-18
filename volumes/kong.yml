@@ -7,6 +7,37 @@
 _format_version: "3.0"
 _transform: true
 
+plugins:
+  - name: cors
+    config:
+      origins:
+        - "*"
+      methods:
+        - GET
+        - POST
+        - PUT
+        - PATCH
+        - DELETE
+        - OPTIONS
+      headers:
+        - Accept
+        - Accept-Profile
+        - Authorization
+        - Content-Profile
+        - Content-Type
+        - Prefer
+        - Range
+        - apikey
+        - x-client-info
+        - x-retry-count
+        - x-supabase-api-version
+      exposed_headers:
+        - X-Total-Count
+        - Link
+        - X-Supabase-Api-Version
+      credentials: false
+      max_age: 3600
+
 services:
   # ---- Auth (GoTrue) ----
   - name: supabase-auth

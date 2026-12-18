@@ -19,6 +19,7 @@ export const changelog: ChangelogRelease[] = [
     title: 'Self-hosted database setup fixes',
     entries: [
       { type: 'fix', description: 'Fixed the self-hosted database setup so PostgREST API roles receive the table and sequence privileges they need, the Realtime database schema is created, and the MinIO healthcheck uses a tool included in its container image.' },
+      { type: 'fix', description: 'Fixed local login requests being blocked by the browser because the self-hosted API gateway did not return CORS headers for authentication preflight requests.' },
     ],
   },
   {
