@@ -69,8 +69,7 @@ export async function handler(req: Request): Promise<Response> {
     salary: Number.isFinite(Number(body.salary)) ? Number(body.salary) : 0,
   };
 
-  const [organizationResult, teamResult, shiftResult, managerResult] = await Promise.all([
-    adminClient.from('organizations').select('org_code').eq('id', callerProfile.organization_id).single(),
+  const [teamResult, shiftResult, managerResult] = await Promise.all([
     employeeData.team_id
       ? adminClient.from('teams').select('id').eq('id', employeeData.team_id).eq('organization_id', callerProfile.organization_id).maybeSingle()
       : Promise.resolve({ data: null, error: null }),
@@ -81,7 +80,6 @@ export async function handler(req: Request): Promise<Response> {
       ? adminClient.from('profiles').select('id').eq('id', employeeData.line_manager_id).eq('organization_id', callerProfile.organization_id).maybeSingle()
       : Promise.resolve({ data: null, error: null }),
   ]);
-  if (organizationResult.error || !organizationResult.data?.org_code) return jsonError(500, 'Organization login code is unavailable');
   if ((employeeData.team_id && !teamResult.data) || (employeeData.shift_id && !shiftResult.data) || (employeeData.line_manager_id && !managerResult.data)) {
     return jsonError(400, 'Team, shift, or manager must belong to your organization');
   }
@@ -106,7 +104,7 @@ export async function handler(req: Request): Promise<Response> {
   }
 
   return new Response(
-    JSON.stringify({ token, orgCode: organizationResult.data.org_code, expiresAt }),
+    JSON.stringify({ token, expiresAt }),
     { status: 201, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
   );
 }

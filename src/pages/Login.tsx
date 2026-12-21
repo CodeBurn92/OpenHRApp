@@ -56,10 +56,7 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, onRegisterClick, onBackTo
   const { showToast } = useToast();
   const params = new URLSearchParams(window.location.search);
   const inviteToken = params.get('employeeInvite') || undefined;
-  const initialOrgCode = params.get('orgCode') || undefined;
   const [showInvite, setShowInvite] = useState(Boolean(inviteToken));
-  const [step, setStep] = useState<'identifier' | 'password'>('identifier');
-  const [orgCode, setOrgCode] = useState(initialOrgCode || '');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -267,13 +264,8 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, onRegisterClick, onBackTo
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (step === 'identifier') {
-      if (!orgCode.trim() || !username.trim()) {
-        setError('Enter your organization code and username.');
-        return;
-      }
-      setError('');
-      setStep('password');
+    if (!username.trim()) {
+      setError('Enter your username.');
       return;
     }
     if (!isConfigured) {
@@ -284,7 +276,7 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, onRegisterClick, onBackTo
     setError('');
 
     try {
-      const result = await hrService.loginByUsername(orgCode, username, password);
+      const result = await hrService.loginByUsername(username, password);
       if (result.user) {
         const loginIdentifier = username.trim();
         // Detect iOS: all iOS browsers use WebKit, so PasswordCredential is never
@@ -337,7 +329,6 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, onRegisterClick, onBackTo
     return (
       <EmployeeInviteSignup
         inviteToken={inviteToken}
-        organizationCode={initialOrgCode}
         onBack={() => setShowInvite(false)}
         onLoginSuccess={onLoginSuccess}
       />
@@ -359,78 +350,47 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, onRegisterClick, onBackTo
 
             <form onSubmit={handleLogin} className="space-y-6" autoComplete="on" method="post" action=".">
               <div className="space-y-5">
-                {step === 'identifier' ? (
-                  <>
-                    <div className="space-y-1.5">
-                      <label htmlFor="login-org-code" className="text-[9px] font-semibold text-slate-400 uppercase tracking-widest px-1">Organization Code</label>
-                      <div className="relative group">
-                        <Building2 className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors z-10" size={18} />
-                        <input
-                          id="login-org-code"
-                          name="organizationCode"
-                          autoComplete="organization"
-                          required
-                          className="w-full pl-14 pr-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-bold text-slate-900 outline-none transition-all focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary-light placeholder:text-slate-300"
-                          value={orgCode}
-                          onChange={e => setOrgCode(e.target.value)}
-                          placeholder="e.g. A1B2C3D4E5"
-                        />
-                      </div>
-                    </div>
-                    <div className="space-y-1.5">
-                      <label htmlFor="login-username" className="text-[9px] font-semibold text-slate-400 uppercase tracking-widest px-1">Username</label>
-                      <div className="relative group">
-                        <UserRound className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors z-10" size={18} />
-                        <input
-                          id="login-username"
-                          name="username"
-                          autoComplete="username"
-                          required
-                          className="w-full pl-14 pr-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-bold text-slate-900 outline-none transition-all focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary-light placeholder:text-slate-300"
-                          value={username}
-                          onChange={e => setUsername(e.target.value)}
-                          placeholder="Your username"
-                        />
-                      </div>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <div className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3">
-                      <span className="truncate text-xs font-semibold text-slate-600">
-                        {`${orgCode.trim().toUpperCase()} / ${username.trim()}`}
-                      </span>
-                      <button type="button" onClick={() => { setStep('identifier'); setPassword(''); setError(''); }} className="ml-3 text-xs font-semibold text-primary hover:underline">
-                        Change
-                      </button>
-                    </div>
-                    <div className="space-y-1.5">
-                      <label htmlFor="login-password" className="text-[9px] font-semibold text-slate-400 uppercase tracking-widest px-1">Password</label>
-                      <div className="relative group">
-                        <Lock className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors z-10" size={18} />
-                        <input
-                          id="login-password"
-                          type={showPassword ? "text" : "password"}
-                          name="password"
-                          autoComplete="current-password"
-                          required
-                          className="w-full pl-14 pr-12 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-bold text-slate-900 outline-none transition-all focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary-light placeholder:text-slate-300"
-                          value={password}
-                          onChange={e => setPassword(e.target.value)}
-                          placeholder="Password"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowPassword(!showPassword)}
-                          className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300 hover:text-primary transition-colors z-10 p-1"
-                          aria-label={showPassword ? 'Hide password' : 'Show password'}
-                        >
-                          {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                        </button>
-                      </div>
-                    </div>
-                  </>
-                )}
+                <div className="space-y-1.5">
+                  <label htmlFor="login-username" className="text-[9px] font-semibold text-slate-400 uppercase tracking-widest px-1">Username</label>
+                  <div className="relative group">
+                    <UserRound className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors z-10" size={18} />
+                    <input
+                      id="login-username"
+                      name="username"
+                      autoComplete="username"
+                      required
+                      className="w-full pl-14 pr-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-bold text-slate-900 outline-none transition-all focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary-light placeholder:text-slate-300"
+                      value={username}
+                      onChange={e => setUsername(e.target.value)}
+                      placeholder="Your username"
+                    />
+                  </div>
+                </div>
+                <div className="space-y-1.5">
+                  <label htmlFor="login-password" className="text-[9px] font-semibold text-slate-400 uppercase tracking-widest px-1">Password</label>
+                  <div className="relative group">
+                    <Lock className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors z-10" size={18} />
+                    <input
+                      id="login-password"
+                      type={showPassword ? "text" : "password"}
+                      name="password"
+                      autoComplete="current-password"
+                      required
+                      className="w-full pl-14 pr-12 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-bold text-slate-900 outline-none transition-all focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary-light placeholder:text-slate-300"
+                      value={password}
+                      onChange={e => setPassword(e.target.value)}
+                      placeholder="Password"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300 hover:text-primary transition-colors z-10 p-1"
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    >
+                      {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
+                </div>
               </div>
 
               {error && (
@@ -446,14 +406,12 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, onRegisterClick, onBackTo
                   disabled={isLoading}
                   className="w-full py-4 bg-primary text-white rounded-xl font-semibold text-xs uppercase tracking-[0.2em] shadow-sm hover:bg-primary-hover active:scale-[0.97] transition-all flex items-center justify-center gap-3 disabled:opacity-70 mt-2"
                 >
-                  {isLoading ? <RefreshCw className="animate-spin" size={18} /> : step === 'identifier' ? <>Continue <ArrowRight size={16} /></> : <>Sign in <ArrowRight size={16} /></>}
+                  {isLoading ? <RefreshCw className="animate-spin" size={18} /> : <>Sign in <ArrowRight size={16} /></>}
                 </button>
 
-                {step === 'password' && (
-                  <button type="button" onClick={() => { setShowInvite(true); setError(''); }} className="w-full text-center text-xs font-semibold text-primary hover:underline">
-                    Create employee account
-                  </button>
-                )}
+                <button type="button" onClick={() => { setShowInvite(true); setError(''); }} className="w-full text-center text-xs font-semibold text-primary hover:underline">
+                  Create employee account
+                </button>
 
                 <button
                   type="button"

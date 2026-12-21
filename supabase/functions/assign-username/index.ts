@@ -53,7 +53,6 @@ export async function handler(req: Request): Promise<Response> {
   const { data: duplicate, error: duplicateError } = await adminClient
     .from('profiles')
     .select('id')
-    .eq('organization_id', target.organization_id)
     .eq('username', username)
     .neq('id', userId)
     .maybeSingle();
@@ -61,13 +60,9 @@ export async function handler(req: Request): Promise<Response> {
     console.error('[ASSIGN-USERNAME] Username lookup failed:', duplicateError.message);
     return jsonError(500, 'Could not verify username availability');
   }
-  if (duplicate) return jsonError(409, 'That username is already used in this organization');
+  if (duplicate) return jsonError(409, 'That username is already used');
 
-  const [{ data: organization, error: organizationError }, { data: authUser, error: authUserError }] = await Promise.all([
-    adminClient.from('organizations').select('org_code').eq('id', target.organization_id).single(),
-    adminClient.auth.admin.getUserById(userId),
-  ]);
-  if (organizationError || !organization?.org_code) return jsonError(500, 'Organization login code is unavailable');
+  const { data: authUser, error: authUserError } = await adminClient.auth.admin.getUserById(userId);
   if (authUserError || !authUser.user) return jsonError(404, 'Employee login account not found');
 
   const previousUsername = target.username;
@@ -76,12 +71,12 @@ export async function handler(req: Request): Promise<Response> {
     .update({ username })
     .eq('id', userId);
   if (profileUpdateError) {
-    if (profileUpdateError.code === '23505') return jsonError(409, 'That username is already used in this organization');
+    if (profileUpdateError.code === '23505') return jsonError(409, 'That username is already used');
     console.error('[ASSIGN-USERNAME] Profile update failed:', profileUpdateError.message);
     return jsonError(500, 'Could not assign username');
   }
 
-  const syntheticEmail = await usernameAuthEmail(organization.org_code, username);
+  const syntheticEmail = await usernameAuthEmail(username);
   const { error: authUpdateError } = await adminClient.auth.admin.updateUserById(userId, {
     email: syntheticEmail,
     email_confirm: true,

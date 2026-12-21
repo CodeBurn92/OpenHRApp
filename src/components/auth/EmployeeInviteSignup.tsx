@@ -6,7 +6,6 @@ import { isValidUsername, normalizeUsername } from '../../utils/username';
 
 interface Props {
   inviteToken?: string;
-  organizationCode?: string;
   onBack: () => void;
   onLoginSuccess: (user: any) => void;
 }
@@ -20,7 +19,7 @@ function extractInviteToken(value: string): string {
   }
 }
 
-const EmployeeInviteSignup: React.FC<Props> = ({ inviteToken, organizationCode, onBack, onLoginSuccess }) => {
+const EmployeeInviteSignup: React.FC<Props> = ({ inviteToken, onBack, onLoginSuccess }) => {
   const { showToast } = useToast();
   const [tokenInput, setTokenInput] = useState(inviteToken || '');
   const [name, setName] = useState('');
@@ -61,14 +60,14 @@ const EmployeeInviteSignup: React.FC<Props> = ({ inviteToken, organizationCode, 
         username: normalizedUsername,
         password,
       });
-      if (!created.success || !created.orgCode) {
+      if (!created.success) {
         setError(created.error || 'Could not create employee account.');
         return;
       }
 
-      const login = await hrService.loginByUsername(created.orgCode, normalizedUsername, password);
+      const login = await hrService.loginByUsername(normalizedUsername, password);
       if (!login.user) {
-        setError(`Account created, but automatic sign-in failed. Sign in with organization code ${created.orgCode} and username ${normalizedUsername}.`);
+        setError(`Account created, but automatic sign-in failed. Sign in with username ${normalizedUsername}.`);
         return;
       }
       showToast('Employee account created.', 'success');
@@ -93,11 +92,6 @@ const EmployeeInviteSignup: React.FC<Props> = ({ inviteToken, organizationCode, 
           <p className="mt-2 text-sm leading-relaxed text-slate-500">
             Choose a username and password. You do not need an organization email address.
           </p>
-          {organizationCode && (
-            <p className="mt-4 rounded-lg bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-600">
-              Organization code: <span className="font-mono text-slate-900">{organizationCode}</span>
-            </p>
-          )}
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">

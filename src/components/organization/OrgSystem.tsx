@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-import { Globe, Moon, MapPin, Building2, Tag, Sparkles, Copy } from 'lucide-react';
+import { Globe, Moon, MapPin, Building2, Tag, Sparkles } from 'lucide-react';
 import { AppConfig } from '../../types';
 import { COUNTRIES, getFlagEmoji } from '../../data/countries';
 import { TIMEZONE_OPTIONS } from '../../constants';
@@ -24,7 +24,7 @@ export const OrgSystem: React.FC<Props> = ({ config, onSave }) => {
    * gated more narrowly than the tab around it. The database trigger enforces the same rule.
    */
   const isOrgAdmin = user?.role === 'ADMIN';
-  const [orgData, setOrgData] = useState({ name: '', country: 'BD', address: '', logo: '', orgCode: '', showOnLanding: false });
+  const [orgData, setOrgData] = useState({ name: '', country: 'BD', address: '', logo: '', showOnLanding: false });
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -44,7 +44,7 @@ export const OrgSystem: React.FC<Props> = ({ config, onSave }) => {
        */
       let { data: org, error } = await supabase
         .from('organizations')
-        .select('name, country, address, logo, show_on_landing, org_code')
+        .select('name, country, address, logo, show_on_landing')
         .eq('id', orgId)
         .maybeSingle();
 
@@ -70,7 +70,6 @@ export const OrgSystem: React.FC<Props> = ({ config, onSave }) => {
         country: org.country || 'BD',
         address: org.address || '',
         logo: org.logo || '',
-        orgCode: (org as { org_code?: string }).org_code || '',
         showOnLanding: (org as { show_on_landing?: boolean }).show_on_landing === true,
       });
       if (org.logo) {
@@ -141,19 +140,6 @@ export const OrgSystem: React.FC<Props> = ({ config, onSave }) => {
     }
   };
 
-  const handleCopyOrgCode = async () => {
-    if (!orgData.orgCode) {
-      showToast('Organization code is unavailable. Apply the latest database migration first.', 'error');
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(orgData.orgCode);
-      showToast('Organization code copied.', 'success');
-    } catch {
-      showToast('Could not copy the organization code.', 'error');
-    }
-  };
-
   return (
     <div className="space-y-8">
       {/* Organization Identity Section */}
@@ -194,28 +180,6 @@ export const OrgSystem: React.FC<Props> = ({ config, onSave }) => {
                    </option>
                  ))}
                </select>
-            </div>
-
-            <div className="space-y-1 md:col-span-2">
-               <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest px-1">Organization Login Code</label>
-               <div className="flex gap-3">
-                 <input
-                   type="text"
-                   readOnly
-                   value={orgData.orgCode || 'Unavailable until the username accounts migration is applied'}
-                   className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl font-mono font-bold text-sm text-slate-700"
-                 />
-                 <button
-                   type="button"
-                   onClick={handleCopyOrgCode}
-                   disabled={!orgData.orgCode}
-                   className="inline-flex items-center gap-2 rounded-xl bg-slate-100 px-5 text-xs font-semibold text-slate-700 hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-50"
-                 >
-                   <Copy size={15} />
-                   Copy
-                 </button>
-               </div>
-               <p className="px-1 text-[10px] text-slate-400">Share this code with employees so they can sign in with their username.</p>
             </div>
 
             <div className="space-y-1">

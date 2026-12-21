@@ -892,7 +892,7 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
                         placeholder="Not assigned"
                         required={Boolean(employees.find(employee => employee.id === editingId)?.username)}
                       />
-                            <p className="text-[10px] text-slate-400 px-1">Unique within this organization. Once assigned, this person signs in with username and organization code. Leave blank for email sign-in.</p>
+                            <p className="text-[10px] text-slate-400 px-1">Usernames are unique across all organizations. This employee signs in with username and password.</p>
                     </div>
                   </>
                 ) : (

@@ -4,7 +4,7 @@ import { User } from '../types';
 import { organizationService } from './organization.service';
 import { sessionManager } from './session/sessionManager';
 import { apiClient } from './api.client';
-import { isValidUsername, normalizeOrgCode, normalizeUsername, usernameAuthEmail } from '../utils/username';
+import { isValidUsername, normalizeUsername, usernameAuthEmail } from '../utils/username';
 
 // Build the app User object from a Supabase profile row
 const profileToUser = (profile: Record<string, any>): User => ({
@@ -81,7 +81,7 @@ export const authService = {
 
     if (profile.username) {
       await supabase.auth.signOut();
-      return { user: null, error: 'This account now uses username sign-in. Enter your organization code and username.' };
+      return { user: null, error: 'This account uses username sign-in. Enter your username.' };
     }
 
     if (!profile.verified) {
@@ -100,22 +100,21 @@ export const authService = {
     return { user: appUser };
   },
 
-  async loginByUsername(orgCode: string, username: string, pass: string): Promise<{ user: User | null; error?: string }> {
+  async loginByUsername(username: string, pass: string): Promise<{ user: User | null; error?: string }> {
     if (!isSupabaseConfigured()) return { user: null, error: 'Supabase not configured.' };
 
-    const normalizedCode = normalizeOrgCode(orgCode);
     const normalizedName = normalizeUsername(username);
-    if (!normalizedCode || !isValidUsername(normalizedName)) {
-      return { user: null, error: 'Enter a valid organization code and username.' };
+    if (!isValidUsername(normalizedName)) {
+      return { user: null, error: 'Enter a valid username.' };
     }
 
-    const email = await usernameAuthEmail(normalizedCode, normalizedName);
+    const email = await usernameAuthEmail(normalizedName);
     const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
       email,
       password: pass,
     });
     if (authError || !authData.user) {
-      return { user: null, error: 'Incorrect organization code, username, or password.' };
+      return { user: null, error: 'Incorrect username or password.' };
     }
 
     const { data: profile, error: profileError } = await supabase
@@ -123,19 +122,9 @@ export const authService = {
       .select('*')
       .eq('id', authData.user.id)
       .single();
-    if (profileError || !profile || profile.username !== normalizedName) {
+    if (profileError || !profile || normalizeUsername(profile.username || '') !== normalizedName) {
       await supabase.auth.signOut();
       return { user: null, error: 'Account profile not found. Contact your administrator.' };
-    }
-
-    const { data: organization, error: organizationError } = await supabase
-      .from('organizations')
-      .select('org_code')
-      .eq('id', profile.organization_id)
-      .single();
-    if (organizationError || normalizeOrgCode(organization?.org_code || '') !== normalizedCode) {
-      await supabase.auth.signOut();
-      return { user: null, error: 'Incorrect organization code, username, or password.' };
     }
 
     if (!profile.verified) {
@@ -147,7 +136,6 @@ export const authService = {
       return { user: null, error: 'Your account has been deactivated. Please contact your administrator.' };
     }
 
-    localStorage.setItem('openhr-org-code', normalizedCode);
     const appUser = profileToUser(profile);
     apiClient.setOrganizationId(profile.organization_id);
     apiClient.setAuthRole(profile.role);
@@ -246,7 +234,7 @@ export const authService = {
     name: string;
     username: string;
     password: string;
-  }): Promise<{ success: boolean; error?: string; orgCode?: string }> {
+  }): Promise<{ success: boolean; error?: string }> {
     if (!isSupabaseConfigured()) return { success: false, error: 'System offline' };
     const { data: result, error } = await supabase.functions.invoke('accept-employee-invite', { body: data });
     if (error) {
@@ -258,7 +246,7 @@ export const authService = {
       return { success: false, error: message };
     }
     if (!result?.success) return { success: false, error: result?.message || 'Could not create employee account.' };
-    return { success: true, orgCode: result.orgCode };
+    return { success: true };
   },
 
   // Fetch the current user's profile from Supabase (used by sessionManager shim)

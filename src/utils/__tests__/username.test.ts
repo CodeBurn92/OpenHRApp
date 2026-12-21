@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { isValidUsername, normalizeOrgCode, normalizeUsername, usernameAuthEmail } from '../username';
+import { isValidUsername, normalizeUsername, usernameAuthEmail } from '../username';
 
 describe('username normalization and validation', () => {
-  it('normalizes organization codes and usernames for consistent sign-in', () => {
-    expect(normalizeOrgCode('  acme-123  ')).toBe('ACME-123');
+  it('normalizes usernames for consistent sign-in', () => {
     expect(normalizeUsername('  Alice.Smith  ')).toBe('alice.smith');
   });
 
@@ -19,10 +18,9 @@ describe('username normalization and validation', () => {
 });
 
 describe('usernameAuthEmail', () => {
-  it('creates a stable internal identity scoped by organization and username', async () => {
-    const first = await usernameAuthEmail('acme-123', 'Alice');
-    expect(first).toBe(await usernameAuthEmail(' ACME-123 ', ' alice '));
-    expect(first).not.toBe(await usernameAuthEmail('other-org', 'alice'));
+  it('creates a stable internal identity from a globally unique username', async () => {
+    const first = await usernameAuthEmail('Alice');
+    expect(first).toBe(await usernameAuthEmail(' alice '));
     expect(first).toMatch(/^u[0-9a-f]{64}@users\.openhrapp\.invalid$/);
   });
 });

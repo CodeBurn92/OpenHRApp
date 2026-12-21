@@ -134,7 +134,7 @@ export const employeeService = {
   },
 
   async createEmployeeInvite(emp: Partial<Employee>): Promise<{ url: string; expiresAt: string }> {
-    const result = await postAuthenticatedFunction<{ token: string; orgCode: string; expiresAt: string }>(
+    const result = await postAuthenticatedFunction<{ token: string; expiresAt: string }>(
       'create-employee-invite',
       {
         name: emp.name,
@@ -157,7 +157,6 @@ export const employeeService = {
     );
     const url = new URL('/login', window.location.origin);
     url.searchParams.set('employeeInvite', result.token);
-    url.searchParams.set('orgCode', result.orgCode);
     return { url: url.toString(), expiresAt: result.expiresAt };
   },
 

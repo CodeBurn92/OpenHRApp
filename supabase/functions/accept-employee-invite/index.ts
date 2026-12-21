@@ -36,18 +36,18 @@ export async function handler(req: Request): Promise<Response> {
   if (inviteError || !invite) return jsonError(400, 'This invitation is invalid, expired, or already used');
 
   const employeeData = invite.employee_data as Record<string, unknown>;
-  const [{ data: organization, error: organizationError }, { data: existingUser, error: usernameError }] = await Promise.all([
-    adminClient.from('organizations').select('org_code').eq('id', invite.organization_id).single(),
-    adminClient.from('profiles').select('id').eq('organization_id', invite.organization_id).eq('username', username).maybeSingle(),
-  ]);
-  if (organizationError || !organization?.org_code) return jsonError(400, 'This invitation is no longer valid');
+  const { data: existingUser, error: usernameError } = await adminClient
+    .from('profiles')
+    .select('id')
+    .eq('username', username)
+    .maybeSingle();
   if (usernameError) {
     console.error('[ACCEPT-EMPLOYEE-INVITE] Username lookup failed:', usernameError.message);
     return jsonError(500, 'Could not verify username availability');
   }
-  if (existingUser) return jsonError(409, 'That username is already used in this organization');
+  if (existingUser) return jsonError(409, 'That username is already used');
 
-  const email = await usernameAuthEmail(organization.org_code, username);
+  const email = await usernameAuthEmail(username);
   const { data: authData, error: createError } = await adminClient.auth.admin.createUser({
     email,
     password,
@@ -57,7 +57,7 @@ export async function handler(req: Request): Promise<Response> {
   if (createError || !authData.user) {
     const message = createError?.message || 'Account creation failed';
     const status = /already|duplicate|registered/i.test(message) ? 409 : 400;
-    return jsonError(status, status === 409 ? 'That username is already used in this organization' : message);
+    return jsonError(status, status === 409 ? 'That username is already used' : message);
   }
 
   const profile = {
@@ -90,7 +90,7 @@ export async function handler(req: Request): Promise<Response> {
   if (profileError) {
     const { error: deleteError } = await adminClient.auth.admin.deleteUser(authData.user.id);
     if (deleteError) console.error('[ACCEPT-EMPLOYEE-INVITE] Could not roll back Auth user:', deleteError.message);
-    if (profileError.code === '23505') return jsonError(409, 'That username is already used in this organization');
+    if (profileError.code === '23505') return jsonError(409, 'That username is already used');
     console.error('[ACCEPT-EMPLOYEE-INVITE] Profile creation failed:', profileError.message);
     return jsonError(500, 'Could not create employee profile');
   }
@@ -111,7 +111,7 @@ export async function handler(req: Request): Promise<Response> {
   }
 
   return new Response(
-    JSON.stringify({ success: true, username, orgCode: organization.org_code }),
+    JSON.stringify({ success: true, username }),
     { status: 201, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
   );
 }
