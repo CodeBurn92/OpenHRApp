@@ -15,6 +15,13 @@ export interface ChangelogRelease {
 
 export const changelog: ChangelogRelease[] = [
   {
+    date: '2026-12-21',
+    title: 'Public home navigation fix',
+    entries: [
+      { type: 'fix', description: 'Returning to the site root now shows the public landing page instead of the login form, including when a dashboard hash is present. The explicit /login route continues to open the login form.' },
+    ],
+  },
+  {
     date: '2026-12-18',
     title: 'Self-hosted database setup fixes',
     entries: [
