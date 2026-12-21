@@ -249,7 +249,7 @@ services:
       GLOBAL_S3_PROTOCOL: "http"
       GLOBAL_S3_FORCE_PATH_STYLE: "true"
       AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER:-supabase-storage}
-      AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:-openhr-minio-dev-password}
+      AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:-openhrapp-minio-dev-password}
       AWS_DEFAULT_REGION: "us-east-1"
       REGION: "us-east-1"
       ENABLE_IMAGE_TRANSFORMATION: "true"
