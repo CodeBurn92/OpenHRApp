@@ -241,7 +241,7 @@ services:
       SERVER_HOST: "0.0.0.0"
       POSTGREST_URL: "http://supabase-rest:3000"
       PGOPTIONS: "-c search_path=storage,public"
-      DATABASE_URL: "postgres://supabase_auth_admin:${POSTGRES_PASSWORD:-openhr-postgres-dev}@supabase-db:5432/${DB_NAME:-postgres}?sslmode=disable"
+      DATABASE_URL: "postgres://supabase_storage_admin:${POSTGRES_PASSWORD:-openhr-postgres-dev}@supabase-db:5432/${DB_NAME:-postgres}?sslmode=disable"
       FILE_SIZE_LIMIT: "52428800"
       STORAGE_BACKEND: "s3"
       GLOBAL_S3_BUCKET: "openhr-storage"

@@ -64,7 +64,7 @@ services:
       - name: storage-route
         paths:
           - /storage/v1
-        strip_path: false
+        strip_path: true
 
   # ---- Realtime (WebSockets) ----
   - name: supabase-realtime
