@@ -2,6 +2,7 @@
 import React from 'react';
 import { Building, Building2, ArrowRight } from 'lucide-react';
 import { Employee, Attendance, AppConfig } from '../../types';
+import { getDirectoryDesignation } from '../../utils/employeeDisplay';
 
 interface Props {
   user: Employee;
@@ -23,7 +24,7 @@ export const DashboardHeader: React.FC<Props> = ({ user, activeShift, appConfig,
         )}
         <h1 className="text-2xl md:text-3xl font-semibold text-slate-900 tracking-tight">{user.name}</h1>
         <p className="text-xs font-bold text-slate-400 mt-0.5">
-          {user.designation} {user.department && user.department !== 'Unassigned' && `• ${user.department}`}
+          {getDirectoryDesignation(user.designation)} {user.department && user.department !== 'Unassigned' && `• ${user.department}`}
         </p>
       </div>
       

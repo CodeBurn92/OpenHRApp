@@ -20,6 +20,8 @@ import {
 } from 'lucide-react';
 import HelpButton from './onboarding/HelpButton';
 import { AdFrame } from './ads/AdBanner';
+import AvatarImage from './AvatarImage';
+import { getDirectoryDesignation } from '../utils/employeeDisplay';
 
 interface SidebarProps {
   currentPath: string;
@@ -62,15 +64,16 @@ const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate, onLogout, ro
       {/* Profile Header */}
       <div className="p-10 pb-8 flex flex-col items-center text-center">
         <div className="relative mb-4">
-          <img
-            src={user?.avatar || `https://ui-avatars.com/api/?name=${user?.name || 'User'}&background=random`}
+          <AvatarImage
+            src={user?.avatar}
+            fallbackSrc={`https://ui-avatars.com/api/?name=${encodeURIComponent(user?.name || 'User')}&background=random`}
             className="w-24 h-24 rounded-full border-4 border-white shadow-xl bg-slate-50 object-cover"
             alt="Profile"
           />
           <div className="absolute bottom-1 right-1 w-5 h-5 bg-primary border-4 border-white rounded-full"></div>
         </div>
         <h2 className="text-xl font-semibold text-slate-900 leading-tight">{user?.name || 'User Name'}</h2>
-        <p className="text-xs font-bold text-slate-400 mt-1 uppercase tracking-tight">{user?.designation || 'Specialist'}</p>
+        <p className="text-xs font-bold text-slate-400 mt-1 uppercase tracking-tight">{getDirectoryDesignation(user?.designation)}</p>
         <div className="w-full h-px bg-slate-50 mt-8"></div>
       </div>
 

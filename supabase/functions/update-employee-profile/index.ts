@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { isAvatarPathForUser, validateAvatarFile } from '../_shared/avatar.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -22,7 +23,6 @@ const profileFields = new Set([
   'line_manager_id',
   'team_id',
   'shift_id',
-  'avatar',
 ]);
 
 const textFields = new Set([
@@ -39,7 +39,6 @@ const textFields = new Set([
   'line_manager_id',
   'team_id',
   'shift_id',
-  'avatar',
 ]);
 
 const allowedRoles = new Set(['EMPLOYEE', 'MANAGER', 'TEAM_LEAD', 'MANAGEMENT', 'HR', 'ADMIN']);
@@ -73,14 +72,37 @@ export async function handler(req: Request): Promise<Response> {
       .eq('id', caller.id)
       .maybeSingle();
     if (callerError || !callerProfile) return jsonError(403, 'Caller profile not found');
-    if (!['ADMIN', 'HR'].includes(callerProfile.role) || !callerProfile.organization_id) {
-      return jsonError(403, 'Only organization Admin/HR can update employee profiles');
-    }
+    if (!callerProfile.organization_id) return jsonError(403, 'Caller is not assigned to an organization');
+    const canManageOrganizationProfiles = ['ADMIN', 'HR'].includes(callerProfile.role);
 
-    const body = await req.json().catch(() => null);
-    if (!body || typeof body !== 'object' || Array.isArray(body)) {
-      return jsonError(400, 'Invalid profile update');
+    let body: Record<string, unknown> | null = null;
+    let avatarFile: File | null = null;
+    if (req.headers.get('content-type')?.includes('multipart/form-data')) {
+      try {
+        const formData = await req.formData();
+        const updatesValue = formData.get('updates');
+        if (typeof updatesValue !== 'string') return jsonError(400, 'Invalid profile update');
+        const parsedUpdates = JSON.parse(updatesValue);
+        if (!parsedUpdates || typeof parsedUpdates !== 'object' || Array.isArray(parsedUpdates)) {
+          return jsonError(400, 'Invalid profile update');
+        }
+        body = {
+          userId: formData.get('userId'),
+          updates: parsedUpdates,
+        };
+        const file = formData.get('avatar');
+        if (file instanceof File) avatarFile = file;
+      } catch {
+        return jsonError(400, 'Invalid profile update');
+      }
+    } else {
+      const parsed = await req.json().catch(() => null);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        body = parsed as Record<string, unknown>;
+      }
     }
+    if (!body) return jsonError(400, 'Invalid profile update');
+
     const userId = typeof body.userId === 'string' ? body.userId.trim() : '';
     if (!uuidPattern.test(userId)) return jsonError(400, 'Invalid employee ID');
     if (!body.updates || typeof body.updates !== 'object' || Array.isArray(body.updates)) {
@@ -89,7 +111,7 @@ export async function handler(req: Request): Promise<Response> {
 
     const { data: target, error: targetError } = await adminClient
       .from('profiles')
-      .select('id, organization_id, role')
+      .select('id, organization_id, role, avatar')
       .eq('id', userId)
       .maybeSingle();
     if (targetError) {
@@ -102,6 +124,13 @@ export async function handler(req: Request): Promise<Response> {
     }
 
     const updates = body.updates as Record<string, unknown>;
+    const selfAvatarUpdate = caller.id === userId
+      && !!avatarFile
+      && Object.keys(updates).every(field => field === 'name');
+    if (!canManageOrganizationProfiles && !selfAvatarUpdate) {
+      return jsonError(403, 'Only organization Admin/HR can update employee profiles');
+    }
+
     const payload: Record<string, unknown> = {};
     for (const [field, value] of Object.entries(updates)) {
       if (!profileFields.has(field)) return jsonError(400, `Unsupported profile field: ${field}`);
@@ -139,7 +168,17 @@ export async function handler(req: Request): Promise<Response> {
           : null;
       }
     }
-    if (Object.keys(payload).length === 0) return jsonError(400, 'No supported profile fields to update');
+    let avatarExtension: string | null = null;
+    if (avatarFile) {
+      try {
+        avatarExtension = await validateAvatarFile(avatarFile);
+      } catch (error) {
+        return jsonError(400, error instanceof Error ? error.message : 'Invalid profile image');
+      }
+    }
+    if (Object.keys(payload).length === 0 && !avatarFile) {
+      return jsonError(400, 'No supported profile fields to update');
+    }
 
     const organizationId = callerProfile.organization_id;
     for (const [field, table] of [
@@ -162,6 +201,19 @@ export async function handler(req: Request): Promise<Response> {
       if (!reference) return jsonError(400, 'Team, shift, and manager must belong to your organization');
     }
 
+    let avatarPath: string | null = null;
+    if (avatarFile && avatarExtension) {
+      avatarPath = `${userId}/${crypto.randomUUID()}.${avatarExtension}`;
+      const { error: avatarUploadError } = await adminClient.storage
+        .from('avatars')
+        .upload(avatarPath, avatarFile, { upsert: false, contentType: avatarFile.type });
+      if (avatarUploadError) {
+        console.error('[UPDATE-EMPLOYEE-PROFILE] Avatar upload failed:', avatarUploadError.message);
+        return jsonError(400, 'Could not upload the profile image. Please try another image.');
+      }
+      payload.avatar = avatarPath;
+    }
+
     const { data: updated, error: updateError } = await adminClient
       .from('profiles')
       .update(payload)
@@ -171,12 +223,27 @@ export async function handler(req: Request): Promise<Response> {
       .maybeSingle();
     if (updateError) {
       console.error('[UPDATE-EMPLOYEE-PROFILE] Update failed:', updateError.message);
+      if (avatarPath) {
+        const { error: cleanupError } = await adminClient.storage.from('avatars').remove([avatarPath]);
+        if (cleanupError) console.error('[UPDATE-EMPLOYEE-PROFILE] Unreferenced avatar cleanup failed:', cleanupError.message);
+      }
       return jsonError(400, `Could not update employee profile: ${updateError.message}`);
     }
-    if (!updated) return jsonError(404, 'Employee profile was not updated');
+    if (!updated) {
+      if (avatarPath) {
+        const { error: cleanupError } = await adminClient.storage.from('avatars').remove([avatarPath]);
+        if (cleanupError) console.error('[UPDATE-EMPLOYEE-PROFILE] Unreferenced avatar cleanup failed:', cleanupError.message);
+      }
+      return jsonError(404, 'Employee profile was not updated');
+    }
+
+    if (avatarPath && isAvatarPathForUser(target.avatar, userId) && target.avatar !== avatarPath) {
+      const { error: cleanupError } = await adminClient.storage.from('avatars').remove([target.avatar]);
+      if (cleanupError) console.warn('[UPDATE-EMPLOYEE-PROFILE] Replaced avatar cleanup failed:', cleanupError.message);
+    }
 
     return new Response(
-      JSON.stringify({ success: true, userId }),
+      JSON.stringify({ success: true, userId, avatar: avatarPath || target.avatar || null }),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
     );
   } catch (error) {

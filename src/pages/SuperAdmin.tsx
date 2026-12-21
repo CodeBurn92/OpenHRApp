@@ -5,6 +5,7 @@ import {
   CreditCard, Monitor, HardDrive, FileText, Star, Share2, BookOpen, Bell, HelpCircle, Send, ScrollText, ShieldAlert, Sparkles
 } from 'lucide-react';
 import { superAdminService } from '../services/superadmin.service';
+import AvatarImage from '../components/AvatarImage';
 import { SUPERADMIN_OPEN_ORG_KEY } from '../utils/outreach';
 import { upgradeService } from '../services/upgrade.service';
 import { Organization, Employee, PlatformStats, User, UpgradeRequest } from '../types';
@@ -947,7 +948,7 @@ const SuperAdmin: React.FC<SuperAdminProps> = () => {
                         <div className="flex items-center gap-3">
                           <div className="w-10 h-10 bg-slate-100 rounded-full flex items-center justify-center">
                             {u.avatar ? (
-                              <img src={u.avatar} alt={u.name} className="w-10 h-10 rounded-full object-cover" />
+                              <AvatarImage src={u.avatar} alt={u.name} className="w-10 h-10 rounded-full object-cover" />
                             ) : (
                               <Users size={20} className="text-slate-400" />
                             )}

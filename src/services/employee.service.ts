@@ -2,7 +2,8 @@
 import { supabase, isSupabaseConfigured, getSupabaseStorageUrl } from './supabase';
 import { apiClient, dedupe, resolveOrgId } from './api.client';
 import { Employee } from '../types';
-import { getDirectoryDesignation } from '../utils/employeeDisplay';
+import { getDirectoryDepartment, getDirectoryDesignation } from '../utils/employeeDisplay';
+import { createAvatarFile } from '../utils/avatarUpload';
 
 let cachedEmployees: Employee[] | null = null;
 let empCacheTimestamp = 0;
@@ -30,6 +31,21 @@ async function postAuthenticatedFunction<T>(name: string, body: unknown): Promis
   return json as T;
 }
 
+async function postAuthenticatedForm<T>(name: string, body: FormData): Promise<T> {
+  if (!SUPABASE_FUNCTIONS_URL) throw new Error('Account service is not configured.');
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) throw new Error('Not authenticated');
+
+  const res = await fetch(`${SUPABASE_FUNCTIONS_URL}/${name}`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${session.access_token}` },
+    body,
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json.message || `Failed to call ${name}`);
+  return json as T;
+}
+
 function mapProfileToEmployee(r: any): Employee {
   return {
     id: r.id,
@@ -42,7 +58,7 @@ function mapProfileToEmployee(r: any): Employee {
     name: r.name || 'No Name',
     email: r.email || r.work_email || '',
     role: (r.role || 'EMPLOYEE').toUpperCase(),
-    department: r.department || 'Unassigned',
+    department: getDirectoryDepartment(r.department),
     designation: getDirectoryDesignation(r.designation),
     avatar: r.avatar ? getSupabaseStorageUrl('avatars', r.avatar) : undefined,
     joiningDate: r.joining_date || '',
@@ -115,10 +131,10 @@ export const employeeService = {
     if (emp.mobile)      formData.append('mobile', emp.mobile);
     if (emp.joiningDate) formData.append('joiningDate', emp.joiningDate);
 
-    // Avatar: data URL → Blob
+    // Avatar: validate and convert to WebP where supported.
     if (emp.avatar && typeof emp.avatar === 'string' && emp.avatar.startsWith('data:')) {
-      const blob = await (await fetch(emp.avatar)).blob();
-      formData.append('avatar', blob, 'avatar.webp');
+      const avatarFile = await createAvatarFile(emp.avatar);
+      formData.append('avatar', avatarFile, avatarFile.name);
     }
 
     const res = await fetch(`${SUPABASE_FUNCTIONS_URL}/create-employee`, {
@@ -135,26 +151,33 @@ export const employeeService = {
   },
 
   async createEmployeeInvite(emp: Partial<Employee>): Promise<{ url: string; expiresAt: string }> {
-    const result = await postAuthenticatedFunction<{ token: string; expiresAt: string }>(
+    const formData = new FormData();
+    formData.append('employeeData', JSON.stringify({
+      name: emp.name,
+      email: emp.email,
+      role: emp.role,
+      department: emp.department,
+      designation: emp.designation,
+      employeeId: emp.employeeId,
+      lineManagerId: emp.lineManagerId,
+      teamId: emp.teamId,
+      shiftId: emp.shiftId,
+      mobile: emp.mobile,
+      joiningDate: emp.joiningDate,
+      employmentType: emp.employmentType,
+      workType: emp.workType,
+      location: emp.location,
+      emergencyContact: emp.emergencyContact,
+      salary: emp.salary,
+    }));
+    if (typeof emp.avatar === 'string' && emp.avatar.startsWith('data:')) {
+      const avatarFile = await createAvatarFile(emp.avatar);
+      formData.append('avatar', avatarFile, avatarFile.name);
+    }
+
+    const result = await postAuthenticatedForm<{ token: string; expiresAt: string }>(
       'create-employee-invite',
-      {
-        name: emp.name,
-        email: emp.email,
-        role: emp.role,
-        department: emp.department,
-        designation: emp.designation,
-        employeeId: emp.employeeId,
-        lineManagerId: emp.lineManagerId,
-        teamId: emp.teamId,
-        shiftId: emp.shiftId,
-        mobile: emp.mobile,
-        joiningDate: emp.joiningDate,
-        employmentType: emp.employmentType,
-        workType: emp.workType,
-        location: emp.location,
-        emergencyContact: emp.emergencyContact,
-        salary: emp.salary,
-      },
+      formData,
     );
     const url = new URL('/login', window.location.origin);
     url.searchParams.set('employeeInvite', result.token);
@@ -196,18 +219,9 @@ export const employeeService = {
     const sId = updates.shiftId ?? updates.shift_id;
     if (sId !== undefined) payload.shift_id = sId === '' ? null : sId;
 
-    // Avatar upload to storage
+    let avatarFile: File | null = null;
     if (updates.avatar && typeof updates.avatar === 'string' && updates.avatar.startsWith('data:')) {
-      try {
-        const blob = await (await fetch(updates.avatar)).blob();
-        const path = `${id}/avatar.webp`;
-        const { error: uploadErr } = await supabase.storage
-          .from('avatars')
-          .upload(path, blob, { upsert: true, contentType: 'image/webp' });
-        if (!uploadErr) payload.avatar = path;
-      } catch (e) {
-        console.warn('[EmployeeService] Avatar upload failed:', e);
-      }
+      avatarFile = await createAvatarFile(updates.avatar);
     }
 
     if (updates.password) {
@@ -249,8 +263,14 @@ export const employeeService = {
       }
     }
 
-    if (Object.keys(payload).length > 0) {
-      if (options.useAdminProfileFunction) {
+    if (Object.keys(payload).length > 0 || avatarFile) {
+      if (avatarFile) {
+        const formData = new FormData();
+        formData.append('userId', id);
+        formData.append('updates', JSON.stringify(payload));
+        formData.append('avatar', avatarFile, avatarFile.name);
+        await postAuthenticatedForm('update-employee-profile', formData);
+      } else if (options.useAdminProfileFunction) {
         await postAuthenticatedFunction('update-employee-profile', { userId: id, updates: payload });
       } else {
         const { data, error } = await supabase

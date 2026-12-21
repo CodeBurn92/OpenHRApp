@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { validateAvatarFile } from '../_shared/avatar.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -36,8 +37,38 @@ export async function handler(req: Request): Promise<Response> {
     return jsonError(403, 'Only organization Admin/HR can create employee invitations');
   }
 
-  const body = await req.json().catch(() => null);
+  let body: Record<string, unknown> | null = null;
+  let avatarFile: File | null = null;
+  if (req.headers.get('content-type')?.includes('multipart/form-data')) {
+    try {
+      const formData = await req.formData();
+      const employeeData = formData.get('employeeData');
+      if (typeof employeeData !== 'string') return jsonError(400, 'Invalid invitation details');
+      const parsed = JSON.parse(employeeData);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        return jsonError(400, 'Invalid invitation details');
+      }
+      body = parsed as Record<string, unknown>;
+      const file = formData.get('avatar');
+      if (file instanceof File) avatarFile = file;
+    } catch {
+      return jsonError(400, 'Invalid invitation details');
+    }
+  } else {
+    const parsed = await req.json().catch(() => null);
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      body = parsed as Record<string, unknown>;
+    }
+  }
   if (!body || typeof body !== 'object') return jsonError(400, 'Invalid invitation details');
+  let avatarExtension: string | null = null;
+  if (avatarFile) {
+    try {
+      avatarExtension = await validateAvatarFile(avatarFile);
+    } catch (error) {
+      return jsonError(400, error instanceof Error ? error.message : 'Invalid profile image');
+    }
+  }
 
   const name = typeof body.name === 'string' ? body.name.trim() : '';
   const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
@@ -50,7 +81,7 @@ export async function handler(req: Request): Promise<Response> {
     return jsonError(403, 'HR can invite employees or managers, but cannot create Admin/HR accounts');
   }
 
-  const employeeData = {
+  const employeeData: Record<string, unknown> = {
     name,
     email: email || null,
     role,
@@ -90,8 +121,24 @@ export async function handler(req: Request): Promise<Response> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
   const tokenHash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
   const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+  const inviteId = crypto.randomUUID();
+  const avatarStagingPath = avatarFile && avatarExtension
+    ? `invites/${inviteId}/${crypto.randomUUID()}.${avatarExtension}`
+    : null;
+
+  if (avatarFile && avatarStagingPath) {
+    const { error: uploadError } = await adminClient.storage
+      .from('avatars')
+      .upload(avatarStagingPath, avatarFile, { upsert: false, contentType: avatarFile.type });
+    if (uploadError) {
+      console.error('[CREATE-EMPLOYEE-INVITE] Profile image upload failed:', uploadError.message);
+      return jsonError(400, 'Could not upload the profile image. Please try another image.');
+    }
+    employeeData.avatar_staging_path = avatarStagingPath;
+  }
 
   const { error: insertError } = await adminClient.from('employee_invites').insert({
+    id: inviteId,
     organization_id: callerProfile.organization_id,
     token_hash: tokenHash,
     employee_data: employeeData,
@@ -100,6 +147,10 @@ export async function handler(req: Request): Promise<Response> {
   });
   if (insertError) {
     console.error('[CREATE-EMPLOYEE-INVITE] Failed to create invitation:', insertError.message);
+    if (avatarStagingPath) {
+      const { error: cleanupError } = await adminClient.storage.from('avatars').remove([avatarStagingPath]);
+      if (cleanupError) console.error('[CREATE-EMPLOYEE-INVITE] Staged profile image cleanup failed:', cleanupError.message);
+    }
     return jsonError(500, 'Could not create employee invitation');
   }
 

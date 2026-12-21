@@ -39,6 +39,8 @@ import { useSubscription } from '../context/SubscriptionContext';
 import HelpButton from '../components/onboarding/HelpButton';
 import { useToast } from '../context/ToastContext';
 import { reportingManagerId, reportsToForTeam } from '../utils/reportingLine';
+import AvatarImage from '../components/AvatarImage';
+import { MAX_AVATAR_FILE_SIZE } from '../utils/avatarUpload';
 
 
 const getScaledLogoDims = (dataUrl: string, maxSize: number): Promise<{ w: number; h: number }> =>
@@ -246,11 +248,25 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.currentTarget.value = '';
     if (file) {
+      if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type.toLowerCase())) {
+        setFormError('Choose a JPG, PNG, WebP, or GIF profile image.');
+        return;
+      }
+      if (file.size > MAX_AVATAR_FILE_SIZE) {
+        setFormError('Profile images must be 5 MB or smaller.');
+        return;
+      }
+
       const reader = new FileReader();
       reader.onloadend = () => {
-        setFormState({ ...formState, avatar: reader.result as string });
+        if (typeof reader.result === 'string') {
+          setFormError(null);
+          setFormState(current => ({ ...current, avatar: reader.result as string }));
+        }
       };
+      reader.onerror = () => setFormError('Could not read the selected profile image.');
       reader.readAsDataURL(file);
     }
   };
@@ -384,6 +400,7 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
         setCreatedInvite({ ...invite, employeeName: formState.name });
       }
       setShowModal(false);
+      if (editingId === user.id) window.location.reload();
     } catch (err: any) {
       console.error('[EmployeeDirectory] Submit error:', err);
       setFormError(err.message || 'Operation failed. Check server logs.');
@@ -689,7 +706,7 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
             {/* Header: Avatar, Name & Quick Actions */}
             <div className="flex items-start gap-4">
               <div className="relative flex-shrink-0">
-                <img src={emp.avatar || `https://ui-avatars.com/api/?name=${emp.name}`} className="w-14 h-14 md:w-16 md:h-16 rounded-2xl object-cover bg-slate-100 shadow-sm" />
+                <AvatarImage src={emp.avatar} fallbackSrc={`https://ui-avatars.com/api/?name=${encodeURIComponent(emp.name)}`} alt={emp.name} className="w-14 h-14 md:w-16 md:h-16 rounded-2xl object-cover bg-slate-100 shadow-sm" />
                 <div className={`absolute -bottom-1 -right-1 w-5 h-5 rounded-lg border-2 border-white flex items-center justify-center ${emp.role === 'ADMIN' ? 'bg-rose-500' : emp.role === 'HR' ? 'bg-indigo-500' : 'bg-emerald-500'}`}>
                   <ShieldCheck size={10} className="text-white" />
                 </div>
@@ -777,7 +794,7 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
             <div className="p-10 space-y-10 max-h-[80vh] overflow-y-auto no-scrollbar">
               <div className="flex flex-col items-center text-center space-y-4">
                 <div className="relative">
-                  <img src={showViewModal.avatar || `https://ui-avatars.com/api/?name=${showViewModal.name}`} className="w-32 h-32 rounded-xl object-cover bg-slate-100 shadow-xl border-4 border-white" />
+                  <AvatarImage src={showViewModal.avatar} fallbackSrc={`https://ui-avatars.com/api/?name=${encodeURIComponent(showViewModal.name)}`} alt={showViewModal.name} className="w-32 h-32 rounded-xl object-cover bg-slate-100 shadow-xl border-4 border-white" />
                   <div className={`absolute -bottom-2 -right-2 w-8 h-8 rounded-xl border-2 border-white flex items-center justify-center ${showViewModal.role === 'ADMIN' ? 'bg-rose-500' : 'bg-primary shadow-lg'}`}>
                     <ShieldCheck size={16} className="text-white" />
                   </div>
@@ -848,16 +865,16 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
               )}
 
               <div className="flex flex-col md:flex-row gap-10 items-center pb-10 border-b border-slate-100">
-                {editingId && <div
+                <div
                   className="w-40 h-40 rounded-xl bg-slate-50 border-4 border-slate-100 shadow-inner flex items-center justify-center relative overflow-hidden cursor-pointer group flex-shrink-0"
                   onClick={() => fileInputRef.current?.click()}
                 >
-                  {formState.avatar ? <img src={formState.avatar} className="w-full h-full object-cover" /> : <Camera size={40} className="text-slate-300" />}
+                  {formState.avatar ? <AvatarImage src={formState.avatar} className="w-full h-full object-cover" alt={`${formState.name} profile`} /> : <Camera size={40} className="text-slate-300" />}
                   <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
                     <Upload className="text-white" size={24} />
                   </div>
-                  <input type="file" ref={fileInputRef} hidden accept="image/*" onChange={handleFileChange} />
-                </div>}
+                  <input type="file" ref={fileInputRef} hidden accept="image/jpeg,image/png,image/webp,image/gif" onChange={handleFileChange} />
+                </div>
                 
                 <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
                   <div className="md:col-span-2 space-y-1.5">

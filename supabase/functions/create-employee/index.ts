@@ -2,6 +2,7 @@
 // Requires ADMIN or HR caller. Uses service role to create auth.users + profile.
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { validateAvatarFile } from '../_shared/avatar.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -68,6 +69,14 @@ export async function handler(req: Request): Promise<Response> {
     if (password.length < 8) {
       return jsonError(400, 'Password must be at least 8 characters');
     }
+    let avatarExtension: string | null = null;
+    if (avatarFile) {
+      try {
+        avatarExtension = await validateAvatarFile(avatarFile);
+      } catch (error) {
+        return jsonError(400, error instanceof Error ? error.message : 'Invalid profile image');
+      }
+    }
 
     const orgId = callerProfile.organization_id;
 
@@ -87,15 +96,16 @@ export async function handler(req: Request): Promise<Response> {
 
     // Upload avatar if provided
     let avatarPath: string | null = null;
-    if (avatarFile && avatarFile.size > 0) {
-      try {
-        const path = `${userId}/avatar.webp`;
-        const { error: uploadErr } = await adminClient.storage
-          .from('avatars')
-          .upload(path, avatarFile, { upsert: true, contentType: 'image/webp' });
-        if (!uploadErr) avatarPath = path;
-      } catch (e) {
-        console.warn('[CREATE-EMPLOYEE] Avatar upload failed (non-fatal):', e);
+    if (avatarFile && avatarExtension) {
+      avatarPath = `${userId}/${crypto.randomUUID()}.${avatarExtension}`;
+      const { error: uploadError } = await adminClient.storage
+        .from('avatars')
+        .upload(avatarPath, avatarFile, { upsert: false, contentType: avatarFile.type });
+      if (uploadError) {
+        console.error('[CREATE-EMPLOYEE] Avatar upload failed:', uploadError.message);
+        const { error: deleteError } = await adminClient.auth.admin.deleteUser(userId);
+        if (deleteError) console.error('[CREATE-EMPLOYEE] Could not roll back Auth user:', deleteError.message);
+        return jsonError(400, 'Could not upload the profile image. Please try another image.');
       }
     }
 
@@ -123,7 +133,12 @@ export async function handler(req: Request): Promise<Response> {
 
     if (profileInsertErr) {
       // Rollback auth user
-      await adminClient.auth.admin.deleteUser(userId);
+      const { error: deleteError } = await adminClient.auth.admin.deleteUser(userId);
+      if (deleteError) console.error('[CREATE-EMPLOYEE] Could not roll back Auth user:', deleteError.message);
+      if (avatarPath) {
+        const { error: cleanupError } = await adminClient.storage.from('avatars').remove([avatarPath]);
+        if (cleanupError) console.error('[CREATE-EMPLOYEE] Avatar cleanup failed:', cleanupError.message);
+      }
       return jsonError(400, 'Failed to create profile: ' + profileInsertErr.message);
     }
 

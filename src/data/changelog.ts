@@ -30,6 +30,7 @@ export const changelog: ChangelogRelease[] = [
       { type: 'fix', description: 'Employee profile edits no longer reassign an unchanged username; new accounts receive an official username-year employee ID, and missing IDs no longer block profile edits.' },
       { type: 'improvement', description: 'The Organization Directory uses “Employee” instead of “Staff” when no designation is set.' },
       { type: 'fix', description: 'Organization Directory profile changes now use an organization-validated server update and refresh the employee list after saving.' },
+      { type: 'fix', description: 'Employee departments and designations now keep their selected values through invite acceptance and profile updates; private avatars use signed URLs, validated uploads, and replaceable storage paths.' },
       { type: 'fix', description: 'Forgotten attendance sessions now close at midnight on the next date in the organization timezone.' },
       { type: 'fix', description: 'Staff check-ins now create in-app attendance notifications for active organization admins and HR, delivered through the notification bell in real time.' },
       { type: 'improvement', description: 'Removed camera and selfie capture from check-in and check-out. New check-ins now require GPS location, which is recorded without geofence enforcement; check-out remains location-free. Existing attendance photos and records are retained.' },

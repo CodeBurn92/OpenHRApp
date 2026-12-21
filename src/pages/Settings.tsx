@@ -1,7 +1,7 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
-  User, ArrowLeft, Save, RefreshCw, Mail, UserCheck, Hash, Lock, Key, Eye, EyeOff,
+  User, ArrowLeft, Save, RefreshCw, Mail, UserCheck, Hash, Lock, Key, Eye, EyeOff, Camera,
   Clock, Users
 } from 'lucide-react';
 import { hrService } from '../services/hrService';
@@ -12,6 +12,9 @@ import HelpButton from '../components/onboarding/HelpButton';
 import { ReEnableSetupGuide } from '../components/onboarding/SetupChecklist';
 import { useToast } from '../context/ToastContext';
 import { AdFrame } from '../components/ads/AdBanner';
+import AvatarImage from '../components/AvatarImage';
+import { MAX_AVATAR_FILE_SIZE } from '../utils/avatarUpload';
+import { getDirectoryDesignation } from '../utils/employeeDisplay';
 
 interface SettingsProps {
   user: UserType;
@@ -47,6 +50,7 @@ const Settings: React.FC<SettingsProps> = ({ user, onBack }) => {
   const { showToast } = useToast();
   const [profile, setProfile] = useState<Partial<Employee> & { managerName?: string } | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
   
   // Password Change State
   const [currentPassword, setCurrentPassword] = useState('');
@@ -105,6 +109,30 @@ const Settings: React.FC<SettingsProps> = ({ user, onBack }) => {
     load();
   }, [user.id, user.name, user.email, user.role, user.department, user.designation, user.employeeId]);
 
+  const handleAvatarChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = '';
+    if (!file) return;
+
+    if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type.toLowerCase())) {
+      showToast('Choose a JPG, PNG, WebP, or GIF profile image.', 'error');
+      return;
+    }
+    if (file.size > MAX_AVATAR_FILE_SIZE) {
+      showToast('Profile images must be 5 MB or smaller.', 'error');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setProfile(current => current ? { ...current, avatar: reader.result as string } : current);
+      }
+    };
+    reader.onerror = () => showToast('Could not read the selected profile image.', 'error');
+    reader.readAsDataURL(file);
+  };
+
   const handleSave = async () => {
     setIsSaving(true);
     try {
@@ -113,6 +141,9 @@ const Settings: React.FC<SettingsProps> = ({ user, onBack }) => {
            name: profile.name,
            email: profile.email
         };
+        if (typeof profile.avatar === 'string' && profile.avatar.startsWith('data:')) {
+          updatePayload.avatar = profile.avatar;
+        }
 
         if (newPassword) {
           if (!currentPassword) {
@@ -171,12 +202,31 @@ const Settings: React.FC<SettingsProps> = ({ user, onBack }) => {
         <div className="max-w-3xl">
           <div className="bg-white rounded-xl border border-slate-100 shadow-sm p-10 space-y-8 animate-in slide-in-from-left-4">
             <div className="flex items-center gap-4 border-b border-slate-50 pb-8">
-              <div className="w-20 h-20 bg-primary-light rounded-xl flex items-center justify-center text-primary font-semibold text-2xl uppercase relative overflow-hidden">
-                 {profile.avatar ? <img src={profile.avatar} className="w-full h-full object-cover" /> : profile.name?.[0]}
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => avatarInputRef.current?.click()}
+                  aria-label="Change profile image"
+                  className="w-20 h-20 bg-primary-light rounded-xl flex items-center justify-center text-primary font-semibold text-2xl uppercase relative overflow-hidden group"
+                >
+                  {profile.avatar
+                    ? <AvatarImage src={profile.avatar} className="w-full h-full object-cover" alt={`${profile.name || 'Employee'} profile`} />
+                    : profile.name?.[0]}
+                  <span className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white transition-opacity">
+                    <Camera size={20} />
+                  </span>
+                </button>
+                <input
+                  ref={avatarInputRef}
+                  type="file"
+                  hidden
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  onChange={handleAvatarChange}
+                />
               </div>
               <div>
                  <h3 className="text-xl font-semibold text-slate-900">{profile.name}</h3>
-                 <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">{profile.designation} • {profile.department}</p>
+                 <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">{getDirectoryDesignation(profile.designation)} • {profile.department || 'Unassigned'}</p>
               </div>
             </div>
 

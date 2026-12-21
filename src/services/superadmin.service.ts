@@ -2,6 +2,7 @@ import { supabase, isSupabaseConfigured, getSupabaseStorageUrl } from './supabas
 import { apiClient } from './api.client';
 import { Organization, Employee, PlatformStats, SubscriptionStatus } from '../types';
 import { convertFileToWebP } from '../utils/imageConvert';
+import { getDirectoryDepartment, getDirectoryDesignation } from '../utils/employeeDisplay';
 import { sanitizeHtml } from '../utils/sanitize';
 
 const SUPABASE_FUNCTIONS_URL = import.meta.env.VITE_SUPABASE_URL
@@ -266,8 +267,8 @@ export const superAdminService = {
         name: r.name || 'No Name',
         email: r.email || '',
         role: (r.role || 'EMPLOYEE').toString().toUpperCase() as any,
-        department: r.department || 'Unassigned',
-        designation: r.designation || 'Staff',
+        department: getDirectoryDepartment(r.department),
+        designation: getDirectoryDesignation(r.designation),
         avatar: r.avatar ? getSupabaseStorageUrl('avatars', r.avatar) : undefined,
         joiningDate: r.joining_date || '',
         mobile: r.mobile || '',

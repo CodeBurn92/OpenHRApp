@@ -5,6 +5,7 @@ import NotificationBell from '../components/notifications/NotificationBell';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { SubscriptionBanner } from '../components/subscription';
+import AvatarImage from '../components/AvatarImage';
 
 
 interface MainLayoutProps {
@@ -92,8 +93,9 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, currentPath, onNaviga
                 className="cursor-pointer flex-shrink-0"
                 onClick={() => handleNavigate('profile')}
               >
-                <img
-                  src={user.avatar || `https://ui-avatars.com/api/?name=${user.name}`}
+                <AvatarImage
+                  src={user.avatar}
+                  fallbackSrc={`https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}`}
                   className="w-10 h-10 rounded-full bg-slate-50 object-cover ring-2 ring-transparent hover:ring-primary transition-all shadow-sm flex-shrink-0"
                   alt="Profile"
                   width={40}

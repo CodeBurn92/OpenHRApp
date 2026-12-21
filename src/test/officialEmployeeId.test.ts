@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { generateOfficialEmployeeId } from '../../supabase/functions/_shared/officialEmployeeId';
 import { usernamesMatch } from '../../supabase/functions/_shared/username';
-import { getDirectoryDesignation } from '../utils/employeeDisplay';
+import { getDirectoryDepartment, getDirectoryDesignation } from '../utils/employeeDisplay';
 
 describe('official employee IDs', () => {
   it('uses the normalized username and current UTC year', () => {
@@ -23,5 +23,11 @@ describe('official employee IDs', () => {
     expect(getDirectoryDesignation(null)).toBe('Employee');
     expect(getDirectoryDesignation(' Staff ')).toBe('Employee');
     expect(getDirectoryDesignation('Software Developer')).toBe('Software Developer');
+  });
+
+  it('preserves selected department names and only defaults missing values', () => {
+    expect(getDirectoryDepartment('  LOGWINTECH  ')).toBe('LOGWINTECH');
+    expect(getDirectoryDepartment('')).toBe('Unassigned');
+    expect(getDirectoryDepartment(null)).toBe('Unassigned');
   });
 });
