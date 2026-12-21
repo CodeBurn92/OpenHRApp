@@ -1,4 +1,4 @@
-
+﻿
 declare global {
   interface Window {
     PasswordCredential: typeof PasswordCredential;
@@ -16,9 +16,8 @@ declare global {
 }
 
 import React, { useState, useEffect } from 'react';
-import { Mail, Lock, ArrowRight, AlertCircle, RefreshCw, Eye, EyeOff, Download, X, Share, MoreVertical, RotateCcw, Building2, Send, Home, CheckCircle2, UserRound } from 'lucide-react';
+import { Lock, ArrowRight, AlertCircle, RefreshCw, Eye, EyeOff, Download, X, Share, MoreVertical, RotateCcw, Building2, Home, UserRound } from 'lucide-react';
 import { hrService } from '../services/hrService';
-import { authService } from '../services/auth.service';
 import { isSupabaseConfigured } from '../services/supabase';
 import { useToast } from '../context/ToastContext';
 import EmployeeInviteSignup from '../components/auth/EmployeeInviteSignup';
@@ -60,19 +59,12 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, onRegisterClick, onBackTo
   const initialOrgCode = params.get('orgCode') || undefined;
   const [showInvite, setShowInvite] = useState(Boolean(inviteToken));
   const [step, setStep] = useState<'identifier' | 'password'>('identifier');
-  const [loginMode, setLoginMode] = useState<'username' | 'email'>('username');
   const [orgCode, setOrgCode] = useState(initialOrgCode || '');
   const [username, setUsername] = useState('');
-  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(initError || '');
   const [isLoading, setIsLoading] = useState(false);
-  const [showResend, setShowResend] = useState(false);
-  const [showForgot, setShowForgot] = useState(false);
-  const [forgotEmail, setForgotEmail] = useState('');
-  const [forgotStatus, setForgotStatus] = useState<'idle' | 'loading' | 'sent' | 'error'>('idle');
-  const [forgotError, setForgotError] = useState('');
 
   // Install Help State
   const [showInstallHelp, setShowInstallHelp] = useState(false);
@@ -206,21 +198,6 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, onRegisterClick, onBackTo
     }
   };
 
-  const handleResendVerification = async () => {
-    if (!email) return;
-    try {
-      const result = await hrService.requestVerificationEmail(email);
-      showToast(result.message || "A new verification link has been sent to your email.", result.success ? "success" : "info");
-      if (result.success && result.message.includes('already verified')) {
-        // Account is already confirmed — clear the error so user can retry login
-        setError("");
-      }
-      setShowResend(false);
-    } catch (e) {
-      showToast("Failed to send verification email.", "error");
-    }
-  };
-
   // Trigger iOS Safari / WKWebView "Save Password" via hidden form submission.
   //
   // Why this works:
@@ -288,28 +265,11 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, onRegisterClick, onBackTo
     }
   };
 
-  const handleForgotPassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!forgotEmail) return;
-    setForgotStatus('loading');
-    const result = await authService.requestPasswordReset(forgotEmail);
-    if (result.ok) {
-      setForgotStatus('sent');
-    } else {
-      setForgotError(result.error || 'Could not send reset email. Try again.');
-      setForgotStatus('error');
-    }
-  };
-
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (step === 'identifier') {
-      if (loginMode === 'username' && (!orgCode.trim() || !username.trim())) {
+      if (!orgCode.trim() || !username.trim()) {
         setError('Enter your organization code and username.');
-        return;
-      }
-      if (loginMode === 'email' && !email.trim()) {
-        setError('Enter your organization email.');
         return;
       }
       setError('');
@@ -322,14 +282,11 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, onRegisterClick, onBackTo
     }
     setIsLoading(true);
     setError('');
-    setShowResend(false);
 
     try {
-      const result = loginMode === 'username'
-        ? await hrService.loginByUsername(orgCode, username, password)
-        : await hrService.login(email, password);
+      const result = await hrService.loginByUsername(orgCode, username, password);
       if (result.user) {
-        const loginIdentifier = loginMode === 'username' ? username.trim() : email;
+        const loginIdentifier = username.trim();
         // Detect iOS: all iOS browsers use WebKit, so PasswordCredential is never
         // truly supported even if the global exists (e.g. Chrome on iOS is WKWebView).
         const ua = navigator.userAgent;
@@ -368,9 +325,6 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, onRegisterClick, onBackTo
       } else {
         const msg = result.error || 'Verification Failed. Check credentials.';
         setError(msg);
-        if (loginMode === 'email' && (msg.toLowerCase().includes('verified') || msg.toLowerCase().includes('verification'))) {
-          setShowResend(true);
-        }
       }
     } catch (err: any) {
       setError(`System Error: ${err.message}`);
@@ -403,143 +357,48 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, onRegisterClick, onBackTo
             {/* Brand Header */}
             <BrandLogo />
 
-            {/* Forgot Password Flow */}
-            {showForgot ? (
-              <div className="space-y-6">
-                {forgotStatus === 'sent' ? (
-                  <div className="flex flex-col items-center gap-5 text-center py-2">
-                    <div className="p-4 bg-emerald-50 rounded-full">
-                      <CheckCircle2 size={36} className="text-emerald-500" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold text-slate-800">Check your email</p>
-                      <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
-                        A password reset link was sent to <span className="font-bold text-slate-600">{forgotEmail}</span>. Check spam if you don't see it.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => { setShowForgot(false); setForgotStatus('idle'); setForgotEmail(''); setForgotError(''); }}
-                      className="w-full py-4 bg-primary text-white rounded-xl font-semibold text-xs uppercase tracking-[0.2em] shadow-sm hover:bg-primary-hover active:scale-[0.97] transition-all flex items-center justify-center gap-3"
-                    >
-                      Back to Login <ArrowRight size={16} />
-                    </button>
-                  </div>
-                ) : (
-                  <form onSubmit={handleForgotPassword} className="space-y-5">
-                    <div className="text-center space-y-1">
-                      <p className="text-sm font-semibold text-slate-800">Reset Password</p>
-                      <p className="text-xs text-slate-400">Enter your email and we'll send a reset link.</p>
-                    </div>
-                    <div className="space-y-1.5">
-                      <label className="text-[9px] font-semibold text-slate-400 uppercase tracking-widest px-1">Organization Email</label>
-                      <div className="relative group">
-                        <Mail className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors z-10" size={18} />
-                        <input
-                          type="email"
-                          required
-                          autoComplete="email"
-                          className="w-full pl-14 pr-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-bold text-slate-900 outline-none transition-all focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary-light placeholder:text-slate-300"
-                          placeholder="e.g. name@company.com"
-                          value={forgotEmail}
-                          onChange={e => setForgotEmail(e.target.value)}
-                        />
-                      </div>
-                    </div>
-                    {forgotStatus === 'error' && (
-                      <div className="p-3.5 bg-rose-50 text-rose-600 rounded-xl border border-rose-100 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-wider">
-                        <AlertCircle size={14} className="flex-shrink-0" />
-                        <span>{forgotError}</span>
-                      </div>
-                    )}
-                    <button
-                      type="submit"
-                      disabled={forgotStatus === 'loading'}
-                      className="w-full py-4 bg-primary text-white rounded-xl font-semibold text-xs uppercase tracking-[0.2em] shadow-sm hover:bg-primary-hover active:scale-[0.97] transition-all flex items-center justify-center gap-3 disabled:opacity-70"
-                    >
-                      {forgotStatus === 'loading' ? <RefreshCw className="animate-spin" size={18} /> : <>Send Reset Link <ArrowRight size={16} /></>}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => { setShowForgot(false); setForgotStatus('idle'); setForgotError(''); }}
-                      className="w-full py-2.5 text-slate-400 text-[10px] font-semibold uppercase tracking-widest hover:text-primary transition-colors"
-                    >
-                      Back to Login
-                    </button>
-                  </form>
-                )}
-              </div>
-            ) : (
             <form onSubmit={handleLogin} className="space-y-6" autoComplete="on" method="post" action=".">
               <div className="space-y-5">
                 {step === 'identifier' ? (
-                  loginMode === 'username' ? (
-                    <>
-                      <div className="space-y-1.5">
-                        <label htmlFor="login-org-code" className="text-[9px] font-semibold text-slate-400 uppercase tracking-widest px-1">Organization Code</label>
-                        <div className="relative group">
-                          <Building2 className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors z-10" size={18} />
-                          <input
-                            id="login-org-code"
-                            name="organizationCode"
-                            autoComplete="organization"
-                            required
-                            className="w-full pl-14 pr-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-bold text-slate-900 outline-none transition-all focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary-light placeholder:text-slate-300"
-                            value={orgCode}
-                            onChange={e => setOrgCode(e.target.value)}
-                            placeholder="e.g. A1B2C3D4E5"
-                          />
-                        </div>
+                  <>
+                    <div className="space-y-1.5">
+                      <label htmlFor="login-org-code" className="text-[9px] font-semibold text-slate-400 uppercase tracking-widest px-1">Organization Code</label>
+                      <div className="relative group">
+                        <Building2 className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors z-10" size={18} />
+                        <input
+                          id="login-org-code"
+                          name="organizationCode"
+                          autoComplete="organization"
+                          required
+                          className="w-full pl-14 pr-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-bold text-slate-900 outline-none transition-all focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary-light placeholder:text-slate-300"
+                          value={orgCode}
+                          onChange={e => setOrgCode(e.target.value)}
+                          placeholder="e.g. A1B2C3D4E5"
+                        />
                       </div>
-                      <div className="space-y-1.5">
-                        <label htmlFor="login-username" className="text-[9px] font-semibold text-slate-400 uppercase tracking-widest px-1">Username</label>
-                        <div className="relative group">
-                          <UserRound className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors z-10" size={18} />
-                          <input
-                            id="login-username"
-                            name="username"
-                            autoComplete="username"
-                            required
-                            className="w-full pl-14 pr-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-bold text-slate-900 outline-none transition-all focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary-light placeholder:text-slate-300"
-                            value={username}
-                            onChange={e => setUsername(e.target.value)}
-                            placeholder="Your username"
-                          />
-                        </div>
+                    </div>
+                    <div className="space-y-1.5">
+                      <label htmlFor="login-username" className="text-[9px] font-semibold text-slate-400 uppercase tracking-widest px-1">Username</label>
+                      <div className="relative group">
+                        <UserRound className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors z-10" size={18} />
+                        <input
+                          id="login-username"
+                          name="username"
+                          autoComplete="username"
+                          required
+                          className="w-full pl-14 pr-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-bold text-slate-900 outline-none transition-all focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary-light placeholder:text-slate-300"
+                          value={username}
+                          onChange={e => setUsername(e.target.value)}
+                          placeholder="Your username"
+                        />
                       </div>
-                      <button type="button" onClick={() => { setLoginMode('email'); setError(''); }} className="text-xs font-semibold text-primary hover:underline">
-                        Sign in with email (existing accounts)
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <div className="space-y-1.5">
-                        <label htmlFor="login-email" className="text-[9px] font-semibold text-slate-400 uppercase tracking-widest px-1">Organization Email</label>
-                        <div className="relative group">
-                          <Mail className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors z-10" size={18} />
-                          <input
-                            id="login-email"
-                            type="email"
-                            name="email"
-                            autoComplete="username"
-                            required
-                            className="w-full pl-14 pr-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-bold text-slate-900 outline-none transition-all focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary-light placeholder:text-slate-300"
-                            value={email}
-                            onChange={e => setEmail(e.target.value)}
-                            placeholder="name@company.com"
-                          />
-                        </div>
-                      </div>
-                      <button type="button" onClick={() => { setLoginMode('username'); setError(''); }} className="text-xs font-semibold text-primary hover:underline">
-                        Sign in with organization code and username
-                      </button>
-                    </>
-                  )
+                    </div>
+                  </>
                 ) : (
                   <>
                     <div className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3">
                       <span className="truncate text-xs font-semibold text-slate-600">
-                        {loginMode === 'username' ? `${orgCode.trim().toUpperCase()} / ${username.trim()}` : email}
+                        {`${orgCode.trim().toUpperCase()} / ${username.trim()}`}
                       </span>
                       <button type="button" onClick={() => { setStep('identifier'); setPassword(''); setError(''); }} className="ml-3 text-xs font-semibold text-primary hover:underline">
                         Change
@@ -575,27 +434,9 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, onRegisterClick, onBackTo
               </div>
 
               {error && (
-                <div className="p-3.5 bg-rose-50 text-rose-600 rounded-xl border border-rose-100 animate-in shake space-y-2">
-                  <div className="flex flex-col md:flex-row items-start md:items-center gap-3 text-[10px] font-semibold uppercase tracking-wider">
-                    <div className="flex items-center gap-3">
-                      <AlertCircle size={14} className="flex-shrink-0" />
-                      <span>{error}</span>
-                    </div>
-                    {showResend && (
-                      <button
-                        type="button"
-                        onClick={handleResendVerification}
-                        className="ml-auto flex items-center gap-1 bg-white px-2 py-1 rounded-md shadow-sm text-rose-600 hover:text-rose-800 transition-colors"
-                      >
-                        <Send size={10} /> Resend Link
-                      </button>
-                    )}
-                  </div>
-                  {showResend && (
-                    <p className="text-[11px] font-medium normal-case tracking-normal text-rose-500/90 leading-snug">
-                      Already requested a link? <span className="font-bold">Check your spam or junk folder</span> before resending — verification emails from <span className="font-mono">noreply@openhrapp.com</span> sometimes land there.
-                    </p>
-                  )}
+                <div className="p-3.5 bg-rose-50 text-rose-600 rounded-xl border border-rose-100 animate-in shake flex items-center gap-3 text-[10px] font-semibold uppercase tracking-wider">
+                  <AlertCircle size={14} className="flex-shrink-0" />
+                  <span>{error}</span>
                 </div>
               )}
 
@@ -611,16 +452,6 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, onRegisterClick, onBackTo
                 {step === 'password' && (
                   <button type="button" onClick={() => { setShowInvite(true); setError(''); }} className="w-full text-center text-xs font-semibold text-primary hover:underline">
                     Create employee account
-                  </button>
-                )}
-
-                {loginMode === 'email' && step === 'password' && (
-                  <button
-                    type="button"
-                    onClick={() => { setShowForgot(true); setForgotEmail(email); setForgotStatus('idle'); setForgotError(''); }}
-                    className="w-full py-2 text-slate-400 text-[10px] font-semibold uppercase tracking-widest hover:text-primary transition-colors"
-                  >
-                    Forgot Password?
                   </button>
                 )}
 
@@ -679,7 +510,6 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, onRegisterClick, onBackTo
                 </div>
               </div>
             </form>
-            )} {/* end showForgot */}
           </div>
         </div>
 

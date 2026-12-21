@@ -18,7 +18,7 @@ export const changelog: ChangelogRelease[] = [
     date: '2026-12-21',
     title: 'Username accounts, attendance and public home updates',
     entries: [
-      { type: 'feature', description: 'Added organization-scoped username sign-in with a generated organization login code, while preserving email sign-in for existing accounts until Admin/HR assigns a username.' },
+      { type: 'feature', description: 'Sign-in now uses organization code, username, and password. Admin/HR must assign usernames to existing employees before they can sign in.' },
       { type: 'feature', description: 'Admin/HR can invite employees with a one-time link that expires after seven days. Employees choose their own username and password without needing an organization email; Admin/HR can assign usernames and reset passwords for existing accounts.' },
       { type: 'fix', description: 'Staff check-ins now create in-app attendance notifications for active organization admins and HR, delivered through the notification bell in real time.' },
       { type: 'improvement', description: 'Removed camera and selfie capture from check-in and check-out. New check-ins now require GPS location, which is recorded without geofence enforcement; check-out remains location-free. Existing attendance photos and records are retained.' },
