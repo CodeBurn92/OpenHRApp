@@ -4,16 +4,18 @@ import { User } from '../types';
 import { organizationService } from './organization.service';
 import { sessionManager } from './session/sessionManager';
 import { apiClient } from './api.client';
+import { isValidUsername, normalizeOrgCode, normalizeUsername, usernameAuthEmail } from '../utils/username';
 
 // Build the app User object from a Supabase profile row
 const profileToUser = (profile: Record<string, any>): User => ({
   id: profile.id,
   employeeId: profile.employee_id || '',
-  email: profile.email || '',
+  email: profile.email && !profile.email.toLowerCase().endsWith('@users.openhrapp.invalid') ? profile.email : '',
   name: profile.name || 'User',
   role: (profile.role || 'EMPLOYEE').toString().toUpperCase() as any,
   department: profile.department || 'Unassigned',
   designation: profile.designation || 'Staff',
+  username: profile.username || undefined,
   teamId: profile.team_id || undefined,
   organizationId: profile.organization_id || undefined,
   avatar: profile.avatar
@@ -77,6 +79,11 @@ export const authService = {
       return { user: null, error: 'Account profile not found. Contact support.' };
     }
 
+    if (profile.username) {
+      await supabase.auth.signOut();
+      return { user: null, error: 'This account now uses username sign-in. Enter your organization code and username.' };
+    }
+
     if (!profile.verified) {
       await supabase.auth.signOut();
       return { user: null, error: 'Account not verified. Please check your email.' };
@@ -87,7 +94,61 @@ export const authService = {
       return { user: null, error: 'Your account has been deactivated. Please contact your administrator.' };
     }
 
-    const appUser = profileToUser({ ...profile, email: authData.user.email });
+    const appUser = profileToUser(profile);
+    apiClient.setOrganizationId(profile.organization_id);
+    apiClient.setAuthRole(profile.role);
+    return { user: appUser };
+  },
+
+  async loginByUsername(orgCode: string, username: string, pass: string): Promise<{ user: User | null; error?: string }> {
+    if (!isSupabaseConfigured()) return { user: null, error: 'Supabase not configured.' };
+
+    const normalizedCode = normalizeOrgCode(orgCode);
+    const normalizedName = normalizeUsername(username);
+    if (!normalizedCode || !isValidUsername(normalizedName)) {
+      return { user: null, error: 'Enter a valid organization code and username.' };
+    }
+
+    const email = await usernameAuthEmail(normalizedCode, normalizedName);
+    const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+      email,
+      password: pass,
+    });
+    if (authError || !authData.user) {
+      return { user: null, error: 'Incorrect organization code, username, or password.' };
+    }
+
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', authData.user.id)
+      .single();
+    if (profileError || !profile || profile.username !== normalizedName) {
+      await supabase.auth.signOut();
+      return { user: null, error: 'Account profile not found. Contact your administrator.' };
+    }
+
+    const { data: organization, error: organizationError } = await supabase
+      .from('organizations')
+      .select('org_code')
+      .eq('id', profile.organization_id)
+      .single();
+    if (organizationError || normalizeOrgCode(organization?.org_code || '') !== normalizedCode) {
+      await supabase.auth.signOut();
+      return { user: null, error: 'Incorrect organization code, username, or password.' };
+    }
+
+    if (!profile.verified) {
+      await supabase.auth.signOut();
+      return { user: null, error: 'Account not verified. Please contact your administrator.' };
+    }
+    if (profile.status === 'INACTIVE') {
+      await supabase.auth.signOut();
+      return { user: null, error: 'Your account has been deactivated. Please contact your administrator.' };
+    }
+
+    localStorage.setItem('openhr-org-code', normalizedCode);
+    const appUser = profileToUser(profile);
     apiClient.setOrganizationId(profile.organization_id);
     apiClient.setAuthRole(profile.role);
     return { user: appUser };
@@ -180,6 +241,26 @@ export const authService = {
     }
   },
 
+  async acceptEmployeeInvite(data: {
+    token: string;
+    name: string;
+    username: string;
+    password: string;
+  }): Promise<{ success: boolean; error?: string; orgCode?: string }> {
+    if (!isSupabaseConfigured()) return { success: false, error: 'System offline' };
+    const { data: result, error } = await supabase.functions.invoke('accept-employee-invite', { body: data });
+    if (error) {
+      let message = error.message;
+      try {
+        const errorBody = await (error as any).context?.json?.();
+        if (errorBody?.message) message = errorBody.message;
+      } catch {}
+      return { success: false, error: message };
+    }
+    if (!result?.success) return { success: false, error: result?.message || 'Could not create employee account.' };
+    return { success: true, orgCode: result.orgCode };
+  },
+
   // Fetch the current user's profile from Supabase (used by sessionManager shim)
   async getCurrentUser(): Promise<User | null> {
     const { data: { user } } = await supabase.auth.getUser();
@@ -195,6 +276,6 @@ export const authService = {
     // Keep apiClient org ID warm for page-refresh case (login() not called)
     apiClient.setOrganizationId(profile.organization_id ?? undefined);
     apiClient.setAuthRole(profile.role ?? undefined);
-    return profileToUser({ ...profile, email: user.email });
+    return profileToUser(profile);
   },
 };

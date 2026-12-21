@@ -17,17 +17,20 @@ export const hrService = {
 
   // Auth
   login: authService.login,
+  loginByUsername: authService.loginByUsername,
   logout: authService.logout,
   finalizePasswordReset: authService.finalizePasswordReset,
   startRegistration: authService.startRegistration,
   verifyRegistrationCode: authService.verifyRegistrationCode,
   registerOrganization: authService.registerOrganization,
+  acceptEmployeeInvite: authService.acceptEmployeeInvite,
   requestVerificationEmail: verificationService.resendVerificationEmail,
   confirmVerification: verificationService.verifyEmailToken,
 
   // Employee
   getEmployees: employeeService.getEmployees,
   addEmployee: employeeService.addEmployee,
+  createEmployeeInvite: employeeService.createEmployeeInvite,
   updateProfile: employeeService.updateProfile,
   deleteEmployee: employeeService.deleteEmployee,
   offboardEmployee: employeeService.offboardEmployee,

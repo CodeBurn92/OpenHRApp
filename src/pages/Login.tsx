@@ -16,11 +16,12 @@ declare global {
 }
 
 import React, { useState, useEffect } from 'react';
-import { Mail, Lock, ArrowRight, AlertCircle, RefreshCw, Eye, EyeOff, Download, X, Share, MoreVertical, RotateCcw, Building2, Send, Home, CheckCircle2 } from 'lucide-react';
+import { Mail, Lock, ArrowRight, AlertCircle, RefreshCw, Eye, EyeOff, Download, X, Share, MoreVertical, RotateCcw, Building2, Send, Home, CheckCircle2, UserRound } from 'lucide-react';
 import { hrService } from '../services/hrService';
 import { authService } from '../services/auth.service';
 import { isSupabaseConfigured } from '../services/supabase';
 import { useToast } from '../context/ToastContext';
+import EmployeeInviteSignup from '../components/auth/EmployeeInviteSignup';
 
 interface LoginProps {
   onLoginSuccess: (user: any) => void;
@@ -54,6 +55,14 @@ const BrandLogo = () => (
 
 const Login: React.FC<LoginProps> = ({ onLoginSuccess, onRegisterClick, onBackToLanding, initError }) => {
   const { showToast } = useToast();
+  const params = new URLSearchParams(window.location.search);
+  const inviteToken = params.get('employeeInvite') || undefined;
+  const initialOrgCode = params.get('orgCode') || undefined;
+  const [showInvite, setShowInvite] = useState(Boolean(inviteToken));
+  const [step, setStep] = useState<'identifier' | 'password'>('identifier');
+  const [loginMode, setLoginMode] = useState<'username' | 'email'>('username');
+  const [orgCode, setOrgCode] = useState(initialOrgCode || '');
+  const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -229,7 +238,7 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, onRegisterClick, onBackTo
   //   otherwise the login form's DOM context is lost and Safari won't associate
   //   the credentials with this page. We wrap onLoginSuccess in the rAF callback
   //   so the form is submitted first, then login completes.
-  const triggerSafariPasswordSave = (onComplete: () => void) => {
+  const triggerSafariPasswordSave = (loginIdentifier: string, onComplete: () => void) => {
     try {
       const iframe = document.createElement('iframe');
       iframe.name = 'safari-password-save';
@@ -245,12 +254,12 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, onRegisterClick, onBackTo
       form.target = 'safari-password-save';
       form.autocomplete = 'on';
 
-      const emailInput = document.createElement('input');
-      emailInput.type = 'email';
-      emailInput.name = 'username';
-      emailInput.autocomplete = 'username';
-      emailInput.value = email;
-      form.appendChild(emailInput);
+      const usernameInput = document.createElement('input');
+      usernameInput.type = 'text';
+      usernameInput.name = 'username';
+      usernameInput.autocomplete = 'username';
+      usernameInput.value = loginIdentifier;
+      form.appendChild(usernameInput);
 
       const pwInput = document.createElement('input');
       pwInput.type = 'password';
@@ -294,6 +303,19 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, onRegisterClick, onBackTo
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (step === 'identifier') {
+      if (loginMode === 'username' && (!orgCode.trim() || !username.trim())) {
+        setError('Enter your organization code and username.');
+        return;
+      }
+      if (loginMode === 'email' && !email.trim()) {
+        setError('Enter your organization email.');
+        return;
+      }
+      setError('');
+      setStep('password');
+      return;
+    }
     if (!isConfigured) {
       setError(`CRITICAL: Backend is not configured.`);
       return;
@@ -303,8 +325,11 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, onRegisterClick, onBackTo
     setShowResend(false);
 
     try {
-      const result = await hrService.login(email, password);
+      const result = loginMode === 'username'
+        ? await hrService.loginByUsername(orgCode, username, password)
+        : await hrService.login(email, password);
       if (result.user) {
+        const loginIdentifier = loginMode === 'username' ? username.trim() : email;
         // Detect iOS: all iOS browsers use WebKit, so PasswordCredential is never
         // truly supported even if the global exists (e.g. Chrome on iOS is WKWebView).
         const ua = navigator.userAgent;
@@ -321,7 +346,7 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, onRegisterClick, onBackTo
         // For non-iOS: we complete login first, then save credentials async.
 
         if (isIOSDevice) {
-          triggerSafariPasswordSave(() => {
+          triggerSafariPasswordSave(loginIdentifier, () => {
             onLoginSuccess(result.user!);
           });
         } else {
@@ -331,9 +356,9 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, onRegisterClick, onBackTo
             try {
               if (window.PasswordCredential) {
                 const cred = new window.PasswordCredential({
-                  id: email,
+                  id: loginIdentifier,
                   password: password,
-                  name: result.user!.name || email,
+                  name: result.user!.name || loginIdentifier,
                 });
                 navigator.credentials.store(cred).catch(() => {});
               }
@@ -343,7 +368,7 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, onRegisterClick, onBackTo
       } else {
         const msg = result.error || 'Verification Failed. Check credentials.';
         setError(msg);
-        if (msg.toLowerCase().includes('verified') || msg.toLowerCase().includes('verification')) {
+        if (loginMode === 'email' && (msg.toLowerCase().includes('verified') || msg.toLowerCase().includes('verification'))) {
           setShowResend(true);
         }
       }
@@ -353,6 +378,17 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, onRegisterClick, onBackTo
       setIsLoading(false);
     }
   };
+
+  if (showInvite) {
+    return (
+      <EmployeeInviteSignup
+        inviteToken={inviteToken}
+        organizationCode={initialOrgCode}
+        onBack={() => setShowInvite(false)}
+        onLoginSuccess={onLoginSuccess}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen w-full flex flex-col bg-[#f8fafc] items-center justify-center p-4 relative overflow-hidden">
@@ -436,48 +472,106 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, onRegisterClick, onBackTo
             ) : (
             <form onSubmit={handleLogin} className="space-y-6" autoComplete="on" method="post" action=".">
               <div className="space-y-5">
-                <div className="space-y-1.5">
-                  <label htmlFor="login-email" className="text-[9px] font-semibold text-slate-400 uppercase tracking-widest px-1">Organization Email</label>
-                  <div className="relative group">
-                    <Mail className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors z-10" size={18} />
-                    <input
-                      id="login-email"
-                      type="email"
-                      name="email"
-                      autoComplete="username"
-                      required
-                      className="w-full pl-14 pr-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-bold text-slate-900 outline-none transition-all focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary-light placeholder:text-slate-300"
-                      value={email}
-                      onChange={e => setEmail(e.target.value)}
-                      placeholder="e.g. name@company.com"
-                    />
-                  </div>
-                </div>
-                
-                <div className="space-y-1.5">
-                  <label htmlFor="login-password" className="text-[9px] font-semibold text-slate-400 uppercase tracking-widest px-1">Security Credentials</label>
-                  <div className="relative group">
-                    <Lock className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors z-10" size={18} />
-                    <input
-                      id="login-password"
-                      type={showPassword ? "text" : "password"}
-                      name="password"
-                      autoComplete="current-password"
-                      required
-                      className="w-full pl-14 pr-12 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-bold text-slate-900 outline-none transition-all focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary-light placeholder:text-slate-300"
-                      value={password}
-                      onChange={e => setPassword(e.target.value)}
-                      placeholder="Your secret key"
-                    />
-                    <button 
-                      type="button" 
-                      onClick={() => setShowPassword(!showPassword)} 
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300 hover:text-primary transition-colors z-10 p-1"
-                    >
-                      {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                    </button>
-                  </div>
-                </div>
+                {step === 'identifier' ? (
+                  loginMode === 'username' ? (
+                    <>
+                      <div className="space-y-1.5">
+                        <label htmlFor="login-org-code" className="text-[9px] font-semibold text-slate-400 uppercase tracking-widest px-1">Organization Code</label>
+                        <div className="relative group">
+                          <Building2 className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors z-10" size={18} />
+                          <input
+                            id="login-org-code"
+                            name="organizationCode"
+                            autoComplete="organization"
+                            required
+                            className="w-full pl-14 pr-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-bold text-slate-900 outline-none transition-all focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary-light placeholder:text-slate-300"
+                            value={orgCode}
+                            onChange={e => setOrgCode(e.target.value)}
+                            placeholder="e.g. A1B2C3D4E5"
+                          />
+                        </div>
+                      </div>
+                      <div className="space-y-1.5">
+                        <label htmlFor="login-username" className="text-[9px] font-semibold text-slate-400 uppercase tracking-widest px-1">Username</label>
+                        <div className="relative group">
+                          <UserRound className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors z-10" size={18} />
+                          <input
+                            id="login-username"
+                            name="username"
+                            autoComplete="username"
+                            required
+                            className="w-full pl-14 pr-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-bold text-slate-900 outline-none transition-all focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary-light placeholder:text-slate-300"
+                            value={username}
+                            onChange={e => setUsername(e.target.value)}
+                            placeholder="Your username"
+                          />
+                        </div>
+                      </div>
+                      <button type="button" onClick={() => { setLoginMode('email'); setError(''); }} className="text-xs font-semibold text-primary hover:underline">
+                        Sign in with email (existing accounts)
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <div className="space-y-1.5">
+                        <label htmlFor="login-email" className="text-[9px] font-semibold text-slate-400 uppercase tracking-widest px-1">Organization Email</label>
+                        <div className="relative group">
+                          <Mail className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors z-10" size={18} />
+                          <input
+                            id="login-email"
+                            type="email"
+                            name="email"
+                            autoComplete="username"
+                            required
+                            className="w-full pl-14 pr-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-bold text-slate-900 outline-none transition-all focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary-light placeholder:text-slate-300"
+                            value={email}
+                            onChange={e => setEmail(e.target.value)}
+                            placeholder="name@company.com"
+                          />
+                        </div>
+                      </div>
+                      <button type="button" onClick={() => { setLoginMode('username'); setError(''); }} className="text-xs font-semibold text-primary hover:underline">
+                        Sign in with organization code and username
+                      </button>
+                    </>
+                  )
+                ) : (
+                  <>
+                    <div className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3">
+                      <span className="truncate text-xs font-semibold text-slate-600">
+                        {loginMode === 'username' ? `${orgCode.trim().toUpperCase()} / ${username.trim()}` : email}
+                      </span>
+                      <button type="button" onClick={() => { setStep('identifier'); setPassword(''); setError(''); }} className="ml-3 text-xs font-semibold text-primary hover:underline">
+                        Change
+                      </button>
+                    </div>
+                    <div className="space-y-1.5">
+                      <label htmlFor="login-password" className="text-[9px] font-semibold text-slate-400 uppercase tracking-widest px-1">Password</label>
+                      <div className="relative group">
+                        <Lock className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors z-10" size={18} />
+                        <input
+                          id="login-password"
+                          type={showPassword ? "text" : "password"}
+                          name="password"
+                          autoComplete="current-password"
+                          required
+                          className="w-full pl-14 pr-12 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-bold text-slate-900 outline-none transition-all focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary-light placeholder:text-slate-300"
+                          value={password}
+                          onChange={e => setPassword(e.target.value)}
+                          placeholder="Password"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword(!showPassword)}
+                          className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300 hover:text-primary transition-colors z-10 p-1"
+                          aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        >
+                          {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                        </button>
+                      </div>
+                    </div>
+                  </>
+                )}
               </div>
 
               {error && (
@@ -511,16 +605,24 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, onRegisterClick, onBackTo
                   disabled={isLoading}
                   className="w-full py-4 bg-primary text-white rounded-xl font-semibold text-xs uppercase tracking-[0.2em] shadow-sm hover:bg-primary-hover active:scale-[0.97] transition-all flex items-center justify-center gap-3 disabled:opacity-70 mt-2"
                 >
-                  {isLoading ? <RefreshCw className="animate-spin" size={18} /> : <>Continue <ArrowRight size={16} /></>}
+                  {isLoading ? <RefreshCw className="animate-spin" size={18} /> : step === 'identifier' ? <>Continue <ArrowRight size={16} /></> : <>Sign in <ArrowRight size={16} /></>}
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() => { setShowForgot(true); setForgotEmail(email); setForgotStatus('idle'); setForgotError(''); }}
-                  className="w-full py-2 text-slate-400 text-[10px] font-semibold uppercase tracking-widest hover:text-primary transition-colors"
-                >
-                  Forgot Password?
-                </button>
+                {step === 'password' && (
+                  <button type="button" onClick={() => { setShowInvite(true); setError(''); }} className="w-full text-center text-xs font-semibold text-primary hover:underline">
+                    Create employee account
+                  </button>
+                )}
+
+                {loginMode === 'email' && step === 'password' && (
+                  <button
+                    type="button"
+                    onClick={() => { setShowForgot(true); setForgotEmail(email); setForgotStatus('idle'); setForgotError(''); }}
+                    className="w-full py-2 text-slate-400 text-[10px] font-semibold uppercase tracking-widest hover:text-primary transition-colors"
+                  >
+                    Forgot Password?
+                  </button>
+                )}
 
                 <button
                   type="button"

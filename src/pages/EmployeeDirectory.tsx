@@ -29,6 +29,8 @@ import {
   UserX,
   UserCheck,
   AlertTriangle,
+  Copy,
+  UserRound,
 } from 'lucide-react';
 import { hrService } from '../services/hrService';
 import { organizationService } from '../services/organization.service';
@@ -93,6 +95,7 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [createdInvite, setCreatedInvite] = useState<{ url: string; expiresAt: string; employeeName: string } | null>(null);
   
   const [depts, setDepts] = useState<string[]>([]);
   const [desigs, setDesigs] = useState<string[]>([]);
@@ -214,6 +217,7 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
     return employees.filter(emp => 
       (emp.name || '').toLowerCase().includes(debouncedSearch.toLowerCase()) ||
       (emp.employeeId || '').toLowerCase().includes(debouncedSearch.toLowerCase()) ||
+      (emp.username || '').toLowerCase().includes(debouncedSearch.toLowerCase()) ||
       (emp.department || '').toLowerCase().includes(debouncedSearch.toLowerCase()) ||
       (emp.email || '').toLowerCase().includes(debouncedSearch.toLowerCase())
     );
@@ -369,8 +373,8 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
         console.log('[EmployeeDirectory] Updating employee:', editingId);
         await hrService.updateProfile(editingId, formState as any);
       } else {
-        console.log('[EmployeeDirectory] Creating new employee');
-        await hrService.addEmployee(formState as any);
+        const invite = await hrService.createEmployeeInvite(formState as any);
+        setCreatedInvite({ ...invite, employeeName: formState.name });
       }
       setShowModal(false);
     } catch (err: any) {
@@ -378,6 +382,16 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
       setFormError(err.message || 'Operation failed. Check server logs.');
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleCopyInvite = async () => {
+    if (!createdInvite) return;
+    try {
+      await navigator.clipboard.writeText(createdInvite.url);
+      showToast('Employee invitation link copied.', 'success');
+    } catch {
+      showToast('Could not copy the link. Select it and copy manually.', 'error');
     }
   };
 
@@ -599,7 +613,7 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
               }`}
             >
               <UserPlus size={16} />
-              <span className="hidden sm:inline">Provision New User</span>
+              <span className="hidden sm:inline">Invite New Employee</span>
               <span className="sm:hidden">New User</span>
             </button>
           </div>
@@ -645,7 +659,7 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
           <input 
             type="text" 
-            placeholder="Search by name, ID, or designation..."
+            placeholder="Search by name, username, ID, or designation..."
             className="w-full pl-12 pr-4 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold outline-none focus:ring-4 focus:ring-primary-light transition-all"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -725,11 +739,11 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
               </div>
             </div>
 
-            {/* Email & Role Badge */}
+            {/* Login Identifier & Role Badge */}
             <div className="mt-4 pt-4 border-t border-slate-50 flex items-center justify-between gap-3">
               <div className="flex items-center gap-1.5 text-slate-400 min-w-0 flex-1">
-                <Mail size={10} className="flex-shrink-0" />
-                <span className="text-[9px] font-bold truncate">{emp.email}</span>
+                <UserRound size={10} className="flex-shrink-0" />
+                <span className="text-[9px] font-bold truncate">{emp.username ? `@${emp.username}` : emp.email || 'Email sign-in'}</span>
               </div>
               <span className={`flex-shrink-0 px-2.5 py-1 rounded-md text-[8px] font-semibold uppercase tracking-widest ${emp.role === 'ADMIN' ? 'bg-rose-100 text-rose-700' : 'bg-primary-light text-primary'}`}>
                 {emp.role}
@@ -813,7 +827,7 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
             <div className="bg-primary p-8 flex justify-between items-center text-white">
               <div className="flex items-center gap-4">
                 <div className="p-3 bg-white/10 rounded-2xl"><UserPlus size={24}/></div>
-                <h3 className="text-xl font-semibold uppercase tracking-tight">{editingId ? 'Modify Account' : 'Provision Account'}</h3>
+                <h3 className="text-xl font-semibold uppercase tracking-tight">{editingId ? 'Modify Account' : 'Create Employee Invite'}</h3>
               </div>
               <button onClick={() => setShowModal(false)} className="hover:bg-white/10 p-2 rounded-xl"><X size={28} /></button>
             </div>
@@ -827,7 +841,7 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
               )}
 
               <div className="flex flex-col md:flex-row gap-10 items-center pb-10 border-b border-slate-100">
-                <div 
+                {editingId && <div
                   className="w-40 h-40 rounded-xl bg-slate-50 border-4 border-slate-100 shadow-inner flex items-center justify-center relative overflow-hidden cursor-pointer group flex-shrink-0"
                   onClick={() => fileInputRef.current?.click()}
                 >
@@ -836,7 +850,7 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
                     <Upload className="text-white" size={24} />
                   </div>
                   <input type="file" ref={fileInputRef} hidden accept="image/*" onChange={handleFileChange} />
-                </div>
+                </div>}
                 
                 <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
                   <div className="md:col-span-2 space-y-1.5">
@@ -854,28 +868,47 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
                       <option value="MANAGER">Manager</option>
                       <option value="TEAM_LEAD">Team Leader</option>
                       <option value="MANAGEMENT">Management</option>
-                      <option value="HR">HR Specialist</option>
-                      <option value="ADMIN">Administrator</option>
+                      {user.role === 'ADMIN' && <option value="HR">HR Specialist</option>}
+                      {user.role === 'ADMIN' && <option value="ADMIN">Administrator</option>}
                     </select>
                   </div>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div className="space-y-1.5">
-                  <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest px-1">Work Email</label>
-                  <input type="email" required disabled={!!editingId} className="w-full px-5 py-4 bg-slate-100 border border-slate-200 rounded-2xl font-bold text-sm outline-none disabled:opacity-50" value={formState.email} onChange={e => setFormState({...formState, email: e.target.value})} />
-                </div>
+                {editingId ? (
+                  <>
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest px-1">Username</label>
+                      <input
+                        type="text"
+                        autoComplete="off"
+                        minLength={3}
+                        maxLength={30}
+                        pattern="[A-Za-z0-9][A-Za-z0-9._-]{1,28}[A-Za-z0-9]"
+                        className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-sm outline-none focus:ring-4 focus:ring-primary-light"
+                        value={formState.username}
+                        onChange={e => setFormState({ ...formState, username: e.target.value })}
+                        placeholder="Not assigned"
+                        required={Boolean(employees.find(employee => employee.id === editingId)?.username)}
+                      />
+                            <p className="text-[10px] text-slate-400 px-1">Unique within this organization. Once assigned, this person signs in with username and organization code. Leave blank for email sign-in.</p>
+                    </div>
+                  </>
+                ) : (
+                  <div className="md:col-span-2 rounded-2xl border border-blue-100 bg-blue-50 p-4 text-xs leading-relaxed text-blue-800">
+                    Create a one-time invitation link. The employee will choose their own username and password; an organization email is not required.
+                  </div>
+                )}
                 
-                <div className="space-y-1.5">
+                {editingId && <div className="space-y-1.5">
                   <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest px-1 flex items-center gap-1">
-                    <Key size={10} /> {editingId ? 'Reset Password' : 'Initial Password'}
+                    <Key size={10} /> Reset Password
                   </label>
                   <div className="relative">
                     <input 
                       type={showPassword ? "text" : "password"} 
-                      required={!editingId} // Required only on creation
-                      placeholder={editingId ? "Leave blank to keep current" : "Set login password"}
+                      placeholder="Leave blank to keep current"
                       className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-sm outline-none focus:ring-4 focus:ring-primary-light" 
                       value={formState.password} 
                       onChange={e => setFormState({...formState, password: e.target.value})} 
@@ -884,6 +917,11 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
                       {showPassword ? <EyeOff size={16}/> : <Eye size={16}/>}
                     </button>
                   </div>
+                </div>}
+
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest px-1">Contact Email (optional; not used to sign in)</label>
+                  <input type="email" disabled={!!editingId} className="w-full px-5 py-4 bg-slate-100 border border-slate-200 rounded-2xl font-bold text-sm outline-none disabled:opacity-50" value={formState.email} onChange={e => setFormState({...formState, email: e.target.value})} />
                 </div>
 
                 <div className="space-y-1.5">
@@ -949,7 +987,7 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
                 <button type="button" disabled={isSubmitting} onClick={() => setShowModal(false)} className="flex-1 py-5 bg-slate-100 text-slate-600 rounded-xl font-semibold uppercase text-[11px] tracking-widest">Cancel</button>
                 <button type="submit" disabled={isSubmitting} className="flex-1 py-5 bg-primary text-white rounded-xl font-semibold uppercase text-[11px] tracking-widest shadow-xl flex items-center justify-center gap-3 hover:bg-primary-hover">
                    {isSubmitting ? <RefreshCw className="animate-spin" size={18} /> : <Save size={18} />}
-                   {editingId ? 'Update Profile' : 'Provision User'}
+                   {editingId ? 'Update Profile' : 'Create Invite Link'}
                 </button>
               </div>
             </form>
@@ -1070,6 +1108,40 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
                    'Confirm Reactivation'}
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {createdInvite && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[130] flex items-center justify-center p-4">
+          <div className="w-full max-w-xl rounded-2xl bg-white p-8 shadow-xl">
+            <div className="mb-6 flex items-start justify-between gap-4">
+              <div>
+                <h3 className="text-xl font-semibold text-slate-900">Invitation link created</h3>
+                <p className="mt-2 text-sm text-slate-600">
+                  Share this one-time link with {createdInvite.employeeName}. It expires {new Date(createdInvite.expiresAt).toLocaleString()}.
+                </p>
+              </div>
+              <button type="button" onClick={() => setCreatedInvite(null)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label="Close invite link">
+                <X size={20} />
+              </button>
+            </div>
+            <textarea
+              readOnly
+              rows={3}
+              value={createdInvite.url}
+              className="w-full resize-none break-all rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-700"
+              onFocus={event => event.currentTarget.select()}
+            />
+            <div className="mt-5 flex gap-3">
+              <button type="button" onClick={() => setCreatedInvite(null)} className="flex-1 rounded-xl bg-slate-100 py-3 text-sm font-semibold text-slate-700">
+                Done
+              </button>
+              <button type="button" onClick={handleCopyInvite} className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-primary py-3 text-sm font-semibold text-white hover:bg-primary-hover">
+                <Copy size={16} />
+                Copy invite link
+              </button>
             </div>
           </div>
         </div>

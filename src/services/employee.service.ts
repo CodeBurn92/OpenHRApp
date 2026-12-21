@@ -11,10 +11,29 @@ const SUPABASE_FUNCTIONS_URL = import.meta.env.VITE_SUPABASE_URL
   ? `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`
   : null;
 
+async function postAuthenticatedFunction<T>(name: string, body: unknown): Promise<T> {
+  if (!SUPABASE_FUNCTIONS_URL) throw new Error('Account service is not configured.');
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) throw new Error('Not authenticated');
+
+  const res = await fetch(`${SUPABASE_FUNCTIONS_URL}/${name}`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${session.access_token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(body),
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json.message || `Failed to call ${name}`);
+  return json as T;
+}
+
 function mapProfileToEmployee(r: any): Employee {
   return {
     id: r.id,
     employeeId: r.employee_id || '',
+    username: r.username || '',
     lineManagerId: r.line_manager_id || undefined,
     teamId: r.team_id || undefined,
     shiftId: r.shift_id || undefined,
@@ -114,8 +133,41 @@ export const employeeService = {
     apiClient.notify();
   },
 
+  async createEmployeeInvite(emp: Partial<Employee>): Promise<{ url: string; expiresAt: string }> {
+    const result = await postAuthenticatedFunction<{ token: string; orgCode: string; expiresAt: string }>(
+      'create-employee-invite',
+      {
+        name: emp.name,
+        email: emp.email,
+        role: emp.role,
+        department: emp.department,
+        designation: emp.designation,
+        employeeId: emp.employeeId,
+        lineManagerId: emp.lineManagerId,
+        teamId: emp.teamId,
+        shiftId: emp.shiftId,
+        mobile: emp.mobile,
+        joiningDate: emp.joiningDate,
+        employmentType: emp.employmentType,
+        workType: emp.workType,
+        location: emp.location,
+        emergencyContact: emp.emergencyContact,
+        salary: emp.salary,
+      },
+    );
+    const url = new URL('/login', window.location.origin);
+    url.searchParams.set('employeeInvite', result.token);
+    url.searchParams.set('orgCode', result.orgCode);
+    return { url: url.toString(), expiresAt: result.expiresAt };
+  },
+
   async updateProfile(id: string, updates: Partial<Employee> | any) {
     if (!isSupabaseConfigured()) return;
+
+    const username = typeof updates.username === 'string' ? updates.username.trim() : '';
+    if (username) {
+      await postAuthenticatedFunction('assign-username', { userId: id, username });
+    }
 
     const payload: any = {};
     if (updates.name !== undefined)        payload.name = updates.name;

@@ -1,6 +1,9 @@
 import { handler as registerHandler } from '../register/index.ts';
 import { handler as createEmployeeHandler } from '../create-employee/index.ts';
 import { handler as adminResetPasswordHandler } from '../admin-reset-password/index.ts';
+import { handler as createEmployeeInviteHandler } from '../create-employee-invite/index.ts';
+import { handler as acceptEmployeeInviteHandler } from '../accept-employee-invite/index.ts';
+import { handler as assignUsernameHandler } from '../assign-username/index.ts';
 
 Deno.serve(async (req: Request) => {
   const path = new URL(req.url).pathname;
@@ -12,6 +15,15 @@ Deno.serve(async (req: Request) => {
   }
   if (path === '/functions/v1/admin-reset-password' || path === '/admin-reset-password') {
     return adminResetPasswordHandler(req);
+  }
+  if (path === '/functions/v1/create-employee-invite' || path === '/create-employee-invite') {
+    return createEmployeeInviteHandler(req);
+  }
+  if (path === '/functions/v1/accept-employee-invite' || path === '/accept-employee-invite') {
+    return acceptEmployeeInviteHandler(req);
+  }
+  if (path === '/functions/v1/assign-username' || path === '/assign-username') {
+    return assignUsernameHandler(req);
   }
 
   return new Response(
