@@ -227,6 +227,29 @@ services:
       retries: 10
       start_period: 10s
 
+  # Create the shared S3 bucket before Storage starts using it.
+  supabase-minio-init:
+    image: supabase/storage-api:v1.22.3
+    container_name: openhrapp-minio-init
+    restart: "no"
+    networks:
+      - openhr-network
+    volumes:
+      - ./scripts/init-minio-bucket.js:/scripts/init-minio-bucket.js:ro
+    working_dir: /app
+    entrypoint: ["node", "/scripts/init-minio-bucket.js"]
+    environment:
+      NODE_PATH: /app/node_modules
+      GLOBAL_S3_BUCKET: "openhr-storage"
+      GLOBAL_S3_ENDPOINT: "http://supabase-minio:9000"
+      AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER:-supabase-storage}
+      AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:-openhrapp-minio-dev-password}
+      AWS_DEFAULT_REGION: "us-east-1"
+      REGION: "us-east-1"
+    depends_on:
+      supabase-minio:
+        condition: service_healthy
+
   # ============================================================
   # 7. Supabase Storage API (backed by MinIO)
   # ============================================================
@@ -270,6 +293,8 @@ services:
         condition: service_healthy
       supabase-minio:
         condition: service_healthy
+      supabase-minio-init:
+        condition: service_completed_successfully
       supabase-imgproxy:
         condition: service_healthy
     healthcheck:
