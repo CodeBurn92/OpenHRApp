@@ -1,5 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { isValidUsername, normalizeUsername, usernameAuthEmail } from '../_shared/username.ts';
+import { generateOfficialEmployeeId } from '../_shared/officialEmployeeId.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -67,7 +68,9 @@ export async function handler(req: Request): Promise<Response> {
     name,
     email: employeeData.email || null,
     role: employeeData.role || 'EMPLOYEE',
-    employee_id: employeeData.employee_id || null,
+    employee_id: typeof employeeData.employee_id === 'string' && employeeData.employee_id.trim()
+      ? employeeData.employee_id.trim()
+      : generateOfficialEmployeeId(username),
     department: employeeData.department || null,
     designation: employeeData.designation || null,
     line_manager_id: employeeData.line_manager_id || null,

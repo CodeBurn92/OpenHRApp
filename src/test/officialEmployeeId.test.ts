@@ -1,0 +1,20 @@
+import { describe, expect, it } from 'vitest';
+import { generateOfficialEmployeeId } from '../../supabase/functions/_shared/officialEmployeeId';
+import { usernamesMatch } from '../../supabase/functions/_shared/username';
+
+describe('official employee IDs', () => {
+  it('uses the normalized username and current UTC year', () => {
+    expect(generateOfficialEmployeeId('Diptesh', new Date('2026-12-21T18:32:29.509Z')))
+      .toBe('Diptesh-2026');
+  });
+
+  it('rejects invalid usernames instead of creating malformed IDs', () => {
+    expect(() => generateOfficialEmployeeId('bad username', new Date('2026-01-01T00:00:00.000Z')))
+      .toThrow('A valid username is required to generate an employee ID');
+  });
+
+  it('compares usernames case-insensitively for idempotent edits', () => {
+    expect(usernamesMatch('Diptesh', 'diptesh')).toBe(true);
+    expect(usernamesMatch('diptesh', 'diptesh2')).toBe(false);
+  });
+});

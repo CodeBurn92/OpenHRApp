@@ -1,5 +1,8 @@
 export const normalizeUsername = (value: string): string => value.trim().toLowerCase();
 
+export const usernamesMatch = (left: string, right: string): boolean =>
+  normalizeUsername(left) === normalizeUsername(right);
+
 export const isValidUsername = (value: string): boolean =>
   /^[a-z0-9](?:[a-z0-9._-]{1,28}[a-z0-9])$/.test(value);
 

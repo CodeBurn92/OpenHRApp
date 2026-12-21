@@ -701,7 +701,7 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
                     {emp.name}
                   </h3>
                   <p className="text-[9px] md:text-[10px] font-semibold text-primary uppercase tracking-widest mt-1">
-                    {emp.designation || 'Staff'}
+                    {emp.designation || 'Employee'}
                   </p>
                   <div className="flex items-center gap-2 mt-1.5">
                     {!emp.verified && (
@@ -863,10 +863,19 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
                     <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest px-1">Full Name</label>
                     <input type="text" required className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-sm outline-none focus:ring-4 focus:ring-primary-light" value={formState.name} onChange={e => setFormState({...formState,name:e.target.value})} />
                   </div>
-                  <div className="space-y-1.5">
-                    <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest px-1 flex items-center gap-1"><Hash size={10} /> Official Employee ID</label>
-                    <input type="text" placeholder="e.g. EMP-2024-001" required className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-sm outline-none focus:ring-4 focus:ring-primary-light border-indigo-100" value={formState.employeeId} onChange={e => setFormState({...formState, employeeId: e.target.value})} />
-                  </div>
+                  {editingId ? (
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest px-1 flex items-center gap-1"><Hash size={10} /> Official Employee ID</label>
+                      <input type="text" placeholder="Not assigned" className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-sm outline-none focus:ring-4 focus:ring-primary-light border-indigo-100" value={formState.employeeId} onChange={e => setFormState({...formState, employeeId: e.target.value})} />
+                    </div>
+                  ) : (
+                    <div className="space-y-1.5 rounded-2xl border border-indigo-100 bg-indigo-50 px-5 py-4">
+                      <p className="text-[10px] font-semibold text-indigo-600 uppercase tracking-widest flex items-center gap-1"><Hash size={10} /> Official Employee ID</p>
+                      <p className="text-xs leading-relaxed text-indigo-800">
+                        Generated from the employee's username and current year when they finish account setup, for example Diptesh-{new Date().getFullYear()}.
+                      </p>
+                    </div>
+                  )}
                   <div className="space-y-1.5">
                     <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest px-1">Access Level</label>
                     <select className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-sm outline-none focus:ring-4 focus:ring-primary-light" value={formState.role} onChange={e => setFormState({...formState, role: e.target.value as any})}>

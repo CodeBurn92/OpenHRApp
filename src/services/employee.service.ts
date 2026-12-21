@@ -42,7 +42,7 @@ function mapProfileToEmployee(r: any): Employee {
     email: r.email || r.work_email || '',
     role: (r.role || 'EMPLOYEE').toUpperCase(),
     department: r.department || 'Unassigned',
-    designation: r.designation || 'Staff',
+    designation: r.designation || 'Employee',
     avatar: r.avatar ? getSupabaseStorageUrl('avatars', r.avatar) : undefined,
     joiningDate: r.joining_date || '',
     mobile: r.mobile || '',

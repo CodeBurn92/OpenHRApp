@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { isValidUsername, normalizeUsername, usernameAuthEmail } from '../_shared/username.ts';
+import { isValidUsername, normalizeUsername, usernamesMatch, usernameAuthEmail } from '../_shared/username.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -48,6 +48,12 @@ export async function handler(req: Request): Promise<Response> {
   if (targetError || !target) return jsonError(404, 'Employee not found');
   if (target.organization_id !== callerProfile.organization_id) {
     return jsonError(403, 'You can only assign usernames within your organization');
+  }
+  if (usernamesMatch(target.username || '', username)) {
+    return new Response(
+      JSON.stringify({ success: true, username }),
+      { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+    );
   }
 
   const { data: duplicate, error: duplicateError } = await adminClient
