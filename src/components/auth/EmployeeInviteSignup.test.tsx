@@ -38,6 +38,7 @@ describe('EmployeeInviteSignup', () => {
     render(<EmployeeInviteSignup onBack={vi.fn()} onLoginSuccess={vi.fn()} />);
 
     await screen.findByRole('option', { name: 'OpenHR (BD)' });
+    expect(screen.getByText(/Admin approval is required before you can sign in/i)).toBeInTheDocument();
     expect(screen.queryByLabelText(/invitation link or code/i)).toBeNull();
 
     fireEvent.change(screen.getByLabelText('Organization'), {
@@ -50,6 +51,7 @@ describe('EmployeeInviteSignup', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Request account' }));
 
     expect(await screen.findByText('Waiting for approval')).toBeInTheDocument();
+    expect(screen.getByText(/is with its Admin/)).toBeInTheDocument();
     expect(mocks.createEmployeeSignup).toHaveBeenCalledWith({
       organizationId: '550e8400-e29b-41d4-a716-446655440000',
       name: 'Alice Smith',

@@ -124,7 +124,7 @@ const EmployeeInviteSignup: React.FC<Props> = ({ inviteToken, onBack, onLoginSuc
           <p className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-primary">Request submitted</p>
           <h1 className="mt-2 text-2xl font-semibold text-slate-900">Waiting for approval</h1>
           <p className="mt-3 text-sm leading-relaxed text-slate-500">
-            Your request to join {submittedOrganizationName} is with its Admin/HR. After approval, sign in with username <span className="font-semibold text-slate-700">{normalizeUsername(username)}</span> and your password.
+            Your request to join {submittedOrganizationName} is with its Admin. After approval, sign in with username <span className="font-semibold text-slate-700">{normalizeUsername(username)}</span> and your password.
           </p>
           <button type="button" onClick={onBack} className="mt-8 inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white hover:bg-primary-hover">
             <ArrowLeft size={16} />
@@ -148,7 +148,7 @@ const EmployeeInviteSignup: React.FC<Props> = ({ inviteToken, onBack, onLoginSuc
           <p className="mt-2 text-sm leading-relaxed text-slate-500">
             {inviteToken
               ? 'Choose a username and password to finish setting up your account.'
-              : 'Choose your organization and create a username and password. Admin/HR approval is required before you can sign in.'}
+              : 'Choose your organization and create a username and password. Admin approval is required before you can sign in.'}
           </p>
         </div>
 

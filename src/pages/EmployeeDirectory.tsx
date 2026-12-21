@@ -76,7 +76,8 @@ interface EmployeeDirectoryProps {
 
 const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmployeeId }) => {
   const { showToast } = useToast();
-  const isAdmin = user?.role === 'ADMIN' || user?.role === 'HR';
+  const isOrganizationAdmin = user?.role === 'ADMIN';
+  const isAdmin = isOrganizationAdmin || user?.role === 'HR';
   const isManager = user?.role === 'MANAGER' || user?.role === 'TEAM_LEAD';
 
   // Subscription check
@@ -125,6 +126,11 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
       setTeams(teamsList);
       
       let filteredData = data;
+      if (!isOrganizationAdmin) {
+        filteredData = filteredData.filter(employee =>
+          employee.role !== 'EMPLOYEE' || employee.verified
+        );
+      }
       
       if (!isAdmin) {
         if (isManager) {
@@ -176,7 +182,7 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
       fetchEmployees();
     });
     return () => { unsubscribe(); };
-  }, [isAdmin, isManager, user?.teamId, user?.id]);
+  }, [isAdmin, isOrganizationAdmin, isManager, user?.teamId, user?.id]);
 
   // Deep link: open employee detail modal when selectedEmployeeId is provided
   useEffect(() => {
@@ -344,7 +350,7 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
   };
 
   const handleActivate = async (emp: Employee) => {
-    if (!isAdmin) return;
+    if (!isOrganizationAdmin) return;
     if (!confirm(`Approve ${emp.name}'s account? They will be able to sign in after approval.`)) return;
     const result = await hrService.activateUser(emp.id);
     if (result.success) {
@@ -712,7 +718,7 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
                 {/* Action buttons on their own row so names never break */}
                 {isAdmin && (
                   <div className="flex gap-0.5 mt-2 bg-slate-50/80 p-1 rounded-lg self-start" onClick={(e) => e.stopPropagation()}>
-                    {!emp.verified && (
+                    {!emp.verified && isOrganizationAdmin && (
                       <button onClick={() => handleActivate(emp)} title="Approve account" className="p-1.5 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-md transition-all"><BadgeCheck size={14} /></button>
                     )}
                     <button onClick={() => handleOpenEdit(emp)} className="p-1.5 text-slate-400 hover:text-primary hover:bg-white rounded-md transition-all"><Edit size={14} /></button>

@@ -1,5 +1,5 @@
 // OpenHRApp — Admin Verify Employee Edge Function
-// Requires ADMIN / HR / SUPER_ADMIN caller. Manually activates an employee account:
+// Requires ADMIN / SUPER_ADMIN caller. Manually activates an employee account:
 // confirms its internal Auth identity and flips profiles.verified.
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
@@ -46,8 +46,8 @@ export async function handler(req: Request): Promise<Response> {
       .single();
 
     if (profileErr || !callerProfile) return jsonError(403, 'Caller profile not found');
-    if (!['ADMIN', 'HR', 'SUPER_ADMIN'].includes(callerProfile.role)) {
-      return jsonError(403, 'Only ADMIN or HR can verify employees');
+    if (!['ADMIN', 'SUPER_ADMIN'].includes(callerProfile.role)) {
+      return jsonError(403, 'Only an organization Admin can approve employee accounts');
     }
 
     const body = await req.json().catch(() => ({}));

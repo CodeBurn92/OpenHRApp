@@ -140,7 +140,7 @@ export const authService = {
     });
     if (authError || !authData.user) {
       if (authError?.message.toLowerCase().includes('email not confirmed')) {
-        return { user: null, error: 'Your account request is awaiting Admin/HR approval.' };
+        return { user: null, error: 'Your account request is awaiting Admin approval.' };
       }
       return { user: null, error: 'Incorrect username or password.' };
     }
