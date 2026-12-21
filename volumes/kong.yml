@@ -31,6 +31,7 @@ plugins:
         - x-client-info
         - x-retry-count
         - x-supabase-api-version
+        - x-upsert
       exposed_headers:
         - X-Total-Count
         - Link
