@@ -1,0 +1,195 @@
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+
+const profileFields = new Set([
+  'name',
+  'role',
+  'department',
+  'designation',
+  'employee_id',
+  'mobile',
+  'joining_date',
+  'employment_type',
+  'work_type',
+  'salary',
+  'location',
+  'emergency_contact',
+  'line_manager_id',
+  'team_id',
+  'shift_id',
+  'avatar',
+]);
+
+const textFields = new Set([
+  'name',
+  'department',
+  'designation',
+  'employee_id',
+  'mobile',
+  'joining_date',
+  'employment_type',
+  'work_type',
+  'location',
+  'emergency_contact',
+  'line_manager_id',
+  'team_id',
+  'shift_id',
+  'avatar',
+]);
+
+const allowedRoles = new Set(['EMPLOYEE', 'MANAGER', 'TEAM_LEAD', 'MANAGEMENT', 'HR', 'ADMIN']);
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export async function handler(req: Request): Promise<Response> {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+  if (req.method !== 'POST') return jsonError(405, 'Method not allowed');
+
+  const authHeader = req.headers.get('Authorization');
+  if (!authHeader) return jsonError(401, 'Missing Authorization header');
+
+  const supabaseUrl = Deno.env.get('SUPABASE_URL');
+  const anonKey = Deno.env.get('SUPABASE_ANON_KEY');
+  const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (!supabaseUrl || !anonKey || !serviceRoleKey) {
+    return jsonError(500, 'Employee profile service is not configured');
+  }
+
+  try {
+    const anonClient = createClient(supabaseUrl, anonKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: { user: caller }, error: authError } = await anonClient.auth.getUser();
+    if (authError || !caller) return jsonError(401, 'Invalid token');
+
+    const adminClient = createClient(supabaseUrl, serviceRoleKey);
+    const { data: callerProfile, error: callerError } = await adminClient
+      .from('profiles')
+      .select('role, organization_id')
+      .eq('id', caller.id)
+      .maybeSingle();
+    if (callerError || !callerProfile) return jsonError(403, 'Caller profile not found');
+    if (!['ADMIN', 'HR'].includes(callerProfile.role) || !callerProfile.organization_id) {
+      return jsonError(403, 'Only organization Admin/HR can update employee profiles');
+    }
+
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return jsonError(400, 'Invalid profile update');
+    }
+    const userId = typeof body.userId === 'string' ? body.userId.trim() : '';
+    if (!uuidPattern.test(userId)) return jsonError(400, 'Invalid employee ID');
+    if (!body.updates || typeof body.updates !== 'object' || Array.isArray(body.updates)) {
+      return jsonError(400, 'Profile fields are required');
+    }
+
+    const { data: target, error: targetError } = await adminClient
+      .from('profiles')
+      .select('id, organization_id, role')
+      .eq('id', userId)
+      .maybeSingle();
+    if (targetError) {
+      console.error('[UPDATE-EMPLOYEE-PROFILE] Target lookup failed:', targetError.message);
+      return jsonError(500, 'Could not load employee profile');
+    }
+    if (!target) return jsonError(404, 'Employee not found');
+    if (target.organization_id !== callerProfile.organization_id) {
+      return jsonError(403, 'You can only update employees in your organization');
+    }
+
+    const updates = body.updates as Record<string, unknown>;
+    const payload: Record<string, unknown> = {};
+    for (const [field, value] of Object.entries(updates)) {
+      if (!profileFields.has(field)) return jsonError(400, `Unsupported profile field: ${field}`);
+
+      if (field === 'role') {
+        if (typeof value !== 'string' || !allowedRoles.has(value.trim().toUpperCase())) {
+          return jsonError(400, 'Invalid employee role');
+        }
+        const role = value.trim().toUpperCase();
+        const currentRole = String(target.role || '').toUpperCase();
+        if (role !== currentRole) {
+          if (userId === caller.id) return jsonError(403, 'You cannot change your own role');
+          if (callerProfile.role === 'HR' && ['ADMIN', 'HR'].some(item => item === role || item === currentRole)) {
+            return jsonError(403, 'HR cannot assign or remove the Admin or HR role');
+          }
+          payload.role = role;
+        }
+        continue;
+      }
+
+      if (field === 'salary') {
+        if (value !== null && (typeof value !== 'number' || !Number.isFinite(value))) {
+          return jsonError(400, 'Salary must be a valid number');
+        }
+        payload.salary = value;
+        continue;
+      }
+
+      if (textFields.has(field)) {
+        if (value !== null && typeof value !== 'string') {
+          return jsonError(400, `Invalid value for ${field}`);
+        }
+        payload[field] = typeof value === 'string'
+          ? (value.trim() || (['line_manager_id', 'team_id', 'shift_id'].includes(field) ? null : ''))
+          : null;
+      }
+    }
+    if (Object.keys(payload).length === 0) return jsonError(400, 'No supported profile fields to update');
+
+    const organizationId = callerProfile.organization_id;
+    for (const [field, table] of [
+      ['line_manager_id', 'profiles'],
+      ['team_id', 'teams'],
+      ['shift_id', 'shifts'],
+    ] as const) {
+      const referenceId = payload[field];
+      if (typeof referenceId !== 'string') continue;
+      const { data: reference, error: referenceError } = await adminClient
+        .from(table)
+        .select('id')
+        .eq('id', referenceId)
+        .eq('organization_id', organizationId)
+        .maybeSingle();
+      if (referenceError) {
+        console.error(`[UPDATE-EMPLOYEE-PROFILE] ${field} lookup failed:`, referenceError.message);
+        return jsonError(500, 'Could not validate employee profile references');
+      }
+      if (!reference) return jsonError(400, 'Team, shift, and manager must belong to your organization');
+    }
+
+    const { data: updated, error: updateError } = await adminClient
+      .from('profiles')
+      .update(payload)
+      .eq('id', userId)
+      .eq('organization_id', organizationId)
+      .select('id')
+      .maybeSingle();
+    if (updateError) {
+      console.error('[UPDATE-EMPLOYEE-PROFILE] Update failed:', updateError.message);
+      return jsonError(400, `Could not update employee profile: ${updateError.message}`);
+    }
+    if (!updated) return jsonError(404, 'Employee profile was not updated');
+
+    return new Response(
+      JSON.stringify({ success: true, userId }),
+      { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+    );
+  } catch (error) {
+    console.error('[UPDATE-EMPLOYEE-PROFILE] Unexpected error:', error);
+    return jsonError(500, 'Could not update employee profile');
+  }
+}
+
+function jsonError(status: number, message: string): Response {
+  return new Response(JSON.stringify({ message }), {
+    status,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+  });
+}
+
+if (import.meta.main) Deno.serve(handler);

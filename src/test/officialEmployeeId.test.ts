@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { generateOfficialEmployeeId } from '../../supabase/functions/_shared/officialEmployeeId';
 import { usernamesMatch } from '../../supabase/functions/_shared/username';
+import { getDirectoryDesignation } from '../utils/employeeDisplay';
 
 describe('official employee IDs', () => {
   it('uses the normalized username and current UTC year', () => {
@@ -16,5 +17,11 @@ describe('official employee IDs', () => {
   it('compares usernames case-insensitively for idempotent edits', () => {
     expect(usernamesMatch('Diptesh', 'diptesh')).toBe(true);
     expect(usernamesMatch('diptesh', 'diptesh2')).toBe(false);
+  });
+
+  it('displays the default designation as Employee, including legacy Staff values', () => {
+    expect(getDirectoryDesignation(null)).toBe('Employee');
+    expect(getDirectoryDesignation(' Staff ')).toBe('Employee');
+    expect(getDirectoryDesignation('Software Developer')).toBe('Software Developer');
   });
 });

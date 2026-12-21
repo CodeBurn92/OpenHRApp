@@ -377,7 +377,8 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
     try {
       if (editingId) {
         console.log('[EmployeeDirectory] Updating employee:', editingId);
-        await hrService.updateProfile(editingId, formState as any);
+        await hrService.updateProfile(editingId, formState as any, { useAdminProfileFunction: true });
+        await fetchEmployees();
       } else {
         const invite = await hrService.createEmployeeInvite(formState as any);
         setCreatedInvite({ ...invite, employeeName: formState.name });

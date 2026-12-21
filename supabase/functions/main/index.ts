@@ -7,6 +7,7 @@ import { handler as assignUsernameHandler } from '../assign-username/index.ts';
 import { handler as employeeSignupHandler } from '../employee-signup/index.ts';
 import { handler as adminVerifyEmployeeHandler } from '../admin-verify-employee/index.ts';
 import { handler as autoCloseSessionsHandler } from '../cron-auto-close-sessions/index.ts';
+import { handler as updateEmployeeProfileHandler } from '../update-employee-profile/index.ts';
 
 Deno.serve(async (req: Request) => {
   const path = new URL(req.url).pathname;
@@ -36,6 +37,9 @@ Deno.serve(async (req: Request) => {
   }
   if (path === '/functions/v1/cron-auto-close-sessions' || path === '/cron-auto-close-sessions') {
     return autoCloseSessionsHandler(req);
+  }
+  if (path === '/functions/v1/update-employee-profile' || path === '/update-employee-profile') {
+    return updateEmployeeProfileHandler(req);
   }
 
   return new Response(

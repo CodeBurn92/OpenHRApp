@@ -2,6 +2,7 @@
 import { supabase, isSupabaseConfigured, getSupabaseStorageUrl } from './supabase';
 import { apiClient, dedupe, resolveOrgId } from './api.client';
 import { Employee } from '../types';
+import { getDirectoryDesignation } from '../utils/employeeDisplay';
 
 let cachedEmployees: Employee[] | null = null;
 let empCacheTimestamp = 0;
@@ -42,7 +43,7 @@ function mapProfileToEmployee(r: any): Employee {
     email: r.email || r.work_email || '',
     role: (r.role || 'EMPLOYEE').toUpperCase(),
     department: r.department || 'Unassigned',
-    designation: r.designation || 'Employee',
+    designation: getDirectoryDesignation(r.designation),
     avatar: r.avatar ? getSupabaseStorageUrl('avatars', r.avatar) : undefined,
     joiningDate: r.joining_date || '',
     mobile: r.mobile || '',
@@ -160,7 +161,11 @@ export const employeeService = {
     return { url: url.toString(), expiresAt: result.expiresAt };
   },
 
-  async updateProfile(id: string, updates: Partial<Employee> | any) {
+  async updateProfile(
+    id: string,
+    updates: Partial<Employee> | any,
+    options: { useAdminProfileFunction?: boolean } = {},
+  ) {
     if (!isSupabaseConfigured()) return;
 
     const username = typeof updates.username === 'string' ? updates.username.trim() : '';
@@ -244,9 +249,20 @@ export const employeeService = {
       }
     }
 
-    console.log('[EmployeeService] Updating profile:', id, payload);
-    const { error } = await supabase.from('profiles').update(payload).eq('id', id);
-    if (error) throw error;
+    if (Object.keys(payload).length > 0) {
+      if (options.useAdminProfileFunction) {
+        await postAuthenticatedFunction('update-employee-profile', { userId: id, updates: payload });
+      } else {
+        const { data, error } = await supabase
+          .from('profiles')
+          .update(payload)
+          .eq('id', id)
+          .select('id')
+          .maybeSingle();
+        if (error) throw error;
+        if (!data) throw new Error('Profile was not updated. Confirm that you have permission to edit it.');
+      }
+    }
 
     employeeService.clearCache();
     apiClient.notify();
