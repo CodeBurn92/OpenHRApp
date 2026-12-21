@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { MapPin, RefreshCw, AlertTriangle, X, ChevronDown, ChevronUp } from 'lucide-react';
+import { MapPin, RefreshCw, AlertTriangle, X } from 'lucide-react';
 
 interface Props {
   location: { lat: number; lng: number; address: string } | null;
@@ -69,77 +69,80 @@ const LocationHelpGuide: React.FC<{ onClose: () => void }> = ({ onClose }) => (
 
 export const LocationDisplay: React.FC<Props> = ({ location, isLocating, error, onRetry }) => {
   const [showHelp, setShowHelp] = useState(false);
-  const [showError, setShowError] = useState(true);
 
-  // Successful state — compact pill on the camera overlay
+  const panelClass = 'w-full max-w-sm rounded-3xl border border-slate-200 bg-white p-6 shadow-sm';
+
   if (location && !error) {
     return (
-      <div className="mt-3 px-3 py-1.5 bg-black/60 backdrop-blur-md rounded-xl flex items-center gap-1.5 pointer-events-auto cursor-pointer" onClick={onRetry}>
-        <MapPin size={10} className="text-rose-400" />
-        <span className="text-[8px] font-semibold text-white uppercase tracking-wider">
-          {location.address}
-        </span>
+      <div className={panelClass}>
+        <div className="flex items-center gap-3">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
+            <MapPin size={21} />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">Location detected</p>
+            <p className="mt-1 truncate text-sm font-medium text-slate-800">{location.address}</p>
+          </div>
+          <button
+            type="button"
+            onClick={onRetry}
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-slate-500 hover:bg-slate-50"
+            aria-label="Refresh location"
+          >
+            <RefreshCw size={16} />
+          </button>
+        </div>
+        <p className="mt-4 border-t border-slate-100 pt-3 text-xs text-slate-500">
+          {location.lat.toFixed(5)}, {location.lng.toFixed(5)}
+        </p>
       </div>
     );
   }
 
-  // Loading state
   if (isLocating) {
     return (
-      <div className="mt-3 px-3 py-1.5 bg-black/60 backdrop-blur-md rounded-xl flex items-center gap-1.5">
-        <RefreshCw size={10} className="text-blue-400 animate-spin" />
-        <span className="text-[8px] font-semibold text-white uppercase tracking-wider">
-          Detecting location...
-        </span>
+      <div className={`${panelClass} flex items-center gap-3`} role="status" aria-live="polite">
+        <RefreshCw size={20} className="shrink-0 animate-spin text-blue-600" />
+        <div>
+          <p className="text-sm font-semibold text-slate-800">Detecting your location</p>
+          <p className="mt-1 text-xs text-slate-500">Location is required to check in.</p>
+        </div>
       </div>
     );
   }
 
-  // Error or waiting state — show actionable error with retry + help
   return (
     <>
-      <div className="mt-3 flex flex-col items-center gap-1.5 pointer-events-auto">
-        {/* Error message (collapsible) */}
-        {error && showError && (
-          <div className="px-3 py-2 bg-red-500/90 backdrop-blur-md rounded-xl max-w-[240px]">
-            <div className="flex items-start gap-1.5">
-              <AlertTriangle size={10} className="text-white mt-0.5 shrink-0" />
-              <span className="text-[7px] font-medium text-white leading-tight">
-                {error}
-              </span>
-            </div>
+      <div className={panelClass}>
+        <div className="flex items-start gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+            <AlertTriangle size={19} />
           </div>
-        )}
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold text-slate-800">Location required</p>
+            <p className="mt-1 text-xs leading-relaxed text-slate-600">
+              {error || 'Location has not been detected yet. Retry when ready.'}
+            </p>
+          </div>
+        </div>
 
-        {/* Action buttons */}
-        <div className="flex items-center gap-1.5">
+        <div className="mt-4 flex items-center gap-2">
           <button
+            type="button"
             onClick={onRetry}
-            className="px-3 py-1.5 bg-blue-500/90 backdrop-blur-md rounded-xl flex items-center gap-1.5 active:scale-95 transition-transform"
+            className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
           >
-            <RefreshCw size={9} className="text-white" />
-            <span className="text-[8px] font-semibold text-white uppercase tracking-wider">
-              Retry Location
-            </span>
+            <RefreshCw size={15} />
+            Retry location
           </button>
 
           <button
+            type="button"
             onClick={() => setShowHelp(true)}
-            className="px-3 py-1.5 bg-white/20 backdrop-blur-md rounded-xl flex items-center gap-1"
+            className="min-h-[44px] rounded-xl border border-slate-200 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50"
           >
-            <span className="text-[8px] font-semibold text-white/80 uppercase tracking-wider">
-              Help
-            </span>
+            Location help
           </button>
-
-          {error && (
-            <button
-              onClick={() => setShowError(!showError)}
-              className="w-6 h-6 bg-white/10 backdrop-blur-md rounded-lg flex items-center justify-center"
-            >
-              {showError ? <ChevronUp size={10} className="text-white/60" /> : <ChevronDown size={10} className="text-white/60" />}
-            </button>
-          )}
         </div>
       </div>
 

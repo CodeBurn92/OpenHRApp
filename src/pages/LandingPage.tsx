@@ -75,10 +75,10 @@ const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick, onRegisterClick
             },
             {
               '@type': 'Question',
-              name: 'How does selfie-based attendance work?',
+              name: 'How does location-based attendance work?',
               acceptedAnswer: {
                 '@type': 'Answer',
-                text: 'Employees check in by taking a selfie through the app. The system captures the photo along with GPS coordinates and timestamp, ensuring authentic and verifiable attendance records.',
+                text: 'The app requires location access to check in and records the current coordinates with the attendance entry. It does not open the camera or enforce a geofence.',
               },
             },
             {

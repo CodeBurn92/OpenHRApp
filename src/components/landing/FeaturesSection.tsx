@@ -7,7 +7,7 @@ const features = [
     icon: MapPin,
     title: 'Attendance Tracking',
     slug: 'attendance-tracking',
-    description: 'Selfie-based check-in with GPS geofencing and real-time monitoring. Supports office and factory shift modes with biometric verification.',
+    description: 'Location-required check-in without camera capture or geofence enforcement. Supports office and factory duty types.',
   },
   {
     icon: Calendar,

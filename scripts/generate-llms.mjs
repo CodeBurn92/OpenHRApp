@@ -38,10 +38,11 @@ const SUPABASE_HEADERS = {
 };
 
 const SITE_SUMMARY = `OpenHRApp is free, open-source HR management software for small and mid-sized
-organizations. It covers attendance tracking with GPS and selfie verification, leave management,
-employee records, performance reviews, and reporting. It can be used as a hosted service or
-self-hosted with Docker. The guides below are practical HR documentation — policy templates,
-workflow design, and step-by-step product walkthroughs.`;
+organizations. It covers attendance tracking with GPS location required at check-in and no camera
+capture, leave management, employee records, performance reviews, and reporting. Check-in location
+is recorded without geofence enforcement, and check-out does not require location. It can be used
+as a hosted service or self-hosted with Docker. The guides below are practical HR documentation —
+policy templates, workflow design, and step-by-step product walkthroughs.`;
 
 // Same column/status contract as the sitemap generator. Getting either wrong silently yields
 // zero rows, which is exactly the failure this whole phase exists to undo.

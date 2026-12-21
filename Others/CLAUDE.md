@@ -138,18 +138,19 @@ Key files:
 
 ---
 
-## Camera & Geolocation — Web APIs
+## Attendance Location — Web APIs
 
-The app is PWA-only. All native-feature hooks use standard browser APIs:
+The app is PWA-only. Attendance check-in uses standard browser geolocation APIs; it does not request camera access:
 
-- `src/hooks/attendance/useCamera.ts` — `navigator.mediaDevices.getUserMedia()` for live stream; `<input type="file" accept="image/*" capture="user">` fallback for iOS PWA / blocked stream. WebP output via `convertToWebP()`.
 - `src/hooks/attendance/useGeoLocation.ts` — `navigator.geolocation.getCurrentPosition()` / `watchPosition()` with high-accuracy → network fallback, plus OpenStreetMap Nominatim reverse geocoding.
 
 Rules:
 - ALL native-feature components MUST have an `<ErrorBoundary>` wrapper
 - Always handle permission-denied / no-geolocation errors with readable messages
-- Location is recorded, not enforced. The org setting `allowCheckInWithoutLocation` (on unless `false`) controls check-in without a location. After any location failure, the employee taps the option, which writes a remark they can edit. That remark does not count as the mandatory factory details. A selfie is always required. These records have `location = 'Not captured'` and a `[NO LOCATION: <failure>]` remark tag, plus a `[DIAG: ...]` tag from `src/utils/locationDiagnostics.ts`. Check-out does not use location
-- Test camera + location on real iOS Safari and Android Chrome before shipping (PWA standalone mode is stricter than the browser tab)
+- Check-in requires a location; if detection or permission fails, the employee must retry or fix device permission before checking in. The legacy `allowCheckInWithoutLocation` config is ignored.
+- Location is recorded at check-in but not enforced against an office radius. Check-out does not request or save location.
+- Historical selfies remain available on existing records; new attendance actions never request camera access.
+- Test location permission and detection on real iOS Safari and Android Chrome before shipping (PWA standalone mode is stricter than the browser tab)
 
 ---
 
@@ -165,7 +166,7 @@ Rules:
 
 - One responsibility per component
 - All native feature components must have `<ErrorBoundary>` wrapper
-- Use custom hooks for camera and location — never call plugins directly
+- Use the custom geolocation hook for attendance location — do not request camera access for attendance
 - All user-facing errors must show readable messages, never raw JS errors
 - All images must be auto-converted to WebP before upload
 - Never delete or modify existing notification/email logic without explicit approval
@@ -204,10 +205,10 @@ Always push immediately after committing. Never leave unpushed commits.
 ## Debugging
 
 ```bash
-# Test camera/location on a phone against the dev server:
+# Test location on a phone against the dev server:
 #   1. Start dev: npm run dev (Vite serves on port 3000)
 #   2. Expose via HTTPS tunnel (ngrok / cloudflared / Vite + cert)
-#   3. Open the tunnel URL on the phone — getUserMedia / geolocation
+#   3. Open the tunnel URL on the phone — geolocation
 #      require HTTPS (or localhost) to work.
 
 # Check Supabase Edge Function logs

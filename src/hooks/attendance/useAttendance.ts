@@ -21,9 +21,8 @@ export const useAttendance = (user: any, onFinish?: () => void) => {
 
   const refreshData = useCallback(async () => {
     try {
-      // Drain any selfie uploads that were queued after a previous failure
-      // (see RC#4 in Others/SCALING_IMPLEMENTATION_LOG.md). Fire-and-forget —
-      // this runs in the background and doesn't block the UI.
+      // Finish selfie uploads queued by older attendance records. New check-ins
+      // no longer capture or upload attendance photos.
       hrService.retryPendingSelfies?.().catch(() => { /* handled inside */ });
 
       // Drain the core check-in sync queue (offline/5xx check-ins that
@@ -72,9 +71,13 @@ export const useAttendance = (user: any, onFinish?: () => void) => {
   const submitPunch = async (
     dutyType: 'OFFICE' | 'FACTORY',
     remarks: string,
-    location: { lat: number; lng: number; address: string } | null,
-    selfieData: string
+    location: { lat: number; lng: number; address: string } | null
   ) => {
+    if (!activeRecord && !location) {
+      showToast('Location is required to check in. Please enable location access and retry.', 'warning');
+      return;
+    }
+
     setStatus('loading');
     try {
       const punchTime = new Date().toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit' });
@@ -95,7 +98,6 @@ export const useAttendance = (user: any, onFinish?: () => void) => {
           checkIn: punchTime, 
           status: 'PRESENT', 
           location: location ?? undefined,
-          selfie: selfieData,
           remarks: dutyType === 'FACTORY' ? `[FACTORY] ${remarks}` : remarks,
           dutyType: dutyType
         });

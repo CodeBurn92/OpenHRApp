@@ -114,7 +114,7 @@ const AboutPage: React.FC<AboutPageProps> = ({ onBack, onRegisterClick }) => {
                   We asked a different question: <em>What if essential HR tools were free, open-source, and actually easy to use?</em>
                 </p>
                 <p className="text-dl-muted leading-relaxed mb-4">
-                  Starting in 2024, we began building OpenHRApp as an open-source project — a Progressive Web App that works on any device, with no downloads, no per-user pricing, and no hidden costs. Attendance tracking with selfie verification. Leave management with one-click approvals. Employee directories. Performance reviews. Reports. Everything a growing team needs, completely free.
+                  Starting in 2024, we began building OpenHRApp as an open-source project — a Progressive Web App that works on any device, with no downloads, no per-user pricing, and no hidden costs. Attendance tracking with location-required check-ins and no camera capture. Leave management with one-click approvals. Employee directories. Performance reviews. Reports. Everything a growing team needs, completely free.
                 </p>
                 <p className="text-dl-muted leading-relaxed">
                   Today, OpenHRApp is used by organizations across multiple countries, helping HR teams save hours every week and giving employees a modern, intuitive experience. And because it's open source, the community continuously improves it — fixing bugs, adding features, and making it better for everyone.

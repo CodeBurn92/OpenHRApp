@@ -57,7 +57,7 @@ const FeaturesPage: React.FC<FeaturesPageProps> = ({ onBack, onRegisterClick }) 
   useEffect(() => {
     updatePageMeta(
       'Features | OpenHRApp',
-      'Explore all OpenHRApp features: selfie-based attendance with GPS, leave management, employee directory, performance reviews, reports, and more. Free and open-source.',
+      'Explore OpenHRApp features: location-required attendance check-in without camera capture, leave management, employee directory, performance reviews, reports, and more. Free and open-source.',
       'https://openhrapp.com/features',
       'https://openhrapp.com/img/screenshot-wide.png'
     );

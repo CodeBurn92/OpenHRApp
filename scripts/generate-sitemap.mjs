@@ -27,7 +27,6 @@ const STATIC_PAGES = [
   { path: '/features/leave-management', changefreq: 'monthly', priority: '0.7' },
   { path: '/features/performance-reviews', changefreq: 'monthly', priority: '0.7' },
   { path: '/features/gps-geofencing', changefreq: 'monthly', priority: '0.7' },
-  { path: '/features/biometric-selfie-verification', changefreq: 'monthly', priority: '0.7' },
   { path: '/features/employee-directory', changefreq: 'monthly', priority: '0.7' },
   { path: '/features/reports-analytics', changefreq: 'monthly', priority: '0.7' },
   { path: '/changelog', changefreq: 'weekly', priority: '0.7' },

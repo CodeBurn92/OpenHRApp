@@ -16,8 +16,9 @@ export interface ChangelogRelease {
 export const changelog: ChangelogRelease[] = [
   {
     date: '2026-12-21',
-    title: 'Public home navigation fix',
+    title: 'Attendance and public home updates',
     entries: [
+      { type: 'improvement', description: 'Removed camera and selfie capture from check-in and check-out. New check-ins now require GPS location, which is recorded without geofence enforcement; check-out remains location-free. Existing attendance photos and records are retained.' },
       { type: 'fix', description: 'Returning to the site root now shows the public landing page instead of the login form, including when a dashboard hash is present. The explicit /login route continues to open the login form.' },
     ],
   },

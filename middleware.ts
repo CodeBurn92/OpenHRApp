@@ -122,8 +122,8 @@ const SUPABASE_HEADERS = {
 // Inlined here because Edge Runtime cannot import from src/.
 const FEATURE_META: Record<string, { title: string; description: string }> = {
   'attendance-tracking': {
-    title: 'Attendance Tracking Software | OpenHRApp - Selfie & GPS Check-In',
-    description: 'Track employee attendance with selfie-based check-in, GPS verification, and real-time dashboards. Supports office and factory shift modes. Free and open-source.',
+    title: 'Attendance Tracking Software | OpenHRApp - GPS Check-In',
+    description: 'Track employee attendance with location-required check-in and real-time dashboards. No camera capture or geofence enforcement. Supports office and factory shift modes.',
   },
   'leave-management': {
     title: 'Leave Management System | OpenHRApp - Request, Approve & Track',
@@ -134,12 +134,8 @@ const FEATURE_META: Record<string, { title: string; description: string }> = {
     description: 'Run structured performance reviews with self-assessment, manager evaluation, and HR finalization. Customizable competencies and rating scales. Free HRMS.',
   },
   'gps-geofencing': {
-    title: 'GPS Attendance Tracking | OpenHRApp - Location Verified Check-In',
-    description: 'Verify employee attendance with GPS location tracking. Ensure employees check in from approved locations. Ideal for remote teams and field workers.',
-  },
-  'biometric-selfie-verification': {
-    title: 'Selfie-Based Attendance | OpenHRApp - Photo Verified Check-In',
-    description: 'Prevent buddy punching with selfie-based attendance verification. Photo evidence ensures authentic check-ins. No special hardware needed.',
+    title: 'GPS Attendance Tracking | OpenHRApp - Location-Tagged Check-In',
+    description: 'Record employee location at check-in without camera capture or geofence blocking. Ideal for office, remote, and field teams.',
   },
   'employee-directory': {
     title: 'Employee Directory & HR Database | OpenHRApp - Centralized Team Management',
@@ -658,7 +654,7 @@ function resolveFeatureIndex(pathname: string): Resolved {
   return {
     meta: {
       title: 'Features | OpenHRApp — Free Open-Source HR Management Software',
-      description: 'Attendance tracking, leave management, performance reviews, GPS geofencing, selfie verification, employee directory, and HR reporting — all free and open-source.',
+      description: 'Location-tagged attendance, leave management, performance reviews, employee directory, and HR reporting — all free and open-source.',
       image: DEFAULT_IMAGE,
       url: `${SITE_URL}${pathname}`,
     },
@@ -763,7 +759,6 @@ const SITEMAP_STATIC_PAGES: ReadonlyArray<{ path: string; changefreq: string; pr
   { path: '/features/leave-management', changefreq: 'monthly', priority: '0.7' },
   { path: '/features/performance-reviews', changefreq: 'monthly', priority: '0.7' },
   { path: '/features/gps-geofencing', changefreq: 'monthly', priority: '0.7' },
-  { path: '/features/biometric-selfie-verification', changefreq: 'monthly', priority: '0.7' },
   { path: '/features/employee-directory', changefreq: 'monthly', priority: '0.7' },
   { path: '/features/reports-analytics', changefreq: 'monthly', priority: '0.7' },
   { path: '/changelog', changefreq: 'weekly', priority: '0.7' },

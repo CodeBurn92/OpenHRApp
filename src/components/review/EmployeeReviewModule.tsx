@@ -250,7 +250,6 @@ const EmployeeReviewModule: React.FC<Props> = ({ user, activeCycle, upcomingCycl
       drawSection('Attendance Summary', [
         ['Total Working Days', String(att.totalWorkingDays)],
         ['Present', String(att.presentDays)],
-        ['Late', String(att.lateDays)],
         ['Absent', String(att.absentDays)],
         ['Early Out', String(att.earlyOutDays)],
         ['Attendance %', `${att.attendancePercentage}%`],

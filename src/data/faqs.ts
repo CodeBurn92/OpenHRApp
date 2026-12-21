@@ -29,8 +29,8 @@ export const faqs = [
     category: 'Attendance',
     items: [
       {
-        q: 'How does selfie-based attendance work?',
-        a: 'Employees check in by taking a selfie through the app. The system captures the photo along with GPS coordinates and timestamp, ensuring authentic and verifiable attendance records.',
+        q: 'How does location-based attendance work?',
+        a: 'The app requires location access to check in and records the current coordinates with the attendance entry. It does not open the camera or enforce a geofence.',
       },
       {
         q: 'What attendance modes are available?',
@@ -90,7 +90,7 @@ export const faqs = [
       },
       {
         q: 'What features should I look for in HR management software?',
-        a: 'A good HRMS should include attendance tracking, leave management, an employee directory, and reporting tools. OpenHRApp provides all of these plus performance reviews and GPS geofencing — all for free in one open-source platform.',
+        a: 'A good HRMS should include attendance tracking, leave management, an employee directory, and reporting tools. OpenHRApp provides all of these plus performance reviews and location-tagged check-ins — all for free in one open-source platform.',
       },
       {
         q: 'Can small businesses use OpenHRApp for free?',
@@ -103,11 +103,11 @@ export const faqs = [
     items: [
       {
         q: 'How is OpenHRApp different from other HR platforms?',
-        a: 'Unlike proprietary HR software, OpenHRApp is completely open-source — you can inspect the code, self-host it, or customize it. It also works as a PWA, so employees can check in from any device without downloading an app. Plus, the free tier includes features that competitors charge for, like selfie-based attendance and GPS tracking.',
+        a: 'Unlike proprietary HR software, OpenHRApp is completely open-source — you can inspect the code, self-host it, or customize it. It also works as a PWA, so employees can check in from any device without downloading an app. Check-in records a required location and does not use a camera or enforce a geofence.',
       },
       {
         q: 'Does OpenHRApp support multi-location attendance tracking?',
-        a: 'Yes. OpenHRApp supports GPS geofencing, allowing you to define office locations and verify that employees are checking in from authorized sites. Organizations with multiple branches can set up and manage location-specific attendance rules.',
+        a: 'OpenHRApp records the employee location at check-in for attendance context. It does not enforce a GPS radius or block check-ins based on an office location.',
       },
     ],
   },

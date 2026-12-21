@@ -90,8 +90,8 @@ const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({ onBack }) => {
                 <li><strong>Employee Data:</strong> Employee profiles, attendance records, leave applications, and related HR data entered by your organization.</li>
                 <li><strong>Usage Data:</strong> Information about how you interact with the Service, including pages visited, features used, and actions taken.</li>
                 <li><strong>Device Information:</strong> Browser type, operating system, device type, and IP address.</li>
-                <li><strong>Location Data:</strong> Approximate location data used for attendance tracking features, only when explicitly enabled by your organization.</li>
-                <li><strong>Camera Data:</strong> Camera images used for attendance verification, processed locally on your device and stored securely.</li>
+                <li><strong>Location Data:</strong> Your device location is required and recorded when you check in for attendance. The Service does not continuously track your location or enforce a geofence.</li>
+                <li><strong>Historical Attendance Photos:</strong> The Service no longer requests camera access for new attendance actions. Photos attached to attendance records created before this change may remain available to authorized users.</li>
               </ul>
             </section>
 
@@ -106,14 +106,14 @@ const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({ onBack }) => {
                 <li><strong>Vercel Analytics:</strong> We use Vercel Analytics for performance monitoring and usage insights.</li>
                 <li>
                   <strong>Advertising (free use only):</strong> Unless your organization is on the paid ad-free plan,
-                  some screens of the app (such as dashboards, announcements, notifications, settings, the side menu, and the check-in screen below the camera)
+                  some screens of the app (such as dashboards, announcements, notifications, settings, the side menu, and the attendance screen)
                   show an advertising banner, and so do public pages such as the guides, blog, and home page. The banner rotates between ads from
                   Adsterra, A-Ads, and affiliate partners such as Zoho. It is loaded inside an isolated frame served from a
                   separate address (ads.openhrapp.com), and the ad providers' code runs only inside that frame. Your browser
-                  prevents that code from reading the page around it, your employee records, selfies, locations, or your sign-in
+                  prevents that code from reading the page around it, your employee records, historical attendance photos, locations, or your sign-in
                   session, and it cannot redirect the app. The ad providers may set their own cookies or similar technologies
                   within that frame and on their own sites. The frame is never given access to the camera or
-                  location, never covers the camera view, and never appears on the leave screens. Organizations on the paid ad-free plan never load it.
+                  location, never covers the location panel, and never appears on the leave screens. Organizations on the paid ad-free plan never load it.
                 </li>
                 <li>
                   <strong>Public pages:</strong> In-page advertising from Monetag on public content pages such as the blog and

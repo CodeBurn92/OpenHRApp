@@ -85,7 +85,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({ onLoginClick, onRegisterClick
 
           {/* Subtext */}
           <p className="text-dl-lg sm:text-dl-xl text-dl-muted max-w-2xl mx-auto mb-10 leading-relaxed">
-            OpenHRApp is a free, open-source HR management platform trusted by growing teams worldwide. Track attendance with selfie-based check-ins, manage leave requests with one click, and keep employee records organized — all from one intuitive dashboard. No downloads, no credit card — get started in minutes.
+            OpenHRApp is a free, open-source HR management platform trusted by growing teams worldwide. Record attendance with location-based check-ins, manage leave requests with one click, and keep employee records organized — all from one intuitive dashboard. Attendance needs no camera or app download, and there is no credit card — get started in minutes.
           </p>
 
           {/* Desktop: CTA Buttons */}

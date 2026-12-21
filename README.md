@@ -1,6 +1,6 @@
 # OpenHRApp — Open Source HRMS for Growing Teams
 
-**[OpenHRApp](https://www.openhrapp.com/)** is a free, open-source Human Resource Management System (HRMS) built for small to mid-size organizations (20–500 employees). It delivers biometric attendance tracking, intelligent leave management, performance reviews, and organizational tools — all in a lightweight, privacy-first, self-hostable package.
+**[OpenHRApp](https://www.openhrapp.com/)** is a free, open-source Human Resource Management System (HRMS) built for small to mid-size organizations (20–500 employees). It delivers location-tagged attendance tracking, intelligent leave management, performance reviews, and organizational tools — all in a lightweight, privacy-first, self-hostable package.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/mimnets/OpenHRApp/pulls)
@@ -21,9 +21,9 @@ Most open-source HRMS tools are bloated, hard to deploy, or stuck in the past. O
 
 ## Key Features
 
-### Attendance Tracking (Biometric + GPS)
-- Selfie-verified clock in/out to prevent buddy punching
-- GPS geofencing to validate employee location
+### Attendance Tracking (Location-Based)
+- Location required and recorded at check-in; no camera or selfie capture
+- Location is recorded for context; geofences are not enforced
 - Office and factory/field duty types
 - Auto-close forgotten sessions at end of workday
 
@@ -267,7 +267,7 @@ Your data survives container restarts and `docker compose down`:
 | Volume | Contents |
 |--------|----------|
 | `openhr-postgres-data` | All database tables, users, and settings |
-| `openhr-minio-data` | Uploaded files (selfies, avatars, logos) |
+| `openhr-minio-data` | Uploaded files (historical attendance selfies, avatars, logos) |
 | `openhr-secrets` | Auto-generated JWT keys and credentials |
 
 To wipe everything and start fresh: `docker compose down -v`
@@ -318,7 +318,7 @@ Custom Hooks → hrService (facade) → Domain Services → Supabase SDK
 Supabase
 ├── PostgreSQL (15 tables, full RLS)
 ├── Auth (email/password, row-level security)
-├── Storage (avatars, selfies, org logos, content images)
+├── Storage (avatars, historical attendance selfies, org logos, content images)
 ├── Edge Functions (16 serverless functions)
 └── Realtime (notification bell live updates)
     │
@@ -378,7 +378,7 @@ supabase/
 | Bucket | Access | Purpose |
 |--------|--------|---------|
 | `avatars` | Public read | Employee profile photos |
-| `selfies` | Private, user-scoped | Attendance verification selfies |
+| `selfies` | Private, user-scoped | Historical attendance selfies from records created before camera-free check-in |
 | `org-logos` | Public read | Organization logos |
 | `content-images` | Public read | Blog/tutorial cover images |
 | `donation-screenshots` | Admin read | Upgrade request screenshots |
@@ -403,7 +403,7 @@ supabase/
 |-------|---------|
 | `organizations` | Multi-tenant org records with subscription status |
 | `profiles` | Employee profiles (extends `auth.users`, 1-to-1) |
-| `attendance` | Daily attendance with GPS, selfie, and duty type |
+| `attendance` | Daily attendance with GPS location, legacy selfie field, and duty type |
 | `leaves` | Leave requests with multi-tier approval status |
 | `shifts` | Shift definitions with grace periods |
 | `teams` | Team records with leader assignments |

@@ -46,10 +46,9 @@ const AttendanceLeaveCard: React.FC<Props> = ({ attendance, leave }) => {
             {attendance.attendancePercentage}%
           </span>
         </div>
-        <div className="grid grid-cols-5 gap-2">
+        <div className="grid grid-cols-4 gap-2">
           <StatItem label="Working Days" value={attendance.totalWorkingDays} />
           <StatItem label="Present" value={attendance.presentDays} color="text-green-600" />
-          <StatItem label="Late" value={attendance.lateDays} color="text-orange-600" />
           <StatItem label="Absent" value={attendance.absentDays} color="text-red-600" />
           <StatItem label="Early Out" value={attendance.earlyOutDays} color="text-yellow-600" />
         </div>
