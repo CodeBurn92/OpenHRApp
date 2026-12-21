@@ -16,7 +16,7 @@ declare global {
 }
 
 import React, { useState, useEffect } from 'react';
-import { Lock, ArrowRight, AlertCircle, RefreshCw, Eye, EyeOff, Download, X, Share, MoreVertical, RotateCcw, Building2, Home, UserRound } from 'lucide-react';
+import { Lock, ArrowRight, AlertCircle, RefreshCw, Eye, EyeOff, Download, X, Share, MoreVertical, RotateCcw, Home, UserRound } from 'lucide-react';
 import { hrService } from '../services/hrService';
 import { isSupabaseConfigured } from '../services/supabase';
 import { useToast } from '../context/ToastContext';
@@ -52,7 +52,7 @@ const BrandLogo = () => (
   </div>
 );
 
-const Login: React.FC<LoginProps> = ({ onLoginSuccess, onRegisterClick, onBackToLanding, initError }) => {
+const Login: React.FC<LoginProps> = ({ onLoginSuccess, onBackToLanding, initError }) => {
   const { showToast } = useToast();
   const params = new URLSearchParams(window.location.search);
   const inviteToken = params.get('employeeInvite') || undefined;
@@ -413,13 +413,6 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, onRegisterClick, onBackTo
                   Create employee account
                 </button>
 
-                <button
-                  type="button"
-                  onClick={onRegisterClick}
-                  className="w-full py-3 bg-slate-50 text-slate-600 border border-slate-200 rounded-xl font-semibold text-[10px] uppercase tracking-widest hover:bg-white hover:border-slate-300 transition-all flex items-center justify-center gap-2"
-                >
-                  <Building2 size={14} /> Register New Organization
-                </button>
 
                 {/* Back to Home */}
                 {onBackToLanding && (
