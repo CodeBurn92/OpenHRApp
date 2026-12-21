@@ -4,6 +4,8 @@ import { handler as adminResetPasswordHandler } from '../admin-reset-password/in
 import { handler as createEmployeeInviteHandler } from '../create-employee-invite/index.ts';
 import { handler as acceptEmployeeInviteHandler } from '../accept-employee-invite/index.ts';
 import { handler as assignUsernameHandler } from '../assign-username/index.ts';
+import { handler as employeeSignupHandler } from '../employee-signup/index.ts';
+import { handler as adminVerifyEmployeeHandler } from '../admin-verify-employee/index.ts';
 
 Deno.serve(async (req: Request) => {
   const path = new URL(req.url).pathname;
@@ -24,6 +26,12 @@ Deno.serve(async (req: Request) => {
   }
   if (path === '/functions/v1/assign-username' || path === '/assign-username') {
     return assignUsernameHandler(req);
+  }
+  if (path === '/functions/v1/employee-signup' || path === '/employee-signup') {
+    return employeeSignupHandler(req);
+  }
+  if (path === '/functions/v1/admin-verify-employee' || path === '/admin-verify-employee') {
+    return adminVerifyEmployeeHandler(req);
   }
 
   return new Response(

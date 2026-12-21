@@ -33,6 +33,31 @@ const getRegistrationClient = () => registrationClient ??= createClient(
   { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'openhr-registration' } },
 );
 
+interface SignupOrganization {
+  id: string;
+  name: string;
+  country: string;
+}
+
+function isSignupOrganization(value: unknown): value is SignupOrganization {
+  if (typeof value !== 'object' || value === null) return false;
+  const organization = value as Record<string, unknown>;
+  return typeof organization.id === 'string'
+    && typeof organization.name === 'string'
+    && typeof organization.country === 'string';
+}
+
+async function getFunctionErrorMessage(error: Error, fallback: string): Promise<string> {
+  const context = (error as Error & { context?: Response }).context;
+  if (context instanceof Response) {
+    const body: unknown = await context.clone().json().catch(() => null);
+    if (typeof body === 'object' && body !== null && 'message' in body && typeof body.message === 'string') {
+      return body.message;
+    }
+  }
+  return error.message || fallback;
+}
+
 // Calls the register Edge Function and unwraps its error body.
 async function invokeRegister(body: FormData, accessToken?: string): Promise<{ success: boolean; error?: string }> {
   const { data: result, error } = await supabase.functions.invoke('register', {
@@ -114,6 +139,9 @@ export const authService = {
       password: pass,
     });
     if (authError || !authData.user) {
+      if (authError?.message.toLowerCase().includes('email not confirmed')) {
+        return { user: null, error: 'Your account request is awaiting Admin/HR approval.' };
+      }
       return { user: null, error: 'Incorrect username or password.' };
     }
 
@@ -246,6 +274,35 @@ export const authService = {
       return { success: false, error: message };
     }
     if (!result?.success) return { success: false, error: result?.message || 'Could not create employee account.' };
+    return { success: true };
+  },
+
+  async getSignupOrganizations(): Promise<SignupOrganization[]> {
+    if (!isSupabaseConfigured()) throw new Error('System offline.');
+    const { data, error } = await supabase.functions.invoke('employee-signup', {
+      body: { action: 'list-organizations' },
+    });
+    if (error) throw new Error(await getFunctionErrorMessage(error, 'Could not load organizations.'));
+    if (!Array.isArray(data?.organizations) || !data.organizations.every(isSignupOrganization)) {
+      throw new Error('Could not load organizations.');
+    }
+    return data.organizations;
+  },
+
+  async createEmployeeSignup(data: {
+    organizationId: string;
+    name: string;
+    username: string;
+    password: string;
+  }): Promise<{ success: boolean; error?: string }> {
+    if (!isSupabaseConfigured()) return { success: false, error: 'System offline.' };
+    const { data: result, error } = await supabase.functions.invoke('employee-signup', {
+      body: { action: 'create-account', ...data },
+    });
+    if (error) {
+      return { success: false, error: await getFunctionErrorMessage(error, 'Could not submit your account request.') };
+    }
+    if (!result?.success) return { success: false, error: result?.message || 'Could not submit your account request.' };
     return { success: true };
   },
 

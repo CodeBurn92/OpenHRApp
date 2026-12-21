@@ -1,6 +1,6 @@
 // OpenHRApp — Admin Verify Employee Edge Function
 // Requires ADMIN / HR / SUPER_ADMIN caller. Manually activates an employee account:
-// confirms the email in auth (so they can log in) and flips profiles.verified.
+// confirms its internal Auth identity and flips profiles.verified.
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
@@ -10,7 +10,7 @@ const corsHeaders = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
-Deno.serve(async (req: Request) => {
+export async function handler(req: Request): Promise<Response> {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
@@ -67,7 +67,7 @@ Deno.serve(async (req: Request) => {
       return jsonError(403, 'Cannot verify an employee from another organization');
     }
 
-    // Confirm the email in auth via direct GoTrue Admin REST call.
+    // Confirm the Auth identity via direct GoTrue Admin REST call.
     // We avoid supabase-js auth.admin.updateUserById here because esm.sh
     // resolution of @supabase/supabase-js@2 is unpinned and some resolved
     // versions ship a GoTrueAdminApi that doesn't expose this method.
@@ -85,7 +85,7 @@ Deno.serve(async (req: Request) => {
     );
     if (!confirmRes.ok) {
       const errBody = await confirmRes.text().catch(() => '');
-      return jsonError(400, `Failed to confirm email: ${confirmRes.status} ${errBody}`);
+      return jsonError(400, `Failed to confirm account identity: ${confirmRes.status} ${errBody}`);
     }
 
     // Flip the profile flag so the user drops off the unverified list.
@@ -105,7 +105,7 @@ Deno.serve(async (req: Request) => {
     console.error('[ADMIN-VERIFY-EMPLOYEE]', msg);
     return jsonError(500, msg);
   }
-});
+}
 
 function jsonError(status: number, message: string): Response {
   return new Response(JSON.stringify({ message }), {
@@ -113,3 +113,5 @@ function jsonError(status: number, message: string): Response {
     headers: { ...corsHeaders, 'Content-Type': 'application/json' },
   });
 }
+
+if (import.meta.main) Deno.serve(handler);

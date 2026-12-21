@@ -24,6 +24,8 @@ export const hrService = {
   verifyRegistrationCode: authService.verifyRegistrationCode,
   registerOrganization: authService.registerOrganization,
   acceptEmployeeInvite: authService.acceptEmployeeInvite,
+  getSignupOrganizations: authService.getSignupOrganizations,
+  createEmployeeSignup: authService.createEmployeeSignup,
   requestVerificationEmail: verificationService.resendVerificationEmail,
   confirmVerification: verificationService.verifyEmailToken,
 

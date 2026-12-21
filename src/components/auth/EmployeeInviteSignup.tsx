@@ -1,8 +1,14 @@
-import React, { useState } from 'react';
-import { ArrowLeft, ArrowRight, KeyRound, UserRound } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ArrowLeft, ArrowRight, Building2, KeyRound, UserRound } from 'lucide-react';
 import { hrService } from '../../services/hrService';
 import { useToast } from '../../context/ToastContext';
 import { isValidUsername, normalizeUsername } from '../../utils/username';
+
+interface SignupOrganization {
+  id: string;
+  name: string;
+  country: string;
+}
 
 interface Props {
   inviteToken?: string;
@@ -10,33 +16,45 @@ interface Props {
   onLoginSuccess: (user: any) => void;
 }
 
-function extractInviteToken(value: string): string {
-  const trimmed = value.trim();
-  try {
-    return new URL(trimmed).searchParams.get('employeeInvite') || trimmed;
-  } catch {
-    return trimmed;
-  }
-}
-
 const EmployeeInviteSignup: React.FC<Props> = ({ inviteToken, onBack, onLoginSuccess }) => {
   const { showToast } = useToast();
-  const [tokenInput, setTokenInput] = useState(inviteToken || '');
+  const [organizations, setOrganizations] = useState<SignupOrganization[]>([]);
+  const [isLoadingOrganizations, setIsLoadingOrganizations] = useState(!inviteToken);
+  const [organizationId, setOrganizationId] = useState('');
+  const [submittedOrganizationName, setSubmittedOrganizationName] = useState('');
   const [name, setName] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+
+  useEffect(() => {
+    if (inviteToken) return;
+
+    let active = true;
+    hrService.getSignupOrganizations()
+      .then(items => {
+        if (active) setOrganizations(items);
+      })
+      .catch(err => {
+        if (active) setError(err instanceof Error ? err.message : 'Could not load organizations.');
+      })
+      .finally(() => {
+        if (active) setIsLoadingOrganizations(false);
+      });
+
+    return () => { active = false; };
+  }, [inviteToken]);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    const token = extractInviteToken(tokenInput);
     const normalizedUsername = normalizeUsername(username);
     setError('');
 
-    if (!token) {
-      setError('Enter the invitation link provided by your organization.');
+    if (!inviteToken && !organizationId) {
+      setError('Choose your organization.');
       return;
     }
     if (!isValidUsername(normalizedUsername)) {
@@ -54,30 +72,68 @@ const EmployeeInviteSignup: React.FC<Props> = ({ inviteToken, onBack, onLoginSuc
 
     setIsSubmitting(true);
     try {
-      const created = await hrService.acceptEmployeeInvite({
-        token,
-        name: name.trim(),
-        username: normalizedUsername,
-        password,
-      });
-      if (!created.success) {
-        setError(created.error || 'Could not create employee account.');
-        return;
-      }
+      if (inviteToken) {
+        const created = await hrService.acceptEmployeeInvite({
+          token: inviteToken,
+          name: name.trim(),
+          username: normalizedUsername,
+          password,
+        });
+        if (!created.success) {
+          setError(created.error || 'Could not create employee account.');
+          return;
+        }
 
-      const login = await hrService.loginByUsername(normalizedUsername, password);
-      if (!login.user) {
-        setError(`Account created, but automatic sign-in failed. Sign in with username ${normalizedUsername}.`);
-        return;
+        const login = await hrService.loginByUsername(normalizedUsername, password);
+        if (!login.user) {
+          setError(`Account created, but automatic sign-in failed. Sign in with username ${normalizedUsername}.`);
+          return;
+        }
+        showToast('Employee account created.', 'success');
+        onLoginSuccess(login.user);
+      } else {
+        const created = await hrService.createEmployeeSignup({
+          organizationId,
+          name: name.trim(),
+          username: normalizedUsername,
+          password,
+        });
+        if (!created.success) {
+          setError(created.error || 'Could not submit your account request.');
+          return;
+        }
+        setSubmittedOrganizationName(organizations.find(org => org.id === organizationId)?.name || 'your organization');
+        setPassword('');
+        setConfirmPassword('');
+        setIsSubmitted(true);
       }
-      showToast('Employee account created.', 'success');
-      onLoginSuccess(login.user);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not create employee account.');
     } finally {
       setIsSubmitting(false);
     }
   };
+
+  if (isSubmitted) {
+    return (
+      <div className="min-h-screen w-full flex items-center justify-center bg-[#f8fafc] p-4">
+        <div className="w-full max-w-lg rounded-2xl border border-slate-100 bg-white p-8 text-center shadow-xl md:p-10">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+            <UserRound size={25} />
+          </div>
+          <p className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-primary">Request submitted</p>
+          <h1 className="mt-2 text-2xl font-semibold text-slate-900">Waiting for approval</h1>
+          <p className="mt-3 text-sm leading-relaxed text-slate-500">
+            Your request to join {submittedOrganizationName} is with its Admin/HR. After approval, sign in with username <span className="font-semibold text-slate-700">{normalizeUsername(username)}</span> and your password.
+          </p>
+          <button type="button" onClick={onBack} className="mt-8 inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white hover:bg-primary-hover">
+            <ArrowLeft size={16} />
+            Back to sign in
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center bg-[#f8fafc] p-4">
@@ -87,26 +143,40 @@ const EmployeeInviteSignup: React.FC<Props> = ({ inviteToken, onBack, onLoginSuc
           Back to sign in
         </button>
         <div className="mb-8">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Employee invitation</p>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">{inviteToken ? 'Employee invitation' : 'Employee account'}</p>
           <h1 className="mt-2 text-2xl font-semibold text-slate-900">Create your account</h1>
           <p className="mt-2 text-sm leading-relaxed text-slate-500">
-            Choose a username and password. You do not need an organization email address.
+            {inviteToken
+              ? 'Choose a username and password to finish setting up your account.'
+              : 'Choose your organization and create a username and password. Admin/HR approval is required before you can sign in.'}
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           {!inviteToken && (
             <div className="space-y-1.5">
-              <label htmlFor="employee-invite-token" className="text-xs font-semibold text-slate-600">Invitation link or code</label>
-              <input
-                id="employee-invite-token"
-                required
-                autoComplete="off"
-                value={tokenInput}
-                onChange={event => setTokenInput(event.target.value)}
-                placeholder="Paste the link from Admin/HR"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-primary focus:ring-4 focus:ring-primary-light"
-              />
+              <label htmlFor="employee-account-organization" className="text-xs font-semibold text-slate-600">Organization</label>
+              <div className="relative">
+                <Building2 size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                <select
+                  id="employee-account-organization"
+                  required
+                  value={organizationId}
+                  onChange={event => setOrganizationId(event.target.value)}
+                  disabled={isLoadingOrganizations || organizations.length === 0}
+                  className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-4 text-sm outline-none focus:border-primary focus:ring-4 focus:ring-primary-light disabled:opacity-60"
+                >
+                  <option value="">
+                    {isLoadingOrganizations ? 'Loading organizations...' : 'Select your organization'}
+                  </option>
+                  {organizations.map(org => (
+                    <option key={org.id} value={org.id}>{org.name}{org.country ? ` (${org.country})` : ''}</option>
+                  ))}
+                </select>
+              </div>
+              {!isLoadingOrganizations && organizations.length === 0 && !error && (
+                <p className="text-xs text-amber-700">No organizations are currently available for signup.</p>
+              )}
             </div>
           )}
 
@@ -118,6 +188,7 @@ const EmployeeInviteSignup: React.FC<Props> = ({ inviteToken, onBack, onLoginSuc
                 id="employee-account-name"
                 required
                 autoComplete="name"
+                maxLength={120}
                 value={name}
                 onChange={event => setName(event.target.value)}
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-4 text-sm outline-none focus:border-primary focus:ring-4 focus:ring-primary-light"
@@ -139,7 +210,7 @@ const EmployeeInviteSignup: React.FC<Props> = ({ inviteToken, onBack, onLoginSuc
               placeholder="Choose a username"
               className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-primary focus:ring-4 focus:ring-primary-light"
             />
-            <p className="text-[11px] text-slate-500">Username must be unique within your organization.</p>
+            <p className="text-[11px] text-slate-500">Usernames are unique across all organizations.</p>
           </div>
 
           <div className="space-y-1.5">
@@ -151,6 +222,7 @@ const EmployeeInviteSignup: React.FC<Props> = ({ inviteToken, onBack, onLoginSuc
                 type="password"
                 required
                 minLength={8}
+                maxLength={128}
                 autoComplete="new-password"
                 value={password}
                 onChange={event => setPassword(event.target.value)}
@@ -166,6 +238,7 @@ const EmployeeInviteSignup: React.FC<Props> = ({ inviteToken, onBack, onLoginSuc
               type="password"
               required
               minLength={8}
+              maxLength={128}
               autoComplete="new-password"
               value={confirmPassword}
               onChange={event => setConfirmPassword(event.target.value)}
@@ -177,10 +250,10 @@ const EmployeeInviteSignup: React.FC<Props> = ({ inviteToken, onBack, onLoginSuc
 
           <button
             type="submit"
-            disabled={isSubmitting}
+            disabled={isSubmitting || (!inviteToken && (isLoadingOrganizations || organizations.length === 0))}
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-4 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-60"
           >
-            {isSubmitting ? 'Creating account...' : 'Create account'}
+            {isSubmitting ? 'Submitting...' : inviteToken ? 'Create account' : 'Request account'}
             {!isSubmitting && <ArrowRight size={16} />}
           </button>
         </form>

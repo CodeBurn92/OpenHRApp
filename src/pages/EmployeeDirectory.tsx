@@ -345,7 +345,7 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
 
   const handleActivate = async (emp: Employee) => {
     if (!isAdmin) return;
-    if (!confirm(`Activate ${emp.name}'s account? This confirms their email so they can log in immediately.`)) return;
+    if (!confirm(`Approve ${emp.name}'s account? They will be able to sign in after approval.`)) return;
     const result = await hrService.activateUser(emp.id);
     if (result.success) {
       showToast(`${emp.name} activated`, 'success');
@@ -699,7 +699,7 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
                   </p>
                   <div className="flex items-center gap-2 mt-1.5">
                     {!emp.verified && (
-                      <span className="px-1.5 py-0.5 rounded text-[8px] font-bold uppercase tracking-wider bg-amber-100 text-amber-700">Unverified</span>
+                      <span className="px-1.5 py-0.5 rounded text-[8px] font-bold uppercase tracking-wider bg-amber-100 text-amber-700">Pending approval</span>
                     )}
                     {emp.status === 'INACTIVE' && (
                       <span className="px-1.5 py-0.5 rounded text-[8px] font-bold uppercase tracking-wider bg-rose-100 text-rose-700">Inactive</span>
@@ -713,7 +713,7 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
                 {isAdmin && (
                   <div className="flex gap-0.5 mt-2 bg-slate-50/80 p-1 rounded-lg self-start" onClick={(e) => e.stopPropagation()}>
                     {!emp.verified && (
-                      <button onClick={() => handleActivate(emp)} title="Verify & activate account" className="p-1.5 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-md transition-all"><BadgeCheck size={14} /></button>
+                      <button onClick={() => handleActivate(emp)} title="Approve account" className="p-1.5 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-md transition-all"><BadgeCheck size={14} /></button>
                     )}
                     <button onClick={() => handleOpenEdit(emp)} className="p-1.5 text-slate-400 hover:text-primary hover:bg-white rounded-md transition-all"><Edit size={14} /></button>
                     {emp.status === 'INACTIVE' ? (
