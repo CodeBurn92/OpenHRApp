@@ -4,6 +4,7 @@ import { hrService } from '../../services/hrService';
 import { Attendance, AppConfig } from '../../types';
 import { useToast } from '../../context/ToastContext';
 import { mergeCheckOutRemarks } from '../../utils/attendanceUtils';
+import { getLocalDateYmd } from '../../../supabase/functions/_shared/localDateTime';
 
 export const useAttendance = (user: any, onFinish?: () => void) => {
   const { showToast } = useToast();
@@ -30,11 +31,11 @@ export const useAttendance = (user: any, onFinish?: () => void) => {
       // Fire-and-forget — failures are reclassified + rescheduled inside.
       hrService.drainCheckInQueue?.().catch(() => { /* handled inside */ });
 
-      const today = new Date().toISOString().split('T')[0];
       const [reconciled, config] = await Promise.all([
         hrService.getActiveAttendanceWithReconciliation(user.id),
         hrService.getConfig(),
       ]);
+      const today = getLocalDateYmd(new Date(), config?.timezone || 'UTC');
 
       const { active, closedPast } = reconciled;
 
@@ -81,7 +82,7 @@ export const useAttendance = (user: any, onFinish?: () => void) => {
     setStatus('loading');
     try {
       const punchTime = new Date().toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit' });
-      const today = new Date().toISOString().split('T')[0];
+      const today = getLocalDateYmd(new Date(), appConfig?.timezone || 'UTC');
 
       if (activeRecord && !activeRecord.checkOut) {
         // Clock Out

@@ -1,9 +1,10 @@
 // OpenHRApp — Auto Close Sessions Cron
 // Schedule: 3-59/5 * * * * (every 5 min, offset to avoid peak traffic)
 //
-// FROZEN function — mirrors auto_close_sessions from pb_hooks/cron.pb.js exactly.
+// FROZEN function — server-side authority for automatic attendance session closure.
 // Closes attendance rows where check_out IS NULL and the session is:
-//   (a) past-date in the org's local timezone → remark: [System: Auto-Closed Past Date]
+//   (a) past-date in the org's local timezone → close at midnight at the start
+//       of the next local date; remark: [System: Auto-Closed Past Date]
 //   (b) today in org-local time AND org-local time >= autoSessionCloseTime → [System: Max Time Reached]
 //
 // Rush-hour skip guard: skips orgs during 08:45–09:30 and 17:30–19:00 local time
@@ -15,6 +16,10 @@
 // Called by pg_cron via net.http_post() with Authorization: Bearer <CRON_SECRET>.
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import {
+  getLocalDateYmd,
+  getPastSessionCheckoutAtMidnight,
+} from '../_shared/localDateTime.ts';
 
 const corsHeaders = { 'Access-Control-Allow-Origin': '*' };
 
@@ -36,15 +41,6 @@ function toLocalTimeStr(date: Date, tz: string): string {
   }
 }
 
-// Convert a UTC Date to YYYY-MM-DD string in the given IANA timezone.
-function toLocalDateStr(date: Date, tz: string): string {
-  try {
-    return date.toLocaleString('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' });
-  } catch {
-    return date.toISOString().slice(0, 10);
-  }
-}
-
 // Returns true if the local time falls in morning (08:45–09:30) or evening (17:30–19:00) rush.
 function inRushHour(localTimeStr: string): boolean {
   const [hStr, mStr] = localTimeStr.split(':');
@@ -52,7 +48,7 @@ function inRushHour(localTimeStr: string): boolean {
   return (minutes >= 525 && minutes <= 570) || (minutes >= 1050 && minutes <= 1140);
 }
 
-Deno.serve(async (req: Request) => {
+export async function handler(req: Request): Promise<Response> {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
   // Authenticate — only pg_cron (service role) should call this.
@@ -104,8 +100,16 @@ Deno.serve(async (req: Request) => {
 
       // Check per-employee shift override for autoSessionCloseTime.
       // (Resolved below per session when we have employee_id.)
+      let timezone = cfg.timezone || 'UTC';
+      try {
+        getLocalDateYmd(now, timezone);
+      } catch (error) {
+        console.error(`[cron-auto-close] Invalid timezone for org ${orgId}; using UTC:`, error);
+        timezone = 'UTC';
+      }
+
       orgConfigCache[orgId] = {
-        timezone: cfg.timezone || 'UTC',
+        timezone,
         autoSessionCloseTime: cfg.autoSessionCloseTime || '23:59',
       };
     }
@@ -131,7 +135,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const orgLocalTime = toLocalTimeStr(now, timezone);
-    const orgLocalDate = toLocalDateStr(now, timezone);
+    const orgLocalDate = getLocalDateYmd(now, timezone);
     const sessionDate = typeof session.date === 'string'
       ? session.date
       : new Date(session.date).toISOString().slice(0, 10);
@@ -159,19 +163,18 @@ Deno.serve(async (req: Request) => {
     if (!shouldClose) continue;
 
     const existingRemarks = session.remarks || '';
-    const checkOutTs = (() => {
-      // Build a timestamptz for autoCloseTime on sessionDate in org timezone.
-      // e.g. "2026-05-14" + "23:59" in "Asia/Dhaka" → UTC timestamp.
-      const [hh, mm] = autoCloseTime.split(':').map(Number);
-      // Parse sessionDate as local noon to get correct calendar date, then override time.
-      const d = new Date(`${sessionDate}T12:00:00Z`);
-      // Use Intl to find UTC offset for this tz at this date.
-      const localMidnight = new Date(`${sessionDate}T${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}:00`);
-      // Simplest safe approach: return ISO string that Supabase will store as UTC.
-      // For accurate tz-aware storage, the cron runs frequently enough that
-      // small offset errors are acceptable (±1 tick of 5 min).
-      return localMidnight.toISOString();
-    })();
+    const checkOutTs = isPastDate
+      ? getPastSessionCheckoutAtMidnight(sessionDate, orgLocalDate, timezone)
+      : (() => {
+          // Keep the existing same-day max-time behavior unchanged.
+          const [hh, mm] = autoCloseTime.split(':').map(Number);
+          const localMidnight = new Date(`${sessionDate}T${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}:00`);
+          return localMidnight.toISOString();
+      })();
+    if (!checkOutTs) {
+      console.error(`[cron-auto-close] Could not resolve checkout time for session ${session.id}`);
+      continue;
+    }
 
     const { error: updateErr } = await admin
       .from('attendance')
@@ -202,7 +205,7 @@ Deno.serve(async (req: Request) => {
         type: 'ATTENDANCE',
         title: 'Your session was auto-closed',
         message: isPastDate
-          ? `Check-out was missing for ${sessionDate}. Session closed at ${autoCloseTime}.`
+          ? `Check-out was missing for ${sessionDate}. Session closed at midnight on the next local date.`
           : `Max time reached. Session closed at ${autoCloseTime}.`,
         is_read: false,
         priority: 'NORMAL',
@@ -216,4 +219,6 @@ Deno.serve(async (req: Request) => {
 
   console.log(`[cron-auto-close] Done. closed=${closed} rush_skipped=${rushSkipped}`);
   return jsonResponse(200, { success: true, closed, rushSkipped });
-});
+}
+
+if (import.meta.main) Deno.serve(handler);

@@ -27,6 +27,7 @@ export const changelog: ChangelogRelease[] = [
       { type: 'fix', description: 'Fixed self-hosted logo uploads failing with SignatureDoesNotMatch by aligning the Storage and MinIO credential defaults.' },
       { type: 'fix', description: 'Automatically create the shared MinIO S3 bucket before the self-hosted Storage API starts.' },
       { type: 'fix', description: 'Account signup requests are now visible to and approvable by organization Admins only; HR cannot review or approve them.' },
+      { type: 'fix', description: 'Forgotten attendance sessions now close at midnight on the next date in the organization timezone.' },
       { type: 'fix', description: 'Staff check-ins now create in-app attendance notifications for active organization admins and HR, delivered through the notification bell in real time.' },
       { type: 'improvement', description: 'Removed camera and selfie capture from check-in and check-out. New check-ins now require GPS location, which is recorded without geofence enforcement; check-out remains location-free. Existing attendance photos and records are retained.' },
       { type: 'fix', description: 'Returning to the site root now shows the public landing page instead of the login form, including when a dashboard hash is present. The explicit /login route continues to open the login form.' },

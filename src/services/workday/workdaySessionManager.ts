@@ -5,14 +5,12 @@
  *
  * Responsibilities:
  *   - Given an employee id, fetch their open sessions.
- *   - For any session BEFORE today with no check_out, close it as a
- *     client-side fallback with a clear "Auto-closed by system" remark.
- *     Uses the employee's shift autoSessionCloseTime, falling back to the
- *     org app-config, then to "23:59".
- *   - Return the current day's active session only (same behavior as before).
+ *   - Close any session from a previous organization-local date at midnight
+ *     on the next local date as a client-side fallback.
+ *   - Return the current day's active session only.
  *
  * Why client-side fallback:
- *   The server cron (cron.pb.js#auto_close_sessions) is authoritative. If it
+ *   The server cron (cron-auto-close-sessions) is authoritative. If it
  *   runs, this module finds nothing to close and is a no-op. If the cron is
  *   not deployed or has been disabled (which has happened historically), the
  *   client-side fallback ensures a forgotten check-out is still closed the
@@ -22,7 +20,7 @@
  * Design invariants (do not break):
  *   - NEVER mutate today's session from here. Same-day max-time close is
  *     owned by the server cron, and client-side closure would race it.
- *   - Only close sessions older than the current local date (YYYY-MM-DD).
+ *   - Only close sessions older than the current organization-local date.
  *   - Always append a distinct remark so audit trails can distinguish a
  *     client fallback from a server cron close or a manual user close.
  */
@@ -31,11 +29,10 @@ import { Attendance } from '../../types';
 import { supabase, isSupabaseConfigured } from '../supabase';
 import { apiClient } from '../api.client';
 import { organizationService } from '../organization.service';
-import { shiftService } from '../shift.service';
 import { ReconcileResult } from './workdaySessionManager.types';
+import { getLocalDateYmd, getPastSessionCheckoutAtMidnight } from '../../../supabase/functions/_shared/localDateTime';
 
 const CLIENT_CLOSE_REMARK = ' [System: Auto-closed — no check-out recorded]';
-const FALLBACK_CLOSE_TIME = '23:59';
 
 /** Internal mapper — kept local on purpose so this module owns its contract. */
 function mapAttendance(r: any): Attendance {
@@ -61,38 +58,19 @@ function mapAttendance(r: any): Attendance {
   };
 }
 
-function todayYMD(): string {
-  return new Date().toISOString().split('T')[0];
-}
-
-/**
- * Resolve the auto-close time this employee's session should be stamped with.
- * Priority: employee shift > org app-config > hardcoded fallback.
- */
-async function resolveCloseTime(employeeId: string, date: string): Promise<string> {
-  try {
-    if (isSupabaseConfigured()) {
-      let shiftId: string | undefined;
-      try {
-        const { data: empRow } = await supabase
-          .from('profiles')
-          .select('shift_id')
-          .eq('id', employeeId.trim())
-          .single();
-        shiftId = empRow?.shift_id || undefined;
-      } catch { /* employee record not accessible; fall through */ }
-
-      const shift = await shiftService.resolveShiftForEmployee(employeeId, shiftId, date);
-      if (shift?.autoSessionCloseTime) return shift.autoSessionCloseTime;
-    }
-  } catch { /* shift resolution failed; fall through to org config */ }
-
+async function resolveOrganizationTimezone(): Promise<string> {
   try {
     const config = await organizationService.getConfig();
-    if (config?.autoSessionCloseTime) return config.autoSessionCloseTime;
-  } catch { /* no config; fall through */ }
-
-  return FALLBACK_CLOSE_TIME;
+    const timeZone = config?.timezone || 'UTC';
+    getLocalDateYmd(new Date(), timeZone);
+    return timeZone;
+  } catch (error: any) {
+    console.error(
+      '[WorkdaySessionManager] Failed to resolve organization timezone; using UTC:',
+      error?.message || error,
+    );
+    return 'UTC';
+  }
 }
 
 export const workdaySessionManager = {
@@ -104,7 +82,8 @@ export const workdaySessionManager = {
     const empty: ReconcileResult = { active: undefined, closedPast: [] };
     if (!isSupabaseConfigured()) return empty;
 
-    const today = todayYMD();
+    const timeZone = await resolveOrganizationTimezone();
+    const today = getLocalDateYmd(new Date(), timeZone);
 
     let openRecords: any[];
     try {
@@ -137,22 +116,10 @@ export const workdaySessionManager = {
         continue;
       }
 
-      // Past-date open session → close it as a client-side fallback.
+      // Past-date open session → close at midnight in the organization's timezone.
       try {
-        const closeTime = await resolveCloseTime(employeeId, date);
-        // attendance.check_out is timestamptz — combine the row's date with
-        // HH:mm[:ss] to a full ISO timestamp or Postgres rejects the update.
-        // Postgres `time` columns serialize as "HH:MM:SS"; HH:mm fallback also
-        // supported. Build a Date in local TZ then serialize to UTC ISO.
-        const parts = String(closeTime).split(':');
-        const h = (parts[0] || '0').padStart(2, '0');
-        const m = (parts[1] || '0').padStart(2, '0');
-        const s = (parts[2] || '00').padStart(2, '0');
-        const local = new Date(`${date}T${h}:${m}:${s}`);
-        if (isNaN(local.getTime())) {
-          throw new Error(`Invalid close time computed: date=${date} closeTime=${closeTime}`);
-        }
-        const closeIso = local.toISOString();
+        const closeIso = getPastSessionCheckoutAtMidnight(date, today, timeZone);
+        if (!closeIso) continue;
         const existingRemarks = (rec.remarks as string) || '';
         const { data: updated, error: closeErr } = await supabase
           .from('attendance')
@@ -163,7 +130,7 @@ export const workdaySessionManager = {
         if (closeErr) throw closeErr;
         closedPast.push(mapAttendance(updated));
         console.log(
-          `[WorkdaySessionManager] Client-closed past session ${rec.id} (date: ${date}, close: ${closeTime})`
+          `[WorkdaySessionManager] Client-closed past session ${rec.id} (date: ${date}, timezone: ${timeZone})`
         );
       } catch (e: any) {
         // Do not abort on one failure — continue reconciling the rest.
