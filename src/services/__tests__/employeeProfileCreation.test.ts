@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   getSession: vi.fn(),
   notify: vi.fn(),
+  createAvatarFile: vi.fn(),
 }));
 
 vi.mock('../supabase', () => ({
@@ -23,7 +24,7 @@ vi.mock('../../utils/employeeDisplay', () => ({
 }));
 
 vi.mock('../../utils/avatarUpload', () => ({
-  createAvatarFile: vi.fn(),
+  createAvatarFile: mocks.createAvatarFile,
 }));
 
 describe('employeeService.createEmployeeProfile', () => {
@@ -156,5 +157,54 @@ describe('employeeService.enableEmployeeLogin', () => {
     await expect(employeeService.enableEmployeeLogin('profile-id', 'akhilesh', 'initial-pass'))
       .rejects.toThrow('That username is already used');
     expect(mocks.notify).not.toHaveBeenCalled();
+  });
+});
+
+describe('employeeService.updateProfile', () => {
+  beforeEach(() => {
+    vi.resetModules();
+    vi.stubEnv('VITE_SUPABASE_URL', 'https://supabase.example');
+    mocks.getSession.mockReset().mockResolvedValue({
+      data: { session: { access_token: 'employee-session-token' } },
+    });
+    mocks.createAvatarFile.mockReset().mockResolvedValue(
+      new File(['avatar'], 'profile.webp', { type: 'image/webp' }),
+    );
+    mocks.notify.mockReset();
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it('allows an employee to upload a personal profile avatar', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(
+      JSON.stringify({ success: true, userId: 'employee-id', avatar: 'employee-id/avatar.webp' }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } },
+    )));
+    const { employeeService } = await import('../employee.service');
+
+    await employeeService.updateProfile('employee-id', {
+      name: 'Diptesh Pawar',
+      email: 'diptesh@example.com',
+      avatar: 'data:image/webp;base64,UklGRg==',
+    });
+
+    const fetchMock = vi.mocked(fetch);
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://supabase.example/functions/v1/update-employee-profile',
+      expect.objectContaining({
+        method: 'POST',
+        headers: { Authorization: 'Bearer employee-session-token' },
+      }),
+    );
+    const requestBody = fetchMock.mock.calls[0][1]?.body as FormData;
+    expect(JSON.parse(requestBody.get('updates') as string)).toEqual({
+      name: 'Diptesh Pawar',
+      email: 'diptesh@example.com',
+    });
+    expect(requestBody.get('avatar')).toBeInstanceOf(File);
+    expect(mocks.notify).toHaveBeenCalledOnce();
   });
 });

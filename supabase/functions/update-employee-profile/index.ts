@@ -125,10 +125,16 @@ export async function handler(req: Request): Promise<Response> {
     }
 
     const updates = body.updates as Record<string, unknown>;
-    const selfAvatarUpdate = caller.id === userId
-      && !!avatarFile
-      && Object.keys(updates).every(field => field === 'name');
-    if (!canManageOrganizationProfiles && !selfAvatarUpdate) {
+    const personalSelfUpdateFields = new Set([
+      'name',
+      'email',
+      'mobile',
+      'location',
+      'emergency_contact',
+    ]);
+    const selfUpdateAllowed = caller.id === userId
+      && Object.keys(updates).every(field => personalSelfUpdateFields.has(field));
+    if (!canManageOrganizationProfiles && !selfUpdateAllowed) {
       return jsonError(403, 'Only organization Admin/HR can update employee profiles');
     }
 
