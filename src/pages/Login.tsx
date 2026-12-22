@@ -40,10 +40,8 @@ const BrandLogo = () => (
       </div>
     </div>
     <div className="text-center">
-      <h1 className="text-3xl md:text-4xl font-semibold tracking-tighter flex items-center justify-center">
-        <span className="text-primary">Open</span>
-        <span className="text-[#f59e0b]">HR</span>
-        <span className="text-[#10b981]">App</span>
+      <h1 className="text-3xl md:text-4xl font-semibold tracking-tight text-slate-900">
+        People<span className="text-primary">Sphere</span>
       </h1>
       <p className="text-slate-400 font-bold text-[10px] uppercase tracking-[0.2em] mt-1">Personnel Gateway</p>
     </div>
