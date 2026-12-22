@@ -38,7 +38,7 @@ const BrandLogo = () => (
       <div className="absolute inset-0 bg-primary-light blur-[30px] rounded-full -z-10 opacity-50"></div>
       <div className="relative w-full h-full bg-white rounded-2xl shadow-lg flex items-center justify-center p-2.5 border-2 border-primary/20">
         <img
-          src="/img/logo.webp"
+          src="/img/logwintech_pvt_ltd_logo.jpeg?v=20261222"
           className="w-full h-full object-contain"
           alt="OpenHRApp Logo"
         />

@@ -15,6 +15,13 @@ export interface ChangelogRelease {
 
 export const changelog: ChangelogRelease[] = [
   {
+    date: '2026-12-22',
+    title: 'Login logo refresh',
+    entries: [
+      { type: 'fix', description: 'Refresh the login and demo-login logo URL so browsers and installed PWAs fetch updated image content instead of reusing a stale cached image.' },
+    ],
+  },
+  {
     date: '2026-12-21',
     title: 'Username accounts, attendance and public home updates',
     entries: [
