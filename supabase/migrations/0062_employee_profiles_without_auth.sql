@@ -146,3 +146,5 @@ CREATE TRIGGER trg_require_login_team_leader
   FOR EACH ROW EXECUTE FUNCTION public.require_login_team_leader();
 
 DROP TABLE IF EXISTS public.employee_invites;
+
+NOTIFY pgrst, 'reload schema';

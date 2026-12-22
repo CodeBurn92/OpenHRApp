@@ -20,6 +20,7 @@ export const changelog: ChangelogRelease[] = [
     entries: [
       { type: 'feature', description: 'Organization Admin and HR can create directory-only employee profiles without an invitation or login account; existing employee login accounts remain available.' },
       { type: 'improvement', description: 'Removed employee self-signup and invitation acceptance. Existing login-enabled profiles can still be managed without changing their login credentials.' },
+      { type: 'fix', description: 'Refresh the PostgREST schema cache after adding the profile-to-login identity link so new employee profiles can be saved immediately.' },
       { type: 'fix', description: 'Refresh the login and demo-login logo URL so browsers and installed PWAs fetch updated image content instead of reusing a stale cached image.' },
     ],
   },
