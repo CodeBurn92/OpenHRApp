@@ -282,12 +282,16 @@ const AttendanceLogs: React.FC<AttendanceLogsProps> = ({ user, viewMode = 'MY', 
     const activeIds = new Set(records
       .filter(record => record.checkIn && record.checkIn !== '-' && (!record.checkOut || record.checkOut === '-'))
       .map(record => record.employeeId));
+    const completedRecords = records.filter(record =>
+      record.checkIn && record.checkIn !== '-' && record.checkOut && record.checkOut !== '-'
+    ).length;
     return {
       people: new Set(records.map(record => record.employeeId)).size,
       present: presentIds.size,
       absent: absentIds.size,
       active: activeIds.size,
       workingHours: formatWorkingHours(calculateWorkingHours(records)),
+      completedRecords,
     };
   }, [filteredAndSortedLogs]);
 
@@ -330,13 +334,22 @@ const AttendanceLogs: React.FC<AttendanceLogsProps> = ({ user, viewMode = 'MY', 
             { label: 'Present', value: auditSummary.present, icon: CheckCircle2, tone: 'bg-emerald-50 text-emerald-700' },
             { label: 'Absent', value: auditSummary.absent, icon: UserX, tone: 'bg-rose-50 text-rose-700' },
             { label: 'Active', value: auditSummary.active, icon: CircleDashed, tone: 'bg-blue-50 text-blue-700' },
-            { label: 'Working Hours', value: auditSummary.workingHours, icon: Clock, tone: 'bg-indigo-50 text-indigo-700' },
+            {
+              label: 'Working Hours',
+              value: auditSummary.workingHours,
+              subtitle: `${auditSummary.completedRecords} completed · ${auditSummary.active} active`,
+              icon: Clock,
+              tone: 'bg-indigo-50 text-indigo-700',
+            },
           ].map(metric => (
             <div key={metric.label} className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">{metric.label}</p>
                   <p className="mt-1 text-2xl font-bold text-slate-900">{metric.value}</p>
+                  {metric.subtitle && (
+                    <p className="mt-1 text-[9px] font-semibold text-slate-400">{metric.subtitle}</p>
+                  )}
                 </div>
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${metric.tone}`}>
                   <metric.icon size={18} />
