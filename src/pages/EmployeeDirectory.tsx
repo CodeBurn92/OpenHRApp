@@ -202,6 +202,7 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
     employeeId: '', 
     username: '',
     password: '',
+    createLogin: false,
     nid: '',
     role: 'EMPLOYEE' as any,
     department: '',
@@ -304,6 +305,7 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
       employeeId: emp.employeeId || '', 
       username: emp.username || '',
       password: '', // Password intentionally empty on edit load
+      createLogin: false,
       nid: emp.nid || '',
       role: (emp.role || 'EMPLOYEE') as any,
       department: emp.department || '',
@@ -984,7 +986,66 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
                   </div>
                 ) : (
                   <div className="md:col-span-2 rounded-2xl border border-blue-100 bg-blue-50 p-4 text-xs leading-relaxed text-blue-800">
-                    This creates an employee profile only. No invitation, username, password, or login account is created.
+                    This creates an employee profile only unless you enable login below.
+                  </div>
+                )}
+
+                {!editingId && (
+                  <div className="md:col-span-2 rounded-2xl border border-slate-200 p-5 space-y-4">
+                    <label className="flex items-start gap-3 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={formState.createLogin}
+                        onChange={e => setFormState({
+                          ...formState,
+                          createLogin: e.target.checked,
+                          username: e.target.checked ? formState.username : '',
+                          password: e.target.checked ? formState.password : '',
+                        })}
+                        className="mt-1 h-4 w-4"
+                      />
+                      <span>
+                        <span className="block text-sm font-bold text-slate-700">Create login access</span>
+                        <span className="block mt-1 text-xs text-slate-500">Set a username and initial password now. No invitation is sent.</span>
+                      </span>
+                    </label>
+                    {formState.createLogin && (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="space-y-1.5">
+                          <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest px-1">Login Username</label>
+                          <input
+                            type="text"
+                            required
+                            autoComplete="off"
+                            minLength={3}
+                            maxLength={30}
+                            pattern="[A-Za-z0-9][A-Za-z0-9._-]{1,28}[A-Za-z0-9]"
+                            className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-sm outline-none focus:ring-4 focus:ring-primary-light"
+                            value={formState.username}
+                            onChange={e => setFormState({ ...formState, username: e.target.value })}
+                            placeholder="Choose a username"
+                          />
+                        </div>
+                        <div className="space-y-1.5">
+                          <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest px-1">Initial Password</label>
+                          <div className="relative">
+                            <input
+                              type={showPassword ? 'text' : 'password'}
+                              required
+                              autoComplete="new-password"
+                              minLength={8}
+                              className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-sm outline-none focus:ring-4 focus:ring-primary-light"
+                              value={formState.password}
+                              onChange={e => setFormState({ ...formState, password: e.target.value })}
+                              placeholder="At least 8 characters"
+                            />
+                            <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400">
+                              {showPassword ? <EyeOff size={16}/> : <Eye size={16}/>}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
                 

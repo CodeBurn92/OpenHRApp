@@ -130,6 +130,7 @@ export interface User {
 
 export interface Employee extends User {
   hasLogin?: boolean;
+  createLogin?: boolean;
   joiningDate: string;
   mobile: string;
   emergencyContact: string;

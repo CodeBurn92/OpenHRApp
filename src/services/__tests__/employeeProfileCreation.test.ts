@@ -77,6 +77,30 @@ describe('employeeService.createEmployeeProfile', () => {
     expect(employeeData).not.toHaveProperty('password');
     expect(mocks.notify).toHaveBeenCalledOnce();
   });
+
+  it('includes login credentials when create-login is requested', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(
+      JSON.stringify({ success: true, profileId: 'auth-user-id', employeeId: 'EMP-2026-ABC123' }),
+      { status: 201, headers: { 'Content-Type': 'application/json' } },
+    ));
+    vi.stubGlobal('fetch', fetchMock);
+    const { employeeService } = await import('../employee.service');
+
+    await employeeService.createEmployeeProfile({
+      name: 'Akhilesh',
+      createLogin: true,
+      username: 'akhilesh',
+      password: 'initial-pass',
+    });
+
+    const requestBody = fetchMock.mock.calls[0][1].body as FormData;
+    const employeeData = JSON.parse(requestBody.get('employeeData') as string);
+    expect(employeeData).toMatchObject({
+      createLogin: true,
+      username: 'akhilesh',
+      password: 'initial-pass',
+    });
+  });
 });
 
 describe('employeeService.enableEmployeeLogin', () => {

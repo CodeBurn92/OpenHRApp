@@ -2,6 +2,7 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { validateAvatarFile } from '../_shared/avatar.ts';
+import { isValidUsername, normalizeUsername, usernameAuthEmail } from '../_shared/username.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -64,8 +65,16 @@ export async function handler(req: Request): Promise<Response> {
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return jsonError(400, 'Enter a valid contact email or leave it blank');
     }
-    if (body.username || body.password) {
-      return jsonError(400, 'Login credentials cannot be created with an employee profile');
+    const createLogin = body.createLogin === true;
+    const username = typeof body.username === 'string' ? normalizeUsername(body.username) : '';
+    const password = typeof body.password === 'string' ? body.password : '';
+    if (createLogin) {
+      if (!isValidUsername(username)) {
+        return jsonError(400, 'Username must be 3-30 characters using letters, numbers, dots, underscores, or hyphens');
+      }
+      if (password.length < 8) return jsonError(400, 'Initial password must be at least 8 characters');
+    } else if (body.username || body.password) {
+      return jsonError(400, 'Username and password require Create login access');
     }
     if (requestedRole && requestedRole !== 'EMPLOYEE') {
       return jsonError(400, 'New employee profiles do not include application login roles');
@@ -121,6 +130,18 @@ export async function handler(req: Request): Promise<Response> {
       if (!manager || manager.status === 'INACTIVE') {
         return jsonError(400, 'Reports To must be an active employee with login access');
       }
+    }
+    if (createLogin) {
+      const { data: duplicate, error: duplicateError } = await adminClient
+        .from('profiles')
+        .select('id')
+        .eq('username', username)
+        .maybeSingle();
+      if (duplicateError) {
+        console.error('[CREATE-EMPLOYEE-PROFILE] Username lookup failed:', duplicateError.message);
+        return jsonError(500, 'Could not verify username availability');
+      }
+      if (duplicate) return jsonError(409, 'That username is already used');
     }
 
     let avatarExtension: string | null = null;
@@ -185,6 +206,70 @@ export async function handler(req: Request): Promise<Response> {
       return jsonError(400, 'Could not create employee profile');
     }
 
+    if (createLogin) {
+      const token = crypto.randomUUID();
+      const { error: tokenError } = await adminClient
+        .from('profile_login_link_tokens')
+        .insert({ token, profile_id: profile.id, username });
+      if (tokenError) {
+        await cleanupCreatedProfile(adminClient, profile.id, avatarPath);
+        console.error('[CREATE-EMPLOYEE-PROFILE] Login token creation failed:', tokenError.message);
+        return jsonError(500, 'Could not prepare employee login access');
+      }
+
+      const syntheticEmail = await usernameAuthEmail(username);
+      const { data: authData, error: createAuthError } = await adminClient.auth.admin.createUser({
+        email: syntheticEmail,
+        password,
+        email_confirm: true,
+        user_metadata: {
+          name,
+          openhr_login_link_token: token,
+        },
+      });
+      if (createAuthError || !authData.user) {
+        await adminClient.from('profile_login_link_tokens').delete().eq('token', token);
+        await cleanupCreatedProfile(adminClient, profile.id, avatarPath);
+        console.error('[CREATE-EMPLOYEE-PROFILE] Auth account creation failed:', createAuthError?.message || 'No user returned');
+        return jsonError(409, 'Could not create login account. Check that the username is available and try again.');
+      }
+
+      const { data: linkedProfile, error: linkedProfileError } = await adminClient
+        .from('profiles')
+        .select('id')
+        .eq('auth_user_id', authData.user.id)
+        .maybeSingle();
+      if (linkedProfileError || !linkedProfile || linkedProfile.id !== authData.user.id) {
+        await adminClient.auth.admin.deleteUser(authData.user.id);
+        await adminClient.from('profile_login_link_tokens').delete().eq('token', token);
+        await cleanupCreatedProfile(adminClient, authData.user.id, avatarPath);
+        console.error('[CREATE-EMPLOYEE-PROFILE] Auth/profile linking failed:', linkedProfileError?.message || 'No linked profile');
+        return jsonError(500, 'Login account could not be linked to the employee profile');
+      }
+
+      if (avatarPath) {
+        const newAvatarPath = `${authData.user.id}/${avatarPath.slice(profile.id.length + 1)}`;
+        const { error: copyError } = await adminClient.storage.from('avatars').copy(avatarPath, newAvatarPath);
+        if (copyError) {
+          console.error('[CREATE-EMPLOYEE-PROFILE] Avatar copy failed:', copyError.message);
+        } else {
+          const { error: avatarUpdateError } = await adminClient
+            .from('profiles')
+            .update({ avatar: newAvatarPath })
+            .eq('id', authData.user.id);
+          if (avatarUpdateError) {
+            console.error('[CREATE-EMPLOYEE-PROFILE] Avatar path update failed:', avatarUpdateError.message);
+            await adminClient.storage.from('avatars').remove([newAvatarPath]);
+          }
+        }
+      }
+
+      return new Response(
+        JSON.stringify({ success: true, profileId: authData.user.id, employeeId, username }),
+        { status: 201, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
+    }
+
     return new Response(
       JSON.stringify({ success: true, profileId: profile.id, employeeId }),
       { status: 201, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
@@ -193,6 +278,21 @@ export async function handler(req: Request): Promise<Response> {
     console.error('[CREATE-EMPLOYEE-PROFILE] Unexpected error:', error);
     return jsonError(500, 'Could not create employee profile');
   }
+}
+
+async function cleanupCreatedProfile(
+  adminClient: ReturnType<typeof createClient>,
+  profileId: string,
+  avatarPath: string | null,
+): Promise<void> {
+  if (avatarPath) {
+    await adminClient.storage.from('avatars').remove([avatarPath]);
+  }
+  const { error } = await adminClient
+    .from('profiles')
+    .delete()
+    .eq('id', profileId);
+  if (error) console.error('[CREATE-EMPLOYEE-PROFILE] Profile cleanup failed:', error.message);
 }
 
 async function readRequestBody(req: Request): Promise<{ body: Record<string, unknown> | null; avatarFile: File | null }> {

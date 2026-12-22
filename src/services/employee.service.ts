@@ -134,6 +134,9 @@ export const employeeService = {
       emergencyContact: emp.emergencyContact,
       salary: emp.salary,
       role: 'EMPLOYEE',
+      createLogin: emp.createLogin === true,
+      username: emp.createLogin ? emp.username : undefined,
+      password: emp.createLogin ? emp.password : undefined,
     }));
 
     if (emp.avatar && typeof emp.avatar === 'string' && emp.avatar.startsWith('data:')) {
