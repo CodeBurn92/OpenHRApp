@@ -23,6 +23,7 @@ export const changelog: ChangelogRelease[] = [
       { type: 'feature', description: 'The Create Employee Profile form can now create login access immediately with an Admin/HR-selected username and initial password.' },
       { type: 'feature', description: 'Admin can select the account role, including HR, when creating a new employee profile and login account.' },
       { type: 'fix', description: 'Restricted delete, offboard, and reactivate actions to Admin/Super Admin. HR users can edit profiles but cannot permanently delete or change employee active status.' },
+      { type: 'fix', description: 'Redesigned Attendance Audit with clear summary metrics, date and employee filters, and record counts. Admin/HR/Super Admin attendance is excluded from organization audit and remains available only in My Attendance.' },
       { type: 'fix', description: 'Connected delete and offboard employee actions to their Edge Function routes, so confirmed actions now actually remove or deactivate profiles instead of showing success for an unexecuted operation.' },
       { type: 'fix', description: 'Hide delete, offboard, and reactivate controls for the signed-in user in Organization Directory so an Admin cannot act on their own profile.' },
       { type: 'fix', description: 'Prevent create-time login setup from leaving an Auth account disconnected from the employee profile; repair username/profile linking and verify the login mapping before returning success.' },

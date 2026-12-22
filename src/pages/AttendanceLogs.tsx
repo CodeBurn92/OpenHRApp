@@ -3,11 +3,11 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   Clock, MapPin, History, Search, RefreshCw, ChevronRight, ExternalLink,
   Camera, X, SortAsc, SortDesc, Users, Building, Trash2, Save,
-  Calculator, UserX
+  Calculator, UserX, CalendarDays, CheckCircle2, CircleDashed
 } from 'lucide-react';
 import { hrService } from '../services/hrService';
 import { Attendance, Employee, AppConfig } from '../types';
-import { consolidateAttendance, calculatePunctuality, calculateDuration, isNoLocationRecord } from '../utils/attendanceUtils';
+import { consolidateAttendance, calculatePunctuality, calculateDuration, isNoLocationRecord, filterAuditAttendance } from '../utils/attendanceUtils';
 import HelpButton from '../components/onboarding/HelpButton';
 import { useToast } from '../context/ToastContext';
 
@@ -49,6 +49,8 @@ const AttendanceLogs: React.FC<AttendanceLogsProps> = ({ user, viewMode = 'MY', 
   const [employeeFilter, setEmployeeFilter] = useState('ALL');
   const [deptFilter, setDeptFilter] = useState('ALL');
   const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
   
   const [selectedLog, setSelectedLog] = useState<Attendance | null>(null);
   const [editState, setEditState] = useState<Partial<Attendance>>({});
@@ -84,9 +86,12 @@ const AttendanceLogs: React.FC<AttendanceLogsProps> = ({ user, viewMode = 'MY', 
 
       if (isAuditMode) {
         if (isAdmin) {
-          setEmployees(fetchedEmployees);
-          setDepartments(depts);
-          setLogs(allAttendance);
+          const auditEmployees = fetchedEmployees.filter(employee =>
+            !['ADMIN', 'HR', 'SUPER_ADMIN'].includes(String(employee.role || '').toUpperCase())
+          );
+          setEmployees(auditEmployees);
+          setDepartments(Array.from(new Set(auditEmployees.map(employee => employee.department).filter(Boolean) as string[])));
+          setLogs(filterAuditAttendance(allAttendance, fetchedEmployees));
         } else if (isManager) {
           const managedEmployees = fetchedEmployees.filter(e => 
             (user.teamId && e.teamId === user.teamId) || 
@@ -244,6 +249,8 @@ const AttendanceLogs: React.FC<AttendanceLogsProps> = ({ user, viewMode = 'MY', 
         });
       }
     }
+    if (dateFrom) result = result.filter(log => (log.date || '') >= dateFrom);
+    if (dateTo) result = result.filter(log => (log.date || '') <= dateTo);
 
     // Utilize the unified consolidation logic from utils
     const consolidated = consolidateAttendance(result);
@@ -257,7 +264,17 @@ const AttendanceLogs: React.FC<AttendanceLogsProps> = ({ user, viewMode = 'MY', 
       const timeB = b.checkIn || "";
       return sortOrder === 'desc' ? -timeA.localeCompare(timeB) : timeA.localeCompare(timeB);
     });
-  }, [logs, searchTerm, employeeFilter, deptFilter, sortOrder, isAuditMode, employees]);
+  }, [logs, searchTerm, employeeFilter, deptFilter, dateFrom, dateTo, sortOrder, isAuditMode, employees]);
+
+  const auditSummary = useMemo(() => {
+    const records = filteredAndSortedLogs;
+    return {
+      people: new Set(records.map(record => record.employeeId)).size,
+      present: records.filter(record => record.status !== 'ABSENT' && record.status !== 'LEAVE').length,
+      absent: records.filter(record => record.status === 'ABSENT').length,
+      active: records.filter(record => record.checkIn && record.checkIn !== '-' && (!record.checkOut || record.checkOut === '-')).length,
+    };
+  }, [filteredAndSortedLogs]);
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500 pb-20">
@@ -291,8 +308,31 @@ const AttendanceLogs: React.FC<AttendanceLogsProps> = ({ user, viewMode = 'MY', 
         </div>
       </header>
 
+      {isAuditMode && (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          {[
+            { label: 'Employees', value: auditSummary.people, icon: Users, tone: 'bg-slate-50 text-slate-700' },
+            { label: 'Present', value: auditSummary.present, icon: CheckCircle2, tone: 'bg-emerald-50 text-emerald-700' },
+            { label: 'Absent', value: auditSummary.absent, icon: UserX, tone: 'bg-rose-50 text-rose-700' },
+            { label: 'Active', value: auditSummary.active, icon: CircleDashed, tone: 'bg-blue-50 text-blue-700' },
+          ].map(metric => (
+            <div key={metric.label} className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">{metric.label}</p>
+                  <p className="mt-1 text-2xl font-bold text-slate-900">{metric.value}</p>
+                </div>
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${metric.tone}`}>
+                  <metric.icon size={18} />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
       {/* Filter Bar */}
-      <div className="bg-white p-6 rounded-xl border border-slate-50 shadow-sm space-y-4">
+      <div className="bg-white p-4 md:p-5 rounded-2xl border border-slate-100 shadow-sm space-y-4">
         <div className="flex flex-col lg:flex-row gap-4">
           <div className="relative flex-[2]">
             <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-300" size={18} />
@@ -338,6 +378,32 @@ const AttendanceLogs: React.FC<AttendanceLogsProps> = ({ user, viewMode = 'MY', 
             </>
           )}
 
+          {isAuditMode && (
+            <div className="flex gap-2 flex-1 min-w-[240px]">
+              <label className="relative flex-1">
+                <span className="sr-only">From date</span>
+                <CalendarDays className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-300" size={16} />
+                <input
+                  type="date"
+                  value={dateFrom}
+                  onChange={e => setDateFrom(e.target.value)}
+                  className="w-full h-full pl-10 pr-2 py-4 bg-slate-50 border border-slate-100 rounded-[1.5rem] text-xs font-bold text-slate-600 outline-none"
+                  aria-label="Attendance from date"
+                />
+              </label>
+              <label className="relative flex-1">
+                <span className="sr-only">To date</span>
+                <input
+                  type="date"
+                  value={dateTo}
+                  onChange={e => setDateTo(e.target.value)}
+                  className="w-full h-full px-3 py-4 bg-slate-50 border border-slate-100 rounded-[1.5rem] text-xs font-bold text-slate-600 outline-none"
+                  aria-label="Attendance to date"
+                />
+              </label>
+            </div>
+          )}
+
           <button 
             onClick={() => setSortOrder(prev => prev === 'desc' ? 'asc' : 'desc')}
             className="px-6 py-4 bg-slate-50 border border-slate-100 rounded-[1.5rem] flex items-center justify-center gap-3 text-slate-500 hover:text-primary hover:bg-white transition-all whitespace-nowrap"
@@ -346,6 +412,27 @@ const AttendanceLogs: React.FC<AttendanceLogsProps> = ({ user, viewMode = 'MY', 
             <span className="text-[10px] font-semibold uppercase tracking-widest">{sortOrder === 'desc' ? 'Latest' : 'Oldest'}</span>
           </button>
         </div>
+      </div>
+
+      <div className="flex items-center justify-between px-1">
+        <p className="text-xs font-bold text-slate-500">
+          {filteredAndSortedLogs.length} record{filteredAndSortedLogs.length === 1 ? '' : 's'}
+        </p>
+        {(searchTerm || employeeFilter !== 'ALL' || deptFilter !== 'ALL' || dateFrom || dateTo) && (
+          <button
+            type="button"
+            onClick={() => {
+              setSearchTerm('');
+              setEmployeeFilter('ALL');
+              setDeptFilter('ALL');
+              setDateFrom('');
+              setDateTo('');
+            }}
+            className="text-xs font-bold text-primary hover:text-primary-hover"
+          >
+            Clear filters
+          </button>
+        )}
       </div>
 
       <div className="space-y-4">

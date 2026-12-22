@@ -74,6 +74,18 @@ export const consolidateAttendance = (logs: Attendance[]): Attendance[] => {
   return Array.from(groupedMap.values());
 };
 
+export const filterAuditAttendance = (
+  logs: Attendance[],
+  employees: Employee[],
+): Attendance[] => {
+  const privilegedIds = new Set(
+    employees
+      .filter(employee => ['ADMIN', 'HR', 'SUPER_ADMIN'].includes(String(employee.role || '').toUpperCase()))
+      .map(employee => employee.id),
+  );
+  return logs.filter(log => !privilegedIds.has(log.employeeId));
+};
+
 /**
  * Check-in is always Present. Late is no longer an attendance status.
  */

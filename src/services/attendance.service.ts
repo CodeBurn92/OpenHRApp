@@ -193,8 +193,7 @@ export const attendanceService = {
       }
       try {
         const role = apiClient.getAuthRole();
-        const isCrossOrg = role === 'ADMIN' || role === 'HR';
-        console.log('[AttendanceService] Fetching — orgId:', orgId, 'role:', role, 'crossOrg:', isCrossOrg);
+        console.log('[AttendanceService] Fetching — orgId:', orgId, 'role:', role);
 
         // Paginate through Supabase (capped at 1000 rows per request)
         const PAGE_SIZE = 1000;
@@ -207,7 +206,7 @@ export const attendanceService = {
             .order('date', { ascending: false })
             .range(offset, offset + PAGE_SIZE - 1);
 
-          if (orgId && !isCrossOrg) query = query.eq('organization_id', orgId);
+          if (orgId) query = query.eq('organization_id', orgId);
           if (since)      query = query.gte('date', since);
           if (until)      query = query.lte('date', until);
           if (employeeId) query = query.eq('employee_id', employeeId);
