@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filterAuditAttendance } from '../attendanceUtils';
+import { filterAuditAttendance, getDateRangeFromPreset } from '../attendanceUtils';
 import { Attendance, Employee } from '../../types';
 
 describe('filterAuditAttendance', () => {
@@ -16,5 +16,20 @@ describe('filterAuditAttendance', () => {
     ] as Attendance[];
 
     expect(filterAuditAttendance(logs, employees).map(log => log.id)).toEqual(['3']);
+  });
+
+  describe('getDateRangeFromPreset', () => {
+    it('clamps current period presets to the current date', () => {
+      const today = new Date(2026, 11, 22, 12, 0, 0);
+
+      expect(getDateRangeFromPreset('THIS_MONTH', today)).toEqual({
+        startDate: '2026-12-01',
+        endDate: '2026-12-22',
+      });
+      expect(getDateRangeFromPreset('THIS_YEAR', today)).toEqual({
+        startDate: '2026-01-01',
+        endDate: '2026-12-22',
+      });
+    });
   });
 });

@@ -29,6 +29,16 @@ interface ReportsProps {
   user: User;
 }
 
+const getTodayIso = () => {
+  const today = new Date();
+  return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+};
+
+const getEffectiveReportEndDate = (selectedEndDate: string) => {
+  const todayIso = getTodayIso();
+  return selectedEndDate < todayIso ? selectedEndDate : todayIso;
+};
+
 const Reports: React.FC<ReportsProps> = ({ user }) => {
   const { showToast } = useToast();
   const [reportType, setReportType] = useState('ATTENDANCE');
@@ -65,6 +75,7 @@ const Reports: React.FC<ReportsProps> = ({ user }) => {
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
   const [isEmailing, setIsEmailing] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const effectiveReportEndDate = getEffectiveReportEndDate(endDate);
 
   const [enabledColumns, setEnabledColumns] = useState<Record<string, boolean>>({
     'Employee_ID': true, 'Name': true, 'Date': true, 'Status_Type': true,
@@ -190,21 +201,26 @@ const Reports: React.FC<ReportsProps> = ({ user }) => {
   const reportData = useMemo(() => {
     let combinedData: any[] = [];
     const isAttendanceReport = reportType === 'ATTENDANCE' || reportType === 'ABSENT';
+    const reportEndDate = getEffectiveReportEndDate(endDate);
 
     // 1. Filter Records
     const filteredAttendance = attendance.filter(item => {
-      if (item.date < startDate || item.date > endDate) return false;
+      if (item.date < startDate || item.date > reportEndDate) return false;
       const emp = employees.find(e => e.id === item.employeeId);
       if (!emp) return false;
+      if (['ADMIN', 'HR', 'SUPER_ADMIN'].includes(String(emp.role || '').toUpperCase())) return false;
       if (selectedDepts.length > 0 && !selectedDepts.includes(emp.department)) return false;
       if (employeeFilter !== 'All Employees' && item.employeeId !== employeeFilter) return false;
       return true;
     });
 
     const filteredLeaves = leaves.filter(item => {
-      if (item.startDate < startDate || item.startDate > endDate) return false;
+      const leaveStart = item.startDate?.split(' ')[0] || '';
+      const leaveEnd = item.endDate?.split(' ')[0] || '';
+      if (!leaveStart || !leaveEnd || leaveEnd < startDate || leaveStart > reportEndDate) return false;
       const emp = employees.find(e => e.id === item.employeeId);
       if (!emp) return false;
+      if (['ADMIN', 'HR', 'SUPER_ADMIN'].includes(String(emp.role || '').toUpperCase())) return false;
       if (selectedDepts.length > 0 && !selectedDepts.includes(emp.department)) return false;
       if (employeeFilter !== 'All Employees' && item.employeeId !== employeeFilter) return false;
       return true;
@@ -220,10 +236,11 @@ const Reports: React.FC<ReportsProps> = ({ user }) => {
         const globalWorkingDays = appConfig.workingDays || [];
         const defaultShift = shifts.find(s => s.isDefault);
         const start = new Date(startDate);
-        const end = new Date(endDate);
+        const end = new Date(`${reportEndDate}T00:00:00`);
 
         const targetEmployees = employees.filter(e => {
           if (e.status !== 'ACTIVE') return false;
+          if (['ADMIN', 'HR', 'SUPER_ADMIN'].includes(String(e.role || '').toUpperCase())) return false;
           if (selectedDepts.length > 0 && !selectedDepts.includes(e.department)) return false;
           if (employeeFilter !== 'All Employees' && e.id !== employeeFilter) return false;
           return true;
@@ -306,15 +323,16 @@ const Reports: React.FC<ReportsProps> = ({ user }) => {
         const dateB = b.date || b.startDate;
         return dateB.localeCompare(dateA);
     });
-  }, [reportType, startDate, endDate, selectedDepts, employeeFilter, attendance, employees, leaves, appConfig, holidays]);
+  }, [reportType, startDate, endDate, selectedDepts, employeeFilter, attendance, employees, leaves, appConfig, holidays, shifts, shiftOverrides]);
 
   // Compute per-employee summary for the Summary tab
   const employeeSummaries = useMemo<EmployeeAttendanceSummary[]>(() => {
     if (!appConfig || employees.length === 0) return [];
 
     // Consolidate filtered attendance (same logic as reportData for consistency)
+    const effectiveEndDate = getEffectiveReportEndDate(endDate);
     const filteredAttendance = attendance.filter(item => {
-      if (item.date < startDate || item.date > endDate) return false;
+      if (item.date < startDate || item.date > effectiveEndDate) return false;
       const emp = employees.find(e => e.id === item.employeeId);
       if (!emp) return false;
       if (selectedDepts.length > 0 && !selectedDepts.includes(emp.department)) return false;
@@ -327,7 +345,7 @@ const Reports: React.FC<ReportsProps> = ({ user }) => {
     // Approved leaves in range
     const approvedLeaves = leaves.filter(l => {
       if (l.status !== 'APPROVED') return false;
-      return l.startDate <= endDate && l.endDate >= startDate;
+      return l.endDate >= startDate && l.startDate <= effectiveEndDate;
     });
 
     return calculateEmployeeSummaries({
@@ -339,7 +357,7 @@ const Reports: React.FC<ReportsProps> = ({ user }) => {
       appConfig,
       holidays,
       startDate,
-      endDate,
+      endDate: effectiveEndDate,
       selectedDepts,
       employeeFilter,
     });
@@ -432,7 +450,7 @@ const Reports: React.FC<ReportsProps> = ({ user }) => {
       doc.setFontSize(9);
       doc.setFont('helvetica', 'normal');
       doc.setTextColor(100, 116, 139);
-      doc.text(`Date Range: ${startDate} to ${endDate}`, 14, cursorY);
+      doc.text(`Date Range: ${startDate} to ${effectiveReportEndDate}`, 14, cursorY);
       cursorY += 10;
 
       // --- Summary Stats ---
@@ -511,7 +529,7 @@ const Reports: React.FC<ReportsProps> = ({ user }) => {
       const csvContent = 'data:text/csv;charset=utf-8,﻿' + headers.join(',') + '\n' + rows.join('\n');
       const link = document.createElement('a');
       link.setAttribute('href', encodeURI(csvContent));
-      link.setAttribute('download', `OpenHRApp_Employee_Summary_${startDate}_to_${endDate}.csv`);
+      link.setAttribute('download', `OpenHRApp_Employee_Summary_${startDate}_to_${effectiveReportEndDate}.csv`);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -567,7 +585,7 @@ const Reports: React.FC<ReportsProps> = ({ user }) => {
       doc.setFontSize(9);
       doc.setFont('helvetica', 'normal');
       doc.setTextColor(100, 116, 139);
-      doc.text(`Period: ${startDate} to ${endDate}  •  ${employeeSummaries.length} Employees`, 14, cursorY);
+      doc.text(`Period: ${startDate} to ${effectiveReportEndDate}  •  ${employeeSummaries.length} Employees`, 14, cursorY);
       cursorY += 10;
 
       // --- Summary Stats ---
@@ -636,7 +654,7 @@ const Reports: React.FC<ReportsProps> = ({ user }) => {
         doc.text(`Page ${i} of ${totalPages}`, pageWidth - 14, pageHeight - 8, { align: 'right' });
       }
 
-      doc.save(`OpenHRApp_Employee_Summary_${startDate}_to_${endDate}.pdf`);
+      doc.save(`OpenHRApp_Employee_Summary_${startDate}_to_${effectiveReportEndDate}.pdf`);
     } catch (err: any) {
       console.error("Summary PDF generation failed:", err);
       showToast("Failed to generate PDF: " + (err?.message || err), "error");
@@ -655,7 +673,7 @@ const Reports: React.FC<ReportsProps> = ({ user }) => {
       if (targets.length === 0) throw new Error("No valid email addresses found.");
 
       const periodLabel = periodPreset.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-      const dateRange = `${startDate} to ${endDate}`;
+      const dateRange = `${startDate} to ${effectiveReportEndDate}`;
 
       for (const target of targets) {
         await emailService.sendEmployeeSummaryReport(target, employeeSummaries, periodLabel, dateRange);

@@ -120,7 +120,12 @@ export const getDateRangeFromPreset = (
   preset: string,
   today: Date = new Date()
 ): { startDate: string; endDate: string } => {
-  const toISO = (d: Date) => d.toISOString().split('T')[0];
+  const toISO = (d: Date) => {
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  };
   const y = today.getFullYear();
   const m = today.getMonth(); // 0-indexed
   const d = today.getDate();
@@ -133,17 +138,20 @@ export const getDateRangeFromPreset = (
       const monday = new Date(y, m, d + mondayOffset);
       const sunday = new Date(monday);
       sunday.setDate(monday.getDate() + 6);
-      return { startDate: toISO(monday), endDate: toISO(sunday) };
+      const end = sunday > today ? today : sunday;
+      return { startDate: toISO(monday), endDate: toISO(end) };
     }
     case 'THIS_MONTH': {
       const start = new Date(y, m, 1);
       const end = new Date(y, m + 1, 0);
-      return { startDate: toISO(start), endDate: toISO(end) };
+      const effectiveEnd = end > today ? today : end;
+      return { startDate: toISO(start), endDate: toISO(effectiveEnd) };
     }
     case 'THIS_YEAR': {
       const start = new Date(y, 0, 1);
       const end = new Date(y, 11, 31);
-      return { startDate: toISO(start), endDate: toISO(end) };
+      const effectiveEnd = end > today ? today : end;
+      return { startDate: toISO(start), endDate: toISO(effectiveEnd) };
     }
     case 'LAST_MONTH': {
       const start = new Date(y, m - 1, 1);
@@ -258,6 +266,7 @@ export const calculateEmployeeSummaries = (params: {
   // Filter target employees
   const targetEmployees = employees.filter(e => {
     if (e.status !== 'ACTIVE') return false;
+    if (['ADMIN', 'HR', 'SUPER_ADMIN'].includes(String(e.role || '').toUpperCase())) return false;
     if (selectedDepts.length > 0 && !selectedDepts.includes(e.department || '')) return false;
     if (employeeFilter !== 'All Employees' && e.id !== employeeFilter) return false;
     return true;
@@ -303,6 +312,7 @@ export const calculateEmployeeSummaries = (params: {
     if (lv.status !== 'APPROVED') continue;
     const emp = employees.find(e => e.id === lv.employeeId);
     if (!emp || emp.status !== 'ACTIVE') continue;
+    if (['ADMIN', 'HR', 'SUPER_ADMIN'].includes(String(emp.role || '').toUpperCase())) continue;
     if (selectedDepts.length > 0 && !selectedDepts.includes(emp.department || '')) continue;
     if (employeeFilter !== 'All Employees' && emp.id !== employeeFilter) continue;
 
