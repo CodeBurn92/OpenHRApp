@@ -123,12 +123,44 @@ export async function handler(req: Request): Promise<Response> {
       .select('id, avatar')
       .eq('auth_user_id', authData.user.id)
       .maybeSingle();
-    if (linkedProfileError || !linkedProfile || linkedProfile.id !== authData.user.id) {
+    if (!linkedProfile && !linkedProfileError) {
+      const { data: repairedProfile, error: repairError } = await adminClient
+        .from('profiles')
+        .update({
+          id: authData.user.id,
+          auth_user_id: authData.user.id,
+          username,
+        })
+        .eq('id', profileId)
+        .eq('auth_user_id', null)
+        .select('id, avatar')
+        .maybeSingle();
+      if (repairError) console.error('[ENABLE-EMPLOYEE-LOGIN] Profile login fallback failed:', repairError.message);
+      if (!repairedProfile) console.error('[ENABLE-EMPLOYEE-LOGIN] Profile login fallback did not link profile');
+    }
+    const { data: verifiedProfile, error: verifiedProfileError } = await adminClient
+      .from('profiles')
+      .select('id, username, avatar')
+      .eq('auth_user_id', authData.user.id)
+      .maybeSingle();
+    if (linkedProfileError || verifiedProfileError || !verifiedProfile || verifiedProfile.id !== authData.user.id) {
       console.error('[ENABLE-EMPLOYEE-LOGIN] Auth account was not linked to its profile:', linkedProfileError?.message || 'No linked profile returned');
       const { error: deleteUserError } = await adminClient.auth.admin.deleteUser(authData.user.id);
       if (deleteUserError) console.error('[ENABLE-EMPLOYEE-LOGIN] Orphan account cleanup failed:', deleteUserError.message);
       await deleteLinkToken(adminClient, token);
       return jsonError(500, 'Login account could not be linked to the employee profile');
+    }
+    if (verifiedProfile.username !== username) {
+      const { error: usernameRepairError } = await adminClient
+        .from('profiles')
+        .update({ username })
+        .eq('id', authData.user.id);
+      if (usernameRepairError) {
+        console.error('[ENABLE-EMPLOYEE-LOGIN] Username fallback failed:', usernameRepairError.message);
+        await adminClient.auth.admin.deleteUser(authData.user.id);
+        await deleteLinkToken(adminClient, token);
+        return jsonError(500, 'Could not assign the employee username');
+      }
     }
 
     let warning: string | undefined;
