@@ -1,5 +1,5 @@
 // OpenHRApp — Super Admin Delete Organization Edge Function
-// Deletes org cascade: profiles + auth.users + all child rows via ON DELETE CASCADE.
+// Deletes all Auth-backed and directory-only profiles before deleting the org.
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
@@ -35,34 +35,41 @@ Deno.serve(async (req: Request) => {
     const { organizationId } = await req.json();
     if (!organizationId) return jsonError(400, 'organizationId required');
 
-    // Collect profile (auth user) IDs before cascade delete wipes them
-    const { data: profileRows } = await adminClient
+    // Collect Auth IDs before deleting profiles; directory-only profiles have no Auth ID.
+    const { data: profileRows, error: profileLookupError } = await adminClient
       .from('profiles')
-      .select('id')
+      .select('id, auth_user_id')
       .eq('organization_id', organizationId);
-    const authUserIds = (profileRows ?? []).map((p: any) => p.id);
+    if (profileLookupError) return jsonError(500, 'Failed to load organization profiles: ' + profileLookupError.message);
 
-    // Delete org — ON DELETE CASCADE handles all child rows (profiles, attendance, leaves, etc.)
+    let authDeleted = 0;
+    for (const profile of profileRows ?? []) {
+      if (!profile.auth_user_id) continue;
+      const uid = profile.auth_user_id;
+      const { error } = await adminClient.auth.admin.deleteUser(uid);
+      if (error) {
+        console.error('[DELETE-ORG] Auth user delete failed:', uid, error.message);
+        return jsonError(500, 'Failed to delete an organization login account: ' + error.message);
+      }
+      authDeleted++;
+    }
+
+    const { error: profileDeleteError } = await adminClient
+      .from('profiles')
+      .delete()
+      .eq('organization_id', organizationId);
+    if (profileDeleteError) return jsonError(500, 'Failed to delete organization profiles: ' + profileDeleteError.message);
+
     const { error: orgErr } = await adminClient
       .from('organizations')
       .delete()
       .eq('id', organizationId);
     if (orgErr) return jsonError(500, 'Failed to delete organization: ' + orgErr.message);
 
-    // Delete auth users (can't be done client-side)
-    let authDeleted = 0;
-    let authFailed = 0;
-    for (const uid of authUserIds) {
-      const { error } = await adminClient.auth.admin.deleteUser(uid);
-      if (error) { authFailed++; console.warn('[DELETE-ORG] auth user delete failed:', uid, error.message); }
-      else authDeleted++;
-    }
-
     return new Response(JSON.stringify({
       success: true,
       message: 'Organization deleted successfully',
       authDeleted,
-      authFailed,
     }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
   } catch (err) {
     return jsonError(500, 'Internal Server Error: ' + (err as Error).message);

@@ -9,6 +9,7 @@ const corsHeaders = {
 
 const profileFields = new Set([
   'name',
+  'email',
   'role',
   'department',
   'designation',
@@ -111,7 +112,7 @@ export async function handler(req: Request): Promise<Response> {
 
     const { data: target, error: targetError } = await adminClient
       .from('profiles')
-      .select('id, organization_id, role, avatar')
+      .select('id, organization_id, role, avatar, auth_user_id')
       .eq('id', userId)
       .maybeSingle();
     if (targetError) {
@@ -135,12 +136,25 @@ export async function handler(req: Request): Promise<Response> {
     for (const [field, value] of Object.entries(updates)) {
       if (!profileFields.has(field)) return jsonError(400, `Unsupported profile field: ${field}`);
 
+      if (field === 'email') {
+        if (value !== null && typeof value !== 'string') return jsonError(400, 'Invalid contact email');
+        const email = typeof value === 'string' ? value.trim().toLowerCase() : '';
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          return jsonError(400, 'Enter a valid contact email or leave it blank');
+        }
+        payload.email = email || null;
+        continue;
+      }
+
       if (field === 'role') {
         if (typeof value !== 'string' || !allowedRoles.has(value.trim().toUpperCase())) {
           return jsonError(400, 'Invalid employee role');
         }
         const role = value.trim().toUpperCase();
         const currentRole = String(target.role || '').toUpperCase();
+        if (!target.auth_user_id && role !== 'EMPLOYEE') {
+          return jsonError(400, 'Directory-only profiles must remain employees without login roles');
+        }
         if (role !== currentRole) {
           if (userId === caller.id) return jsonError(403, 'You cannot change your own role');
           if (callerProfile.role === 'HR' && ['ADMIN', 'HR'].some(item => item === role || item === currentRole)) {
@@ -181,8 +195,25 @@ export async function handler(req: Request): Promise<Response> {
     }
 
     const organizationId = callerProfile.organization_id;
+    const managerId = payload.line_manager_id;
+    if (typeof managerId === 'string') {
+      const { data: manager, error: managerError } = await adminClient
+        .from('profiles')
+        .select('id, auth_user_id, status')
+        .eq('id', managerId)
+        .eq('organization_id', organizationId)
+        .maybeSingle();
+      if (managerError) {
+        console.error('[UPDATE-EMPLOYEE-PROFILE] line_manager_id lookup failed:', managerError.message);
+        return jsonError(500, 'Could not validate employee profile references');
+      }
+      if (!manager) return jsonError(400, 'Reports To must belong to your organization');
+      if (!manager.auth_user_id || manager.status === 'INACTIVE') {
+        return jsonError(400, 'Reports To must be an active employee with login access');
+      }
+    }
+
     for (const [field, table] of [
-      ['line_manager_id', 'profiles'],
       ['team_id', 'teams'],
       ['shift_id', 'shifts'],
     ] as const) {

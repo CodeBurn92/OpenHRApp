@@ -29,7 +29,6 @@ import {
   UserX,
   UserCheck,
   AlertTriangle,
-  Copy,
   UserRound,
 } from 'lucide-react';
 import { hrService } from '../services/hrService';
@@ -98,7 +97,6 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
-  const [createdInvite, setCreatedInvite] = useState<{ url: string; expiresAt: string; employeeName: string } | null>(null);
   
   const [depts, setDepts] = useState<string[]>([]);
   const [desigs, setDesigs] = useState<string[]>([]);
@@ -108,6 +106,8 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
   const [selectedExportDepts, setSelectedExportDepts] = useState<string[]>([]);
   const [showDeptFilter, setShowDeptFilter] = useState(false);
   const [orgInfo, setOrgInfo] = useState<{ name: string; address: string; logoDataUrl: string | null }>({ name: '', address: '', logoDataUrl: null });
+  const editingEmployee = editingId ? employees.find(employee => employee.id === editingId) : undefined;
+  const editingHasLogin = !!editingEmployee?.hasLogin;
 
   // Confirmation dialog state for delete / offboard / reactivate
   const [confirmAction, setConfirmAction] = useState<{ type: 'delete' | 'offboard' | 'reactivate'; employee: Employee } | null>(null);
@@ -348,7 +348,12 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
         showToast(`${employee.name} has been permanently deleted`, 'success');
       } else if (type === 'offboard') {
         await hrService.offboardEmployee(employee.id);
-        showToast(`${employee.name} has been offboarded — login access revoked`, 'success');
+        showToast(
+          employee.hasLogin
+            ? `${employee.name} has been offboarded — login access revoked`
+            : `${employee.name}'s profile has been marked inactive`,
+          'success',
+        );
       } else if (type === 'reactivate') {
         await hrService.reactivateEmployee(employee.id);
         showToast(`${employee.name} has been reactivated`, 'success');
@@ -394,11 +399,11 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
       if (editingId) {
         console.log('[EmployeeDirectory] Updating employee:', editingId);
         await hrService.updateProfile(editingId, formState as any, { useAdminProfileFunction: true });
-        await fetchEmployees();
       } else {
-        const invite = await hrService.createEmployeeInvite(formState as any);
-        setCreatedInvite({ ...invite, employeeName: formState.name });
+        await hrService.createEmployeeProfile(formState as any);
+        showToast(`${formState.name} profile created`, 'success');
       }
+      await fetchEmployees();
       setShowModal(false);
       if (editingId === user.id) window.location.reload();
     } catch (err: any) {
@@ -406,16 +411,6 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
       setFormError(err.message || 'Operation failed. Check server logs.');
     } finally {
       setIsSubmitting(false);
-    }
-  };
-
-  const handleCopyInvite = async () => {
-    if (!createdInvite) return;
-    try {
-      await navigator.clipboard.writeText(createdInvite.url);
-      showToast('Employee invitation link copied.', 'success');
-    } catch {
-      showToast('Could not copy the link. Select it and copy manually.', 'error');
     }
   };
 
@@ -598,7 +593,7 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
             <HelpButton helpPointId="employees.directory" />
           </div>
           <p className="text-sm text-slate-500 font-medium tracking-tight">
-            {isAdmin ? `Managing ${employees.length} personnel accounts.` : `Viewing ${employees.length} members within your scope.`}
+            {isAdmin ? `Managing ${employees.length} employee profiles.` : `Viewing ${employees.length} members within your scope.`}
           </p>
         </div>
         {isAdmin && (
@@ -637,8 +632,7 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
               }`}
             >
               <UserPlus size={16} />
-              <span className="hidden sm:inline">Invite New Employee</span>
-              <span className="sm:hidden">New User</span>
+              <span>Create Employee Profile</span>
             </button>
           </div>
         )}
@@ -767,7 +761,11 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
             <div className="mt-4 pt-4 border-t border-slate-50 flex items-center justify-between gap-3">
               <div className="flex items-center gap-1.5 text-slate-400 min-w-0 flex-1">
                 <UserRound size={10} className="flex-shrink-0" />
-                <span className="text-[9px] font-bold truncate">{emp.username ? `@${emp.username}` : emp.email || 'Email sign-in'}</span>
+                <span className="text-[9px] font-bold truncate">
+                  {emp.hasLogin
+                    ? (emp.username ? `@${emp.username}` : emp.email || 'Email sign-in')
+                    : 'Profile only · no login'}
+                </span>
               </div>
               <span className={`flex-shrink-0 px-2.5 py-1 rounded-md text-[8px] font-semibold uppercase tracking-widest ${emp.role === 'ADMIN' ? 'bg-rose-100 text-rose-700' : 'bg-primary-light text-primary'}`}>
                 {emp.role}
@@ -851,7 +849,7 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
             <div className="bg-primary p-8 flex justify-between items-center text-white">
               <div className="flex items-center gap-4">
                 <div className="p-3 bg-white/10 rounded-2xl"><UserPlus size={24}/></div>
-                <h3 className="text-xl font-semibold uppercase tracking-tight">{editingId ? 'Modify Account' : 'Create Employee Invite'}</h3>
+                <h3 className="text-xl font-semibold uppercase tracking-tight">{editingId ? 'Edit Employee Profile' : 'Create Employee Profile'}</h3>
               </div>
               <button onClick={() => setShowModal(false)} className="hover:bg-white/10 p-2 rounded-xl"><X size={28} /></button>
             </div>
@@ -881,20 +879,12 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
                     <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest px-1">Full Name</label>
                     <input type="text" required className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-sm outline-none focus:ring-4 focus:ring-primary-light" value={formState.name} onChange={e => setFormState({...formState,name:e.target.value})} />
                   </div>
-                  {editingId ? (
-                    <div className="space-y-1.5">
-                      <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest px-1 flex items-center gap-1"><Hash size={10} /> Official Employee ID</label>
-                      <input type="text" placeholder="Not assigned" className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-sm outline-none focus:ring-4 focus:ring-primary-light border-indigo-100" value={formState.employeeId} onChange={e => setFormState({...formState, employeeId: e.target.value})} />
-                    </div>
-                  ) : (
-                    <div className="space-y-1.5 rounded-2xl border border-indigo-100 bg-indigo-50 px-5 py-4">
-                      <p className="text-[10px] font-semibold text-indigo-600 uppercase tracking-widest flex items-center gap-1"><Hash size={10} /> Official Employee ID</p>
-                      <p className="text-xs leading-relaxed text-indigo-800">
-                        Generated from the employee's username and current year when they finish account setup, for example Diptesh-{new Date().getFullYear()}.
-                      </p>
-                    </div>
-                  )}
                   <div className="space-y-1.5">
+                    <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest px-1 flex items-center gap-1"><Hash size={10} /> Official Employee ID</label>
+                    <input type="text" maxLength={80} placeholder="Leave blank to generate automatically" className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-sm outline-none focus:ring-4 focus:ring-primary-light border-indigo-100" value={formState.employeeId} onChange={e => setFormState({...formState, employeeId: e.target.value})} />
+                    {!editingId && <p className="text-[10px] text-slate-400 px-1">A unique ID is generated when the profile is created.</p>}
+                  </div>
+                  {editingHasLogin && <div className="space-y-1.5">
                     <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest px-1">Access Level</label>
                     <select className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-sm outline-none focus:ring-4 focus:ring-primary-light" value={formState.role} onChange={e => setFormState({...formState, role: e.target.value as any})}>
                       <option value="EMPLOYEE">Employee</option>
@@ -904,12 +894,12 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
                       {user.role === 'ADMIN' && <option value="HR">HR Specialist</option>}
                       {user.role === 'ADMIN' && <option value="ADMIN">Administrator</option>}
                     </select>
-                  </div>
+                  </div>}
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                {editingId ? (
+                {editingHasLogin ? (
                   <>
                     <div className="space-y-1.5">
                       <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest px-1">Username</label>
@@ -930,11 +920,13 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
                   </>
                 ) : (
                   <div className="md:col-span-2 rounded-2xl border border-blue-100 bg-blue-50 p-4 text-xs leading-relaxed text-blue-800">
-                    Create a one-time invitation link. The employee will choose their own username and password; an organization email is not required.
+                    {editingId
+                      ? 'This employee profile does not have login access. Profile details can be managed here without creating an account.'
+                      : 'This creates an employee profile only. No invitation, username, password, or login account is created.'}
                   </div>
                 )}
                 
-                {editingId && <div className="space-y-1.5">
+                {editingHasLogin && <div className="space-y-1.5">
                   <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest px-1 flex items-center gap-1">
                     <Key size={10} /> Reset Password
                   </label>
@@ -954,7 +946,7 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
 
                 <div className="space-y-1.5">
                   <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest px-1">Contact Email (optional; not used to sign in)</label>
-                  <input type="email" disabled={!!editingId} className="w-full px-5 py-4 bg-slate-100 border border-slate-200 rounded-2xl font-bold text-sm outline-none disabled:opacity-50" value={formState.email} onChange={e => setFormState({...formState, email: e.target.value})} />
+                  <input type="email" autoComplete="email" className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-sm outline-none focus:ring-4 focus:ring-primary-light" value={formState.email} onChange={e => setFormState({...formState, email: e.target.value})} />
                 </div>
 
                 <div className="space-y-1.5">
@@ -982,7 +974,7 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
                     onChange={e => setFormState({...formState, lineManagerId: e.target.value})}
                   >
                     <option value="">No One (leave goes to HR)</option>
-                    {employees.filter(emp => emp.id !== editingId).map(emp => <option key={emp.id} value={emp.id}>{emp.name}</option>)}
+                    {employees.filter(emp => emp.id !== editingId && emp.hasLogin && emp.status !== 'INACTIVE').map(emp => <option key={emp.id} value={emp.id}>{emp.name}</option>)}
                   </select>
                   <p className="text-[10px] text-slate-400 px-1">Reviews this person's leave first, then HR gives final approval.</p>
                 </div>
@@ -1020,7 +1012,7 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
                 <button type="button" disabled={isSubmitting} onClick={() => setShowModal(false)} className="flex-1 py-5 bg-slate-100 text-slate-600 rounded-xl font-semibold uppercase text-[11px] tracking-widest">Cancel</button>
                 <button type="submit" disabled={isSubmitting} className="flex-1 py-5 bg-primary text-white rounded-xl font-semibold uppercase text-[11px] tracking-widest shadow-xl flex items-center justify-center gap-3 hover:bg-primary-hover">
                    {isSubmitting ? <RefreshCw className="animate-spin" size={18} /> : <Save size={18} />}
-                   {editingId ? 'Update Profile' : 'Create Invite Link'}
+                   {editingId ? 'Update Profile' : 'Create Profile'}
                 </button>
               </div>
             </form>
@@ -1056,12 +1048,12 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
               {confirmAction.type === 'delete' && (
                 <div className="space-y-4">
                   <p className="text-sm text-slate-700 leading-relaxed">
-                    Are you sure you want to permanently delete <strong className="text-slate-900">{confirmAction.employee.name}</strong>?
+                    Are you sure you want to permanently delete <strong className="text-slate-900">{confirmAction.employee.name}</strong>'s profile?
                   </p>
                   <div className="bg-rose-50 border border-rose-100 rounded-2xl p-5 space-y-3">
                     <p className="text-xs font-bold text-rose-700 uppercase tracking-widest">⚠ This action will permanently remove:</p>
                     <ul className="text-xs text-rose-600 space-y-1.5 list-disc pl-4">
-                      <li>The employee's login account and email from the system</li>
+                      {confirmAction.employee.hasLogin && <li>The employee's login account</li>}
                       <li>All profile data, avatar, and settings</li>
                       <li>Attendance records tied to this employee</li>
                       <li>Leave requests and balances</li>
@@ -1078,20 +1070,20 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
               {confirmAction.type === 'offboard' && (
                 <div className="space-y-4">
                   <p className="text-sm text-slate-700 leading-relaxed">
-                    Offboard <strong className="text-slate-900">{confirmAction.employee.name}</strong>? Their login access will be revoked immediately.
+                    Offboard <strong className="text-slate-900">{confirmAction.employee.name}</strong>? Their profile will be marked inactive.
                   </p>
                   <div className="bg-amber-50 border border-amber-100 rounded-2xl p-5 space-y-3">
                     <p className="text-xs font-bold text-amber-700 uppercase tracking-widest">What offboarding does:</p>
                     <ul className="text-xs text-amber-600 space-y-1.5 list-disc pl-4">
-                      <li><strong>Revokes login access</strong> — the employee cannot sign in</li>
-                      <li>Sets their account status to Inactive</li>
+                      {confirmAction.employee.hasLogin && <li><strong>Revokes login access</strong> — the employee cannot sign in</li>}
+                      <li>Sets their profile status to Inactive</li>
                     </ul>
                     <p className="text-xs font-bold text-amber-700 uppercase tracking-widest mt-3">What is preserved:</p>
                     <ul className="text-xs text-amber-600 space-y-1.5 list-disc pl-4">
                       <li>All attendance records remain intact</li>
                       <li>All leave history is kept</li>
                       <li>Performance reviews are preserved</li>
-                      <li>You can reactivate their account at any time</li>
+                      <li>You can reactivate their profile at any time</li>
                     </ul>
                   </div>
                 </div>
@@ -1100,11 +1092,11 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
               {confirmAction.type === 'reactivate' && (
                 <div className="space-y-4">
                   <p className="text-sm text-slate-700 leading-relaxed">
-                    Reactivate <strong className="text-slate-900">{confirmAction.employee.name}</strong>'s account? They will be able to log in again.
+                    Reactivate <strong className="text-slate-900">{confirmAction.employee.name}</strong>'s profile?
                   </p>
                   <div className="bg-emerald-50 border border-emerald-100 rounded-2xl p-5">
                     <p className="text-xs text-emerald-700 leading-relaxed">
-                      This restores the employee's login access. Their account status will be set back to <strong>Active</strong>. All historical data (attendance, leaves, reviews) is already preserved and will remain available.
+                      Their profile status will be set back to <strong>Active</strong>.{confirmAction.employee.hasLogin ? ' Login access will also be restored.' : ''} All historical data (attendance, leaves, reviews) is preserved.
                     </p>
                   </div>
                 </div>
@@ -1146,39 +1138,6 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
         </div>
       )}
 
-      {createdInvite && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[130] flex items-center justify-center p-4">
-          <div className="w-full max-w-xl rounded-2xl bg-white p-8 shadow-xl">
-            <div className="mb-6 flex items-start justify-between gap-4">
-              <div>
-                <h3 className="text-xl font-semibold text-slate-900">Invitation link created</h3>
-                <p className="mt-2 text-sm text-slate-600">
-                  Share this one-time link with {createdInvite.employeeName}. It expires {new Date(createdInvite.expiresAt).toLocaleString()}.
-                </p>
-              </div>
-              <button type="button" onClick={() => setCreatedInvite(null)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label="Close invite link">
-                <X size={20} />
-              </button>
-            </div>
-            <textarea
-              readOnly
-              rows={3}
-              value={createdInvite.url}
-              className="w-full resize-none break-all rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-700"
-              onFocus={event => event.currentTarget.select()}
-            />
-            <div className="mt-5 flex gap-3">
-              <button type="button" onClick={() => setCreatedInvite(null)} className="flex-1 rounded-xl bg-slate-100 py-3 text-sm font-semibold text-slate-700">
-                Done
-              </button>
-              <button type="button" onClick={handleCopyInvite} className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-primary py-3 text-sm font-semibold text-white hover:bg-primary-hover">
-                <Copy size={16} />
-                Copy invite link
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

@@ -20,7 +20,6 @@ import { Lock, ArrowRight, AlertCircle, RefreshCw, Eye, EyeOff, Download, X, Sha
 import { hrService } from '../services/hrService';
 import { isSupabaseConfigured } from '../services/supabase';
 import { useToast } from '../context/ToastContext';
-import EmployeeInviteSignup from '../components/auth/EmployeeInviteSignup';
 
 interface LoginProps {
   onLoginSuccess: (user: any) => void;
@@ -55,12 +54,15 @@ const BrandLogo = () => (
 const Login: React.FC<LoginProps> = ({ onLoginSuccess, onBackToLanding, initError }) => {
   const { showToast } = useToast();
   const params = new URLSearchParams(window.location.search);
-  const inviteToken = params.get('employeeInvite') || undefined;
-  const [showInvite, setShowInvite] = useState(Boolean(inviteToken));
+  const hasLegacyInvite = params.has('employeeInvite');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState(initError || '');
+  const [error, setError] = useState(
+    hasLegacyInvite
+      ? 'Employee invitations are no longer available. Ask your organization Admin or HR to create your profile.'
+      : initError || '',
+  );
   const [isLoading, setIsLoading] = useState(false);
 
   // Install Help State
@@ -325,16 +327,6 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, onBackToLanding, initErro
     }
   };
 
-  if (showInvite) {
-    return (
-      <EmployeeInviteSignup
-        inviteToken={inviteToken}
-        onBack={() => setShowInvite(false)}
-        onLoginSuccess={onLoginSuccess}
-      />
-    );
-  }
-
   return (
     <div className="min-h-screen w-full flex flex-col bg-[#f8fafc] items-center justify-center p-4 relative overflow-hidden">
       {/* Dynamic Background */}
@@ -409,9 +401,6 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, onBackToLanding, initErro
                   {isLoading ? <RefreshCw className="animate-spin" size={18} /> : <>Sign in <ArrowRight size={16} /></>}
                 </button>
 
-                <button type="button" onClick={() => { setShowInvite(true); setError(''); }} className="w-full text-center text-xs font-semibold text-primary hover:underline">
-                  Create employee account
-                </button>
 
 
                 {/* Back to Home */}

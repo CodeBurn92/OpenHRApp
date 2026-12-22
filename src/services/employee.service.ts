@@ -70,6 +70,7 @@ function mapProfileToEmployee(r: any): Employee {
     location: r.location || '',
     workType: r.work_type || 'OFFICE',
     verified: !!r.verified,
+    hasLogin: !!r.auth_user_id,
   } as any;
 }
 
@@ -111,54 +112,17 @@ export const employeeService = {
     });
   },
 
-  async addEmployee(emp: Partial<Employee>) {
-    if (!isSupabaseConfigured() || !SUPABASE_FUNCTIONS_URL) return;
-
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) throw new Error('Not authenticated');
-
-    const formData = new FormData();
-    if (emp.email)       formData.append('email', emp.email);
-    if ((emp as any).password) formData.append('password', (emp as any).password);
-    if (emp.name)        formData.append('name', emp.name);
-    if (emp.role)        formData.append('role', emp.role.toUpperCase());
-    if (emp.department)  formData.append('department', emp.department);
-    if (emp.designation) formData.append('designation', emp.designation);
-    if (emp.employeeId)  formData.append('employeeId', emp.employeeId);
-    if (emp.lineManagerId) formData.append('lineManagerId', emp.lineManagerId);
-    if (emp.teamId)      formData.append('teamId', emp.teamId);
-    if (emp.shiftId)     formData.append('shiftId', emp.shiftId);
-    if (emp.mobile)      formData.append('mobile', emp.mobile);
-    if (emp.joiningDate) formData.append('joiningDate', emp.joiningDate);
-
-    // Avatar: validate and convert to WebP where supported.
-    if (emp.avatar && typeof emp.avatar === 'string' && emp.avatar.startsWith('data:')) {
-      const avatarFile = await createAvatarFile(emp.avatar);
-      formData.append('avatar', avatarFile, avatarFile.name);
+  async createEmployeeProfile(emp: Partial<Employee>) {
+    if (!isSupabaseConfigured() || !SUPABASE_FUNCTIONS_URL) {
+      throw new Error('Employee profile service is not configured.');
     }
-
-    const res = await fetch(`${SUPABASE_FUNCTIONS_URL}/create-employee`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${session.access_token}` },
-      body: formData,
-    });
-
-    const json = await res.json();
-    if (!res.ok) throw new Error(json.message || 'Failed to create employee');
-
-    employeeService.clearCache();
-    apiClient.notify();
-  },
-
-  async createEmployeeInvite(emp: Partial<Employee>): Promise<{ url: string; expiresAt: string }> {
     const formData = new FormData();
     formData.append('employeeData', JSON.stringify({
       name: emp.name,
       email: emp.email,
-      role: emp.role,
+      employeeId: emp.employeeId,
       department: emp.department,
       designation: emp.designation,
-      employeeId: emp.employeeId,
       lineManagerId: emp.lineManagerId,
       teamId: emp.teamId,
       shiftId: emp.shiftId,
@@ -169,19 +133,23 @@ export const employeeService = {
       location: emp.location,
       emergencyContact: emp.emergencyContact,
       salary: emp.salary,
+      role: 'EMPLOYEE',
     }));
-    if (typeof emp.avatar === 'string' && emp.avatar.startsWith('data:')) {
+
+    if (emp.avatar && typeof emp.avatar === 'string' && emp.avatar.startsWith('data:')) {
       const avatarFile = await createAvatarFile(emp.avatar);
       formData.append('avatar', avatarFile, avatarFile.name);
     }
 
-    const result = await postAuthenticatedForm<{ token: string; expiresAt: string }>(
-      'create-employee-invite',
+    const result = await postAuthenticatedForm<{ success: boolean; profileId: string; employeeId: string }>(
+      'create-employee',
       formData,
     );
-    const url = new URL('/login', window.location.origin);
-    url.searchParams.set('employeeInvite', result.token);
-    return { url: url.toString(), expiresAt: result.expiresAt };
+    if (!result.success || !result.profileId) throw new Error('Could not create employee profile');
+
+    employeeService.clearCache();
+    apiClient.notify();
+    return result;
   },
 
   async updateProfile(
@@ -198,6 +166,7 @@ export const employeeService = {
 
     const payload: any = {};
     if (updates.name !== undefined)        payload.name = updates.name;
+    if (updates.email !== undefined)       payload.email = updates.email?.trim() || null;
     if (updates.role !== undefined)        payload.role = updates.role.toUpperCase();
     if (updates.department !== undefined)  payload.department = updates.department;
     if (updates.designation !== undefined) payload.designation = updates.designation;

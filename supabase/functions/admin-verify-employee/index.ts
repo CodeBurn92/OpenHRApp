@@ -57,7 +57,7 @@ export async function handler(req: Request): Promise<Response> {
     // Resolve target profile and enforce same-org (super admins bypass).
     const { data: targetProfile, error: targetErr } = await adminClient
       .from('profiles')
-      .select('organization_id')
+      .select('organization_id, auth_user_id')
       .eq('id', userId)
       .single();
 
@@ -66,13 +66,14 @@ export async function handler(req: Request): Promise<Response> {
         targetProfile.organization_id !== callerProfile.organization_id) {
       return jsonError(403, 'Cannot verify an employee from another organization');
     }
+    if (!targetProfile.auth_user_id) return jsonError(409, 'This employee profile has no login account to activate');
 
     // Confirm the Auth identity via direct GoTrue Admin REST call.
     // We avoid supabase-js auth.admin.updateUserById here because esm.sh
     // resolution of @supabase/supabase-js@2 is unpinned and some resolved
     // versions ship a GoTrueAdminApi that doesn't expose this method.
     const confirmRes = await fetch(
-      `${supabaseUrl}/auth/v1/admin/users/${userId}`,
+      `${supabaseUrl}/auth/v1/admin/users/${targetProfile.auth_user_id}`,
       {
         method: 'PUT',
         headers: {

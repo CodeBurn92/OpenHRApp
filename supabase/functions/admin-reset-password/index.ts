@@ -54,7 +54,7 @@ export async function handler(req: Request): Promise<Response> {
 
     const { data: targetProfile, error: targetErr } = await adminClient
       .from('profiles')
-      .select('organization_id')
+      .select('organization_id, auth_user_id')
       .eq('id', userId)
       .single();
 
@@ -63,9 +63,10 @@ export async function handler(req: Request): Promise<Response> {
         targetProfile.organization_id !== callerProfile.organization_id) {
       return jsonError(403, 'Cannot reset a password for an employee from another organization');
     }
+    if (!targetProfile.auth_user_id) return jsonError(409, 'This employee profile has no login account');
 
     const resetRes = await fetch(
-      `${supabaseUrl}/auth/v1/admin/users/${userId}`,
+      `${supabaseUrl}/auth/v1/admin/users/${targetProfile.auth_user_id}`,
       {
         method: 'PUT',
         headers: {

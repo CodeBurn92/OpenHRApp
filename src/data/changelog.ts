@@ -16,8 +16,10 @@ export interface ChangelogRelease {
 export const changelog: ChangelogRelease[] = [
   {
     date: '2026-12-22',
-    title: 'Login logo refresh',
+    title: 'Employee profile management',
     entries: [
+      { type: 'feature', description: 'Organization Admin and HR can create directory-only employee profiles without an invitation or login account; existing employee login accounts remain available.' },
+      { type: 'improvement', description: 'Removed employee self-signup and invitation acceptance. Existing login-enabled profiles can still be managed without changing their login credentials.' },
       { type: 'fix', description: 'Refresh the login and demo-login logo URL so browsers and installed PWAs fetch updated image content instead of reusing a stale cached image.' },
     ],
   },

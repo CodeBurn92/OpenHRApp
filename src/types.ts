@@ -129,6 +129,7 @@ export interface User {
 }
 
 export interface Employee extends User {
+  hasLogin?: boolean;
   joiningDate: string;
   mobile: string;
   emergencyContact: string;

@@ -42,12 +42,15 @@ export async function handler(req: Request): Promise<Response> {
 
   const { data: target, error: targetError } = await adminClient
     .from('profiles')
-    .select('id, organization_id, username')
+    .select('id, auth_user_id, organization_id, username')
     .eq('id', userId)
     .single();
   if (targetError || !target) return jsonError(404, 'Employee not found');
   if (target.organization_id !== callerProfile.organization_id) {
     return jsonError(403, 'You can only assign usernames within your organization');
+  }
+  if (!target.auth_user_id) {
+    return jsonError(409, 'This employee profile has no login account');
   }
   if (usernamesMatch(target.username || '', username)) {
     return new Response(
@@ -68,7 +71,7 @@ export async function handler(req: Request): Promise<Response> {
   }
   if (duplicate) return jsonError(409, 'That username is already used');
 
-  const { data: authUser, error: authUserError } = await adminClient.auth.admin.getUserById(userId);
+  const { data: authUser, error: authUserError } = await adminClient.auth.admin.getUserById(target.auth_user_id);
   if (authUserError || !authUser.user) return jsonError(404, 'Employee login account not found');
 
   const previousUsername = target.username;
@@ -83,7 +86,7 @@ export async function handler(req: Request): Promise<Response> {
   }
 
   const syntheticEmail = await usernameAuthEmail(username);
-  const { error: authUpdateError } = await adminClient.auth.admin.updateUserById(userId, {
+  const { error: authUpdateError } = await adminClient.auth.admin.updateUserById(target.auth_user_id, {
     email: syntheticEmail,
     email_confirm: true,
   });

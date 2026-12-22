@@ -1,9 +1,6 @@
 // OpenHRApp — Delete Employee Edge Function
-// Requires ADMIN / HR / SUPER_ADMIN caller.
-// Uses service role to delete the auth.users record, which cascades to profiles
-// and all FK-referenced rows (notifications, etc.).
-// This properly cleans up the auth record — unlike the client-side delete which
-// only removes the profiles row and leaves the auth.users record orphaned.
+// Requires ADMIN / HR / SUPER_ADMIN caller. Deletes the Auth identity when one
+// exists, or deletes the profile directly when it is a directory-only record.
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
@@ -57,19 +54,17 @@ Deno.serve(async (req: Request) => {
     const userId = body?.userId?.toString()?.trim() ?? '';
     if (!userId) return jsonError(400, 'Missing required field: userId');
 
-    // Prevent self-deletion
-    if (userId === caller.id) {
-      return jsonError(400, 'You cannot delete your own account');
-    }
-
     // Resolve target profile and enforce same-org (super admins bypass).
     const { data: targetProfile, error: targetErr } = await adminClient
       .from('profiles')
-      .select('organization_id, role')
+      .select('id, organization_id, role, auth_user_id, avatar')
       .eq('id', userId)
       .single();
 
     if (targetErr || !targetProfile) return jsonError(404, 'Employee not found');
+    if (userId === caller.id || targetProfile.auth_user_id === caller.id) {
+      return jsonError(400, 'You cannot delete your own account');
+    }
 
     if (callerProfile.role !== 'SUPER_ADMIN' &&
         targetProfile.organization_id !== callerProfile.organization_id) {
@@ -89,12 +84,31 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    // Delete the auth user — ON DELETE CASCADE on profiles.id references auth.users(id)
-    // handles removing the profiles row and all FK-referenced child rows.
-    const { error: deleteErr } = await adminClient.auth.admin.deleteUser(userId);
-    if (deleteErr) {
-      console.error('[DELETE-EMPLOYEE] Failed to delete auth user:', deleteErr);
-      return jsonError(400, 'Failed to delete user: ' + deleteErr.message);
+    if (targetProfile.auth_user_id) {
+      const { error: deleteErr } = await adminClient.auth.admin.deleteUser(targetProfile.auth_user_id);
+      if (deleteErr) {
+        console.error('[DELETE-EMPLOYEE] Failed to delete auth user:', deleteErr);
+        return jsonError(400, 'Failed to delete user: ' + deleteErr.message);
+      }
+    } else {
+      const { data: deletedProfile, error: deleteErr } = await adminClient
+        .from('profiles')
+        .delete()
+        .eq('id', targetProfile.id)
+        .eq('organization_id', targetProfile.organization_id)
+        .select('id')
+        .maybeSingle();
+      if (deleteErr || !deletedProfile) {
+        console.error('[DELETE-EMPLOYEE] Failed to delete directory-only profile:', deleteErr?.message || 'Profile not found');
+        return jsonError(400, 'Failed to delete employee profile');
+      }
+    }
+
+    if (targetProfile.avatar) {
+      const { error: avatarError } = await adminClient.storage
+        .from('avatars')
+        .remove([targetProfile.avatar]);
+      if (avatarError) console.warn('[DELETE-EMPLOYEE] Profile avatar cleanup failed:', avatarError.message);
     }
 
     return new Response(

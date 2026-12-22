@@ -23,16 +23,12 @@ export const hrService = {
   startRegistration: authService.startRegistration,
   verifyRegistrationCode: authService.verifyRegistrationCode,
   registerOrganization: authService.registerOrganization,
-  acceptEmployeeInvite: authService.acceptEmployeeInvite,
-  getSignupOrganizations: authService.getSignupOrganizations,
-  createEmployeeSignup: authService.createEmployeeSignup,
   requestVerificationEmail: verificationService.resendVerificationEmail,
   confirmVerification: verificationService.verifyEmailToken,
 
   // Employee
   getEmployees: employeeService.getEmployees,
-  addEmployee: employeeService.addEmployee,
-  createEmployeeInvite: employeeService.createEmployeeInvite,
+  createEmployeeProfile: employeeService.createEmployeeProfile,
   updateProfile: employeeService.updateProfile,
   deleteEmployee: employeeService.deleteEmployee,
   offboardEmployee: employeeService.offboardEmployee,
