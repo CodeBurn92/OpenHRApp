@@ -111,6 +111,40 @@ export const calculateDuration = (start: string, end: string): string => {
   return (diffMins / 60).toFixed(1);
 };
 
+export const formatWorkingDuration = (
+  checkIn: string,
+  checkOut: string | undefined,
+  recordDate: string,
+  now: Date = new Date(),
+): string => {
+  if (!checkIn || checkIn === '-') return '—';
+  const parseTime = (value: string) => {
+    const [hours, minutes] = value.split(':').map(Number);
+    return Number.isFinite(hours) && Number.isFinite(minutes)
+      ? (hours * 60) + minutes
+      : null;
+  };
+  const startMinutes = parseTime(checkIn);
+  if (startMinutes === null) return '—';
+
+  let endMinutes: number | null = null;
+  if (checkOut && checkOut !== '-' && checkOut !== 'Active') {
+    endMinutes = parseTime(checkOut);
+  } else {
+    const recordDateIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    if (recordDate === recordDateIso) {
+      endMinutes = (now.getHours() * 60) + now.getMinutes();
+    }
+  }
+  if (endMinutes === null) return '—';
+
+  const durationMinutes = endMinutes - startMinutes;
+  if (durationMinutes < 0) return '—';
+  const hours = Math.floor(durationMinutes / 60);
+  const minutes = durationMinutes % 60;
+  return minutes > 0 ? `${hours}h ${minutes}m` : `${hours}h`;
+};
+
 
 /**
  * Resolves a period preset to ISO date strings.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filterAuditAttendance, getDateRangeFromPreset } from '../attendanceUtils';
+import { filterAuditAttendance, getDateRangeFromPreset, formatWorkingDuration } from '../attendanceUtils';
 import { Attendance, Employee } from '../../types';
 
 describe('filterAuditAttendance', () => {
@@ -44,5 +44,16 @@ describe('getDateRangeFromPreset', () => {
       startDate: '2026-01-01',
       endDate: '2026-12-22',
     });
+  });
+});
+
+describe('formatWorkingDuration', () => {
+  it('formats a completed employee workday', () => {
+    expect(formatWorkingDuration('09:15', '18:45', '2026-12-22')).toBe('9h 30m');
+  });
+
+  it('uses live elapsed time for an active today session', () => {
+    const now = new Date(2026, 11, 22, 15, 30, 0);
+    expect(formatWorkingDuration('09:15', undefined, '2026-12-22', now)).toBe('6h 15m');
   });
 });

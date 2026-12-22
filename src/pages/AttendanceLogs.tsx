@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { hrService } from '../services/hrService';
 import { Attendance, Employee, AppConfig } from '../types';
-import { consolidateAttendance, calculatePunctuality, calculateDuration, isNoLocationRecord, filterAuditAttendance } from '../utils/attendanceUtils';
+import { consolidateAttendance, calculatePunctuality, calculateDuration, isNoLocationRecord, filterAuditAttendance, formatWorkingDuration } from '../utils/attendanceUtils';
 import HelpButton from '../components/onboarding/HelpButton';
 import { useToast } from '../context/ToastContext';
 
@@ -53,7 +53,7 @@ const AttendanceLogs: React.FC<AttendanceLogsProps> = ({ user, viewMode = 'MY', 
     `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
   const [dateFrom, setDateFrom] = useState(() => {
     const today = new Date();
-    return getLocalIsoDate(new Date(today.getFullYear(), today.getMonth(), 1));
+    return getLocalIsoDate(today);
   });
   const [dateTo, setDateTo] = useState(() => getLocalIsoDate(new Date()));
   
@@ -440,7 +440,7 @@ const AttendanceLogs: React.FC<AttendanceLogsProps> = ({ user, viewMode = 'MY', 
               setEmployeeFilter('ALL');
               setDeptFilter('ALL');
               const today = new Date();
-              setDateFrom(getLocalIsoDate(new Date(today.getFullYear(), today.getMonth(), 1)));
+              setDateFrom(getLocalIsoDate(today));
               setDateTo(getLocalIsoDate(today));
             }}
             className="text-xs font-bold text-primary hover:text-primary-hover"
@@ -504,6 +504,13 @@ const AttendanceLogs: React.FC<AttendanceLogsProps> = ({ user, viewMode = 'MY', 
                         <Clock size={12} className="text-primary" />
                         <span className="text-[10px] font-semibold uppercase tracking-tight">{log.checkIn || '--:--'} — {log.checkOut || 'Active'}</span>
                       </div>
+                      {isAuditMode && log.checkIn && log.checkIn !== '-' && (
+                        <div className="flex items-center gap-1.5">
+                          <span className="px-2 py-1 rounded-md bg-indigo-50 text-indigo-700 text-[9px] font-bold uppercase tracking-tight">
+                            {formatWorkingDuration(log.checkIn, log.checkOut, log.date)} working
+                          </span>
+                        </div>
+                      )}
                       <div className="flex items-center gap-1.5 truncate max-w-[150px]">
                         <MapPin size={12} className="text-rose-500" />
                         <span className="text-[10px] font-semibold uppercase tracking-tight truncate">{log.location?.address || 'Unknown'}</span>
