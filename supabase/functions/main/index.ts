@@ -6,6 +6,8 @@ import { handler as enableEmployeeLoginHandler } from '../enable-employee-login/
 import { handler as adminVerifyEmployeeHandler } from '../admin-verify-employee/index.ts';
 import { handler as autoCloseSessionsHandler } from '../cron-auto-close-sessions/index.ts';
 import { handler as updateEmployeeProfileHandler } from '../update-employee-profile/index.ts';
+import { handler as deleteEmployeeHandler } from '../delete-employee/index.ts';
+import { handler as adminOffboardEmployeeHandler } from '../admin-offboard-employee/index.ts';
 
 Deno.serve(async (req: Request) => {
   const path = new URL(req.url).pathname;
@@ -49,6 +51,12 @@ Deno.serve(async (req: Request) => {
   }
   if (path === '/functions/v1/update-employee-profile' || path === '/update-employee-profile') {
     return updateEmployeeProfileHandler(req);
+  }
+  if (path === '/functions/v1/delete-employee' || path === '/delete-employee') {
+    return deleteEmployeeHandler(req);
+  }
+  if (path === '/functions/v1/admin-offboard-employee' || path === '/admin-offboard-employee') {
+    return adminOffboardEmployeeHandler(req);
   }
 
   return new Response(

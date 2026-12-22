@@ -13,7 +13,7 @@ const corsHeaders = {
 
 type OffboardAction = 'offboard' | 'reactivate';
 
-Deno.serve(async (req: Request) => {
+export async function handler(req: Request): Promise<Response> {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
@@ -116,7 +116,7 @@ Deno.serve(async (req: Request) => {
     console.error('[ADMIN-OFFBOARD-EMPLOYEE]', msg);
     return jsonError(500, msg);
   }
-});
+}
 
 function jsonError(status: number, message: string): Response {
   return new Response(JSON.stringify({ message }), {
@@ -124,3 +124,5 @@ function jsonError(status: number, message: string): Response {
     headers: { ...corsHeaders, 'Content-Type': 'application/json' },
   });
 }
+
+if (import.meta.main) Deno.serve(handler);
