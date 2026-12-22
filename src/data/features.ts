@@ -141,7 +141,7 @@ export const FEATURES: FeatureData[] = [
   {
     slug: 'attendance-tracking',
     title: 'Attendance Management',
-    metaTitle: 'Attendance Tracking Software | OpenHRApp - GPS Check-In',
+    metaTitle: 'Attendance Tracking Software | PeopleSphere - GPS Check-In',
     metaDescription: 'Track employee attendance with location-required check-in and real-time dashboards. No camera capture or geofence enforcement. Supports office and factory shift modes.',
     icon: MapPin,
     color: 'text-blue-600',
@@ -162,7 +162,7 @@ export const FEATURES: FeatureData[] = [
       },
       {
         heading: 'Office & Factory Modes',
-        description: 'Different workplaces have different needs. OpenHRApp supports two attendance modes to accommodate various work environments and shift patterns.',
+        description: 'Different workplaces have different needs. PeopleSphere supports two attendance modes to accommodate various work environments and shift patterns.',
         bullets: [
           'Office Mode: Standard check-in/check-out for regular business hours',
           'Factory Mode: Shift-based tracking for manufacturing and production environments',
@@ -192,13 +192,13 @@ export const FEATURES: FeatureData[] = [
   {
     slug: 'leave-management',
     title: 'Leave Management',
-    metaTitle: 'Leave Management System | OpenHRApp - Request, Approve & Track',
+    metaTitle: 'Leave Management System | PeopleSphere - Request, Approve & Track',
     metaDescription: 'Streamline leave requests, approvals, and balance tracking. Configure custom leave types with automatic calculations. Free HR leave management software.',
     icon: Calendar,
     color: 'text-emerald-600',
     bg: 'bg-emerald-50',
     border: 'border-emerald-100',
-    heroDescription: 'From application to approval in seconds. OpenHRApp automates your entire leave process with configurable leave types, instant notifications, and real-time balance tracking.',
+    heroDescription: 'From application to approval in seconds. PeopleSphere automates your entire leave process with configurable leave types, instant notifications, and real-time balance tracking.',
     sections: [
       {
         heading: 'Easy Leave Application',
@@ -243,7 +243,7 @@ export const FEATURES: FeatureData[] = [
   {
     slug: 'performance-reviews',
     title: 'Performance Reviews',
-    metaTitle: 'Performance Review Software | OpenHRApp - Structured Review Cycles',
+    metaTitle: 'Performance Review Software | PeopleSphere - Structured Review Cycles',
     metaDescription: 'Run structured performance reviews with self-assessment, manager evaluation, and HR finalization. Customizable competencies and rating scales. Free HRMS.',
     icon: ClipboardCheck,
     color: 'text-rose-600',
@@ -253,7 +253,7 @@ export const FEATURES: FeatureData[] = [
     sections: [
       {
         heading: 'Multi-Stage Review Process',
-        description: 'OpenHRApp implements a three-stage review process that ensures comprehensive, fair evaluations with input from multiple perspectives.',
+        description: 'PeopleSphere implements a three-stage review process that ensures comprehensive, fair evaluations with input from multiple perspectives.',
         bullets: [
           'Stage 1: Employee self-assessment with competency ratings',
           'Stage 2: Direct manager evaluation and feedback',
@@ -275,7 +275,7 @@ export const FEATURES: FeatureData[] = [
       },
       {
         heading: 'Integrated Data',
-        description: 'Performance reviews in OpenHRApp automatically pull in relevant data from attendance and leave records, giving reviewers a complete picture of employee performance.',
+        description: 'Performance reviews in PeopleSphere automatically pull in relevant data from attendance and leave records, giving reviewers a complete picture of employee performance.',
         bullets: [
           'Attendance summary card in review interface',
           'Leave utilization data during review period',
@@ -294,7 +294,7 @@ export const FEATURES: FeatureData[] = [
   {
     slug: 'gps-geofencing',
     title: 'GPS & Location Records',
-    metaTitle: 'GPS Attendance Tracking | OpenHRApp - Location-Tagged Check-In',
+    metaTitle: 'GPS Attendance Tracking | PeopleSphere - Location-Tagged Check-In',
     metaDescription: 'Record employee location at check-in without camera capture or geofence blocking. Suitable for office, remote, and field teams.',
     icon: Globe,
     color: 'text-cyan-600',
@@ -345,7 +345,7 @@ export const FEATURES: FeatureData[] = [
   {
     slug: 'employee-directory',
     title: 'Employee Directory',
-    metaTitle: 'Employee Directory & HR Database | OpenHRApp - Centralized Team Management',
+    metaTitle: 'Employee Directory & HR Database | PeopleSphere - Centralized Team Management',
     metaDescription: 'Manage employee profiles, departments, and org structure in one place. Role-based access, bulk import, and searchable directory. Free open-source HRMS.',
     icon: Users,
     color: 'text-violet-600',
@@ -396,7 +396,7 @@ export const FEATURES: FeatureData[] = [
   {
     slug: 'reports-analytics',
     title: 'Reports & Analytics',
-    metaTitle: 'HR Reports & Analytics | OpenHRApp - Data-Driven HR Decisions',
+    metaTitle: 'HR Reports & Analytics | PeopleSphere - Data-Driven HR Decisions',
     metaDescription: 'Generate attendance reports, leave utilization analytics, and team performance insights. Interactive charts and CSV export. Free open-source HR reporting.',
     icon: BarChart3,
     color: 'text-amber-600',

@@ -41,8 +41,8 @@ const BlogPage: React.FC<BlogPageProps> = ({ onBack, onRegisterClick }) => {
 
   useEffect(() => {
     updatePageMeta(
-      'Blog | OpenHRApp',
-      'Latest news, updates, and insights about HR management, employee engagement, and OpenHRApp product updates.',
+      'Blog | PeopleSphere',
+      'Latest news, updates, and insights about HR management, employee engagement, and PeopleSphere product updates.',
       'https://openhrapp.com/blog'
     );
     setJsonLd({
@@ -50,12 +50,12 @@ const BlogPage: React.FC<BlogPageProps> = ({ onBack, onRegisterClick }) => {
       '@graph': [
         {
           '@type': 'CollectionPage',
-          name: 'OpenHRApp Blog',
-          description: 'Latest news, updates, and insights about HR management, employee engagement, and OpenHRApp product updates.',
+          name: 'PeopleSphere Blog',
+          description: 'Latest news, updates, and insights about HR management, employee engagement, and PeopleSphere product updates.',
           url: 'https://openhrapp.com/blog',
           isPartOf: {
             '@type': 'WebSite',
-            name: 'OpenHRApp',
+            name: 'PeopleSphere',
             url: 'https://openhrapp.com',
           },
         },
@@ -91,14 +91,14 @@ const BlogPage: React.FC<BlogPageProps> = ({ onBack, onRegisterClick }) => {
         '@graph': [
           {
             '@type': 'CollectionPage',
-            name: 'OpenHRApp Blog',
-            description: 'Latest news, updates, and insights about HR management, employee engagement, and OpenHRApp product updates.',
+            name: 'PeopleSphere Blog',
+            description: 'Latest news, updates, and insights about HR management, employee engagement, and PeopleSphere product updates.',
             url: 'https://openhrapp.com/blog',
-            isPartOf: { '@type': 'WebSite', name: 'OpenHRApp', url: 'https://openhrapp.com' },
+            isPartOf: { '@type': 'WebSite', name: 'PeopleSphere', url: 'https://openhrapp.com' },
           },
           {
             '@type': 'ItemList',
-            name: 'OpenHRApp Blog Posts',
+            name: 'PeopleSphere Blog Posts',
             url: 'https://openhrapp.com/blog',
             numberOfItems: data.posts.length,
             itemListElement: data.posts.map((post, i) => ({

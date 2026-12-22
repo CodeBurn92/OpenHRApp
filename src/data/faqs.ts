@@ -3,11 +3,11 @@ export const faqs = [
     category: 'General',
     items: [
       {
-        q: 'What is OpenHRApp?',
-        a: 'OpenHRApp is a modern, open-source HR management platform that helps organizations manage attendance, leave, and employee records in one place. It works as a Progressive Web App (PWA) on any device.',
+        q: 'What is PeopleSphere?',
+        a: 'PeopleSphere is a modern, open-source HR management platform that helps organizations manage attendance, leave, and employee records in one place. It works as a Progressive Web App (PWA) on any device.',
       },
       {
-        q: 'Is OpenHRApp really free?',
+        q: 'Is PeopleSphere really free?',
         a: 'Yes. Every feature is free for every organization, with no user limits and no credit card required. The free plan shows ads. If you prefer no ads, the optional ad-free plan is $3 a month or $24 a year per organization, which mainly covers server costs.',
       },
     ],
@@ -34,7 +34,7 @@ export const faqs = [
       },
       {
         q: 'What attendance modes are available?',
-        a: 'OpenHRApp supports Office mode (standard check-in/out) and Factory mode (shift-based tracking). Admins can configure which modes are available for their organization.',
+        a: 'PeopleSphere supports Office mode (standard check-in/out) and Factory mode (shift-based tracking). Admins can configure which modes are available for their organization.',
       },
     ],
   },
@@ -69,7 +69,7 @@ export const faqs = [
     items: [
       {
         q: 'Do I need to download the app from an app store?',
-        a: 'No! OpenHRApp is a Progressive Web App (PWA). Just visit the URL in your browser and install it to your home screen — no app store needed.',
+        a: 'No! PeopleSphere is a Progressive Web App (PWA). Just visit the URL in your browser and install it to your home screen — no app store needed.',
       },
       {
         q: 'Does it work offline?',
@@ -82,7 +82,7 @@ export const faqs = [
     items: [
       {
         q: 'Is there a free trial or time limit?',
-        a: 'There is no trial period because OpenHRApp is permanently free. There are no time limits, no feature gates, and no employee caps. You can use it for as long as you want without paying anything.',
+        a: 'There is no trial period because PeopleSphere is permanently free. There are no time limits, no feature gates, and no employee caps. You can use it for as long as you want without paying anything.',
       },
       {
         q: 'How does the ad-free plan work?',
@@ -90,11 +90,11 @@ export const faqs = [
       },
       {
         q: 'What features should I look for in HR management software?',
-        a: 'A good HRMS should include attendance tracking, leave management, an employee directory, and reporting tools. OpenHRApp provides all of these plus performance reviews and location-tagged check-ins — all for free in one open-source platform.',
+        a: 'A good HRMS should include attendance tracking, leave management, an employee directory, and reporting tools. PeopleSphere provides all of these plus performance reviews and location-tagged check-ins — all for free in one open-source platform.',
       },
       {
-        q: 'Can small businesses use OpenHRApp for free?',
-        a: 'Absolutely. OpenHRApp has no user limits, no employee caps, and no feature restrictions — small businesses and large enterprises get the same full-featured, free experience. It is ideal for organizations of any size looking for a no-cost HR solution.',
+        q: 'Can small businesses use PeopleSphere for free?',
+        a: 'Absolutely. PeopleSphere has no user limits, no employee caps, and no feature restrictions — small businesses and large enterprises get the same full-featured, free experience. It is ideal for organizations of any size looking for a no-cost HR solution.',
       },
     ],
   },
@@ -102,12 +102,12 @@ export const faqs = [
     category: 'Comparisons',
     items: [
       {
-        q: 'How is OpenHRApp different from other HR platforms?',
-        a: 'Unlike proprietary HR software, OpenHRApp is completely open-source — you can inspect the code, self-host it, or customize it. It also works as a PWA, so employees can check in from any device without downloading an app. Check-in records a required location and does not use a camera or enforce a geofence.',
+        q: 'How is PeopleSphere different from other HR platforms?',
+        a: 'Unlike proprietary HR software, PeopleSphere is completely open-source — you can inspect the code, self-host it, or customize it. It also works as a PWA, so employees can check in from any device without downloading an app. Check-in records a required location and does not use a camera or enforce a geofence.',
       },
       {
-        q: 'Does OpenHRApp support multi-location attendance tracking?',
-        a: 'OpenHRApp records the employee location at check-in for attendance context. It does not enforce a GPS radius or block check-ins based on an office location.',
+        q: 'Does PeopleSphere support multi-location attendance tracking?',
+        a: 'PeopleSphere records the employee location at check-in for attendance context. It does not enforce a GPS radius or block check-ins based on an office location.',
       },
     ],
   },

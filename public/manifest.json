@@ -1,8 +1,8 @@
 
 {
-  "id": "openhrapp",
-  "name": "OpenHRApp",
-  "short_name": "OpenHRApp",
+  "id": "peoplesphere",
+  "name": "PeopleSphere",
+  "short_name": "PeopleSphere",
   "description": "Smart Open-Source HR Management System",
   "start_url": "/",
   "scope": "/",

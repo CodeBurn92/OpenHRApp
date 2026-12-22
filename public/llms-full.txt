@@ -1,22 +1,22 @@
-# OpenHRApp
+# PeopleSphere
 
-> OpenHRApp is free, open-source HR management software for small and mid-sized organizations. It covers attendance tracking with GPS and selfie verification, leave management, employee records, performance reviews, and reporting. It can be used as a hosted service or self-hosted with Docker. The guides below are practical HR documentation — policy templates, workflow design, and step-by-step product walkthroughs.
+> PeopleSphere is free, open-source HR management software for small and mid-sized organizations. It covers attendance tracking with GPS and selfie verification, leave management, employee records, performance reviews, and reporting. It can be used as a hosted service or self-hosted with Docker. The guides below are practical HR documentation — policy templates, workflow design, and step-by-step product walkthroughs.
 
 # Guides
 
-## Install OpenHRApp as an App (PWA) on Android and iOS
+## Install PeopleSphere as an App (PWA) on Android and iOS
 
 URL: https://openhrapp.com/how-to-use/install-openhrapp-pwa
 Category: Getting Started
 Author: Monirul Islam
 
-OpenHRApp is a Progressive Web App (PWA), which means you can install it directly on your Android or iOS device and use it just like a native app — with its own icon, full-screen mode, and fast loading. No app store download required.
+PeopleSphere is a Progressive Web App (PWA), which means you can install it directly on your Android or iOS device and use it just like a native app — with its own icon, full-screen mode, and fast loading. No app store download required.
 
-This is a sub-guide of [Welcome to OpenHR](/how-to-use/welcome-to-openhr).
+This is a sub-guide of [Welcome to PeopleSphere](/how-to-use/welcome-to-openhr).
 
 #### What is a Progressive Web App (PWA)?
 
-A Progressive Web App is a website that behaves like a native mobile app. Once installed, OpenHR will:
+A Progressive Web App is a website that behaves like a native mobile app. Once installed, PeopleSphere will:
 
 - Appear on your **home screen** with its own icon
 - Open in **full-screen mode** (no browser address bar)
@@ -24,10 +24,10 @@ A Progressive Web App is a website that behaves like a native mobile app. Once i
 - Work even with **poor network connectivity**
 - Receive **push notifications** (if enabled by your admin)
 
-#### Installing OpenHRApp on Android (Chrome)
+#### Installing PeopleSphere on Android (Chrome)
 
 1. Open **Google Chrome** on your Android device.
-2. Navigate to your organization's OpenHR URL (e.g., `https://openhrapp.com`).
+2. Navigate to your organization's PeopleSphere URL (e.g., `https://openhrapp.com`).
 3. Log in with your credentials.
 4. You should see a **"Add to Home Screen"** banner at the bottom — tap **Install**.
 5. If the banner doesn't appear:
@@ -35,32 +35,32 @@ A Progressive Web App is a website that behaves like a native mobile app. Once i
      - Tap the **three-dot menu** (⋮) in the top-right corner.
      - Select **"Add to Home screen"** or **"Install app"**.
 6. Confirm by tapping **"Install"** or **"Add"**.
-7. OpenHR will now appear on your home screen as a standalone app.
+7. PeopleSphere will now appear on your home screen as a standalone app.
 
-#### Installing OpenHRApp on iPhone / iPad (Safari)
+#### Installing PeopleSphere on iPhone / iPad (Safari)
 
 1. Open **Safari** on your iPhone or iPad (this only works in Safari, not Chrome or Firefox on iOS).
-2. Navigate to your organization's OpenHRApp URL.
+2. Navigate to your organization's PeopleSphere URL.
 3. Log in with your credentials.
 4. Tap the **Share button** (the square with an upward arrow) at the bottom of the screen.
 5. Scroll down in the share menu and tap **"Add to Home Screen"**.
 6. You can rename the app if you want, then tap **"Add"** in the top-right corner.
-7. OpenHR will now appear on your home screen as an app icon.
+7. PeopleSphere will now appear on your home screen as an app icon.
 
-#### Installing OpenHRApp on Desktop (Chrome / Edge)
+#### Installing PeopleSphere on Desktop (Chrome / Edge)
 
 1. Open **Google Chrome** or **Microsoft Edge** on your computer.
-2. Navigate to your OpenHRApp URL and log in.
+2. Navigate to your PeopleSphere URL and log in.
 3. Look for the **install icon** (a small + or monitor icon) in the address bar on the right side.
 4. Click it and confirm **"Install"**.
-5. OpenHR will open in its own window and appear in your Start Menu (Windows) or Applications folder (Mac).
+5. PeopleSphere will open in its own window and appear in your Start Menu (Windows) or Applications folder (Mac).
 
-#### Using OpenHRApp as an Installed App
+#### Using PeopleSphere as an Installed App
 
-Once installed, OpenHRApp behaves like any other app on your device:
+Once installed, PeopleSphere behaves like any other app on your device:
 
 - **Launch** it from your home screen or app drawer — no need to open a browser first.
-- **Switch** between OpenHR and other apps normally.
+- **Switch** between PeopleSphere and other apps normally.
 - **[Notifications](/how-to-use/notifications-guide)** will come through as system notifications (if supported by your organization).
 - **Updates** happen automatically — you always get the latest version without reinstalling.
 
@@ -73,18 +73,18 @@ You can immediately [clock in for attendance](/how-to-use/how-to-clock-in-and-ou
 | "Add to Home Screen" option not showing (Android) | Make sure you're using **Chrome**. Clear your browser cache and reload the page. |
 | "Add to Home Screen" option not showing (iOS) | You must use **Safari** — this feature is not available in Chrome or Firefox on iOS. |
 | App opens in browser instead of full-screen | Remove the shortcut and reinstall using the steps above. Make sure you use the browser's install/share feature, not a simple bookmark. |
-| App looks outdated after an update | Close the app completely and reopen it. On Android, you can also go to Chrome > Settings > Site Settings > find OpenHR > Clear & Reset. |
+| App looks outdated after an update | Close the app completely and reopen it. On Android, you can also go to Chrome > Settings > Site Settings > find PeopleSphere > Clear & Reset. |
 | App not loading offline | Ensure you've visited the app at least once while online so resources can be cached. |
 
 #### How to Uninstall the PWA
 
-- **Android:** Long-press the OpenHR icon > Uninstall (or drag to Remove).
-- **iOS:** Long-press the OpenHR icon > Remove App > Delete from Home Screen.
+- **Android:** Long-press the PeopleSphere icon > Uninstall (or drag to Remove).
+- **iOS:** Long-press the PeopleSphere icon > Remove App > Delete from Home Screen.
 - **Desktop (Chrome):** Open the app > click the three-dot menu in the title bar > Uninstall.
 
 #### Related Guides
 
-- [Welcome to OpenHR](/how-to-use/welcome-to-openhr) — Overview of all features.
+- [Welcome to PeopleSphere](/how-to-use/welcome-to-openhr) — Overview of all features.
 - [How to Clock In and Out](/how-to-use/how-to-clock-in-and-out) — Use attendance from the installed app.
 - [Understanding the Dashboard](/how-to-use/understanding-dashboard) — What you see when you open the app.
 
@@ -97,7 +97,7 @@ Category: Reports
 Author: Monirul Islam
 Published: 2026-03-13
 
-In addition to [attendance and leave reports](/how-to-use/generating-reports), OpenHR allows you to export your [employee directory](/features/employee-directory) data in two formats.
+In addition to [attendance and leave reports](/how-to-use/generating-reports), PeopleSphere allows you to export your [employee directory](/features/employee-directory) data in two formats.
 
 #### How to Export from the Employee Directory
 
@@ -152,11 +152,11 @@ Category: Getting Started
 Author: Monirul Islam
 Published: 2026-03-13
 
-OpenHRApp is an [open-source HR management system](/) that offers several ways to keep using the platform after your trial period. This guide explains all your options.
+PeopleSphere is an [open-source HR management system](/) that offers several ways to keep using the platform after your trial period. This guide explains all your options.
 
-This is a sub-guide of [Welcome to OpenHRApp](/how-to-use/welcome-to-openhrapp).
+This is a sub-guide of [Welcome to PeopleSphere](/how-to-use/welcome-to-openhrapp).
 
-#### Understanding OpenHRApp Subscription States
+#### Understanding PeopleSphere Subscription States
 
 | Status | Description | Access Level |
 | --- | --- | --- |
@@ -208,8 +208,8 @@ Click **"Accept Ad-Supported Mode"** to activate immediately — no approval nee
 
 #### Related Guides
 
-- [Welcome to OpenHRApp](/how-to-use/welcome-to-openhrapp) — Overview of all features.
-- [Install OpenHRApp as a Mobile App](/how-to-use/install-openhrapp-pwa) — Use OpenHR from your phone.
+- [Welcome to PeopleSphere](/how-to-use/welcome-to-openhrapp) — Overview of all features.
+- [Install PeopleSphere as a Mobile App](/how-to-use/install-openhrapp-pwa) — Use PeopleSphere from your phone.
 - [Understanding the Dashboard](/how-to-use/understanding-dashboard) — What you see when logged in, including subscription banners.
 
 ---
@@ -221,9 +221,9 @@ Category: Getting Started
 Author: Monirul Islam
 Published: 2026-03-13
 
-Your Dashboard is the first thing you see after logging into OpenHR. It's personalized based on your [role](/how-to-use/roles-and-permissions) and shows the most relevant information at a glance.
+Your Dashboard is the first thing you see after logging into PeopleSphere. It's personalized based on your [role](/how-to-use/roles-and-permissions) and shows the most relevant information at a glance.
 
-This is a sub-guide of [Welcome to OpenHRApp](/how-to-use/welcome-to-openhrapp).
+This is a sub-guide of [Welcome to PeopleSphere](/how-to-use/welcome-to-openhrapp).
 
 #### Employee Dashboard — Your Personal Overview
 
@@ -262,10 +262,10 @@ As an Admin or HR user, you see the full organizational picture:
 
 #### Related Guides
 
-- [Welcome to OpenHRApp](/how-to-use/welcome-to-openhrapp) — Overview of all features.
+- [Welcome to PeopleSphere](/how-to-use/welcome-to-openhrapp) — Overview of all features.
 - [How to Clock In and Out](/how-to-use/how-to-clock-in-and-out) — Start your day with attendance.
 - [How to Apply for Leave](/how-to-use/how-to-apply-for-leave) — Submit leave requests from the dashboard.
-- [Install OpenHRApp as a Mobile App](/how-to-use/install-openhrapp-pwa) — Quick access from your phone's home screen.
+- [Install PeopleSphere as a Mobile App](/how-to-use/install-openhrapp-pwa) — Quick access from your phone's home screen.
 - [Roles and Permissions](/how-to-use/roles-and-permissions) — Why dashboards differ by role.
 
 ---
@@ -277,7 +277,7 @@ Category: Organization
 Author: Monirul Islam
 Published: 2026-03-13
 
-OpenHRApp sends automatic email and [bell notifications](/how-to-use/notifications-guide) for important events. Admins can control what gets sent and how from the Organization settings.
+PeopleSphere sends automatic email and [bell notifications](/how-to-use/notifications-guide) for important events. Admins can control what gets sent and how from the Organization settings.
 
 This is a sub-guide of [Setting Up Your Organization](/how-to-use/setting-up-organization).
 
@@ -325,7 +325,7 @@ Category: Leave
 Author: Monirul Islam
 Published: 2026-03-13
 
-Beyond the standard Annual, Casual, and Sick leave that employees can [apply for directly](/how-to-use/how-to-apply-for-leave), OpenHRApp's [leave management system](/features/leave-management) supports several additional leave types and allows admins to configure custom ones.
+Beyond the standard Annual, Casual, and Sick leave that employees can [apply for directly](/how-to-use/how-to-apply-for-leave), PeopleSphere's [leave management system](/features/leave-management) supports several additional leave types and allows admins to configure custom ones.
 
 #### Standard Employee Leave Types
 
@@ -350,7 +350,7 @@ These types are typically created by [Admin/HR on behalf of employees](/how-to-u
 
 #### How Half-Day Leave Works
 
-OpenHR supports half-day leave. When an [Admin or HR creates a leave record manually](/how-to-use/leave-approval-for-hr), the **total days** field can be set to decimal values like **0.5** for a half day. This allows precise tracking of partial leave days.
+PeopleSphere supports half-day leave. When an [Admin or HR creates a leave record manually](/how-to-use/leave-approval-for-hr), the **total days** field can be set to decimal values like **0.5** for a half day. This allows precise tracking of partial leave days.
 
 #### How to Create Custom Leave Types (Admin Only)
 
@@ -384,7 +384,7 @@ Category: Settings
 Author: Monirul Islam
 Published: 2026-03-13
 
-OpenHRApp offers extensive visual customization so you can make the app look and feel just right for your preference. This is a sub-guide of [Managing Your Profile and Settings](/how-to-use/managing-profile-settings).
+PeopleSphere offers extensive visual customization so you can make the app look and feel just right for your preference. This is a sub-guide of [Managing Your Profile and Settings](/how-to-use/managing-profile-settings).
 
 #### Choosing a Color Theme
 
@@ -409,7 +409,7 @@ Super Admins can set a **default theme** for the entire organization. When a new
 #### Related Guides
 
 - [Managing Your Profile and Settings](/how-to-use/managing-profile-settings) — Profile, password, and app settings.
-- [Welcome to OpenHRApp](/how-to-use/welcome-to-openhrapp) — Overview of all OpenHRApp features.
+- [Welcome to PeopleSphere](/how-to-use/welcome-to-openhrapp) — Overview of all PeopleSphere features.
 - [Subscription and Upgrade Options](/how-to-use/subscription-upgrade-options) — How Super Admin settings and subscription tiers work.
 
 ---
@@ -421,7 +421,7 @@ Category: Settings
 Author: Monirul Islam
 Published: 2026-03-13
 
-OpenHRApp has a built-in notification system that keeps you informed about important events via bell notifications and email. This guide covers how notifications work and how admins can manage them.
+PeopleSphere has a built-in notification system that keeps you informed about important events via bell notifications and email. This guide covers how notifications work and how admins can manage them.
 
 This is a sub-guide of [Managing Your Profile and Settings](/how-to-use/managing-profile-settings).
 
@@ -595,7 +595,7 @@ Category: Performance
 Author: Monirul Islam
 Published: 2026-03-13
 
-HR has the final say in OpenHRApp's [performance review process](/features/performance-reviews). After [managers submit their reviews](/how-to-use/performance-review-for-managers), HR calibrates the results and completes the cycle.
+HR has the final say in PeopleSphere's [performance review process](/features/performance-reviews). After [managers submit their reviews](/how-to-use/performance-review-for-managers), HR calibrates the results and completes the cycle.
 
 #### Accessing Reviews for HR Calibration
 
@@ -642,7 +642,7 @@ Category: Performance
 Author: Monirul Islam
 Published: 2026-03-13
 
-As a Manager, you play a critical role in OpenHR's [performance review process](/features/performance-reviews). After your direct reports [submit their self-assessments](/how-to-use/performance-review-self-assessment), it's your turn to evaluate them.
+As a Manager, you play a critical role in PeopleSphere's [performance review process](/features/performance-reviews). After your direct reports [submit their self-assessments](/how-to-use/performance-review-self-assessment), it's your turn to evaluate them.
 
 #### Accessing Pending Employee Reviews
 
@@ -697,7 +697,7 @@ Category: Performance
 Author: Monirul Islam
 Published: 2026-03-13
 
-OpenHRApp includes a built-in [performance review system](/features/performance-reviews) that guides employees, managers, and HR through a structured review process each cycle. This guide covers the employee self-assessment step.
+PeopleSphere includes a built-in [performance review system](/features/performance-reviews) that guides employees, managers, and HR through a structured review process each cycle. This guide covers the employee self-assessment step.
 
 #### How the Performance Review Process Works
 
@@ -778,22 +778,22 @@ Click **"View Past Reviews"** to expand your review history. Each past review sh
 
 - [Performance Reviews — For Managers](/how-to-use/performance-review-for-managers) — How managers evaluate employees.
 - [Performance Reviews — HR Calibration](/how-to-use/performance-review-hr-calibration) — How HR finalizes reviews.
-- [Welcome to OpenHRApp](/how-to-use/welcome-to-openhrapp) — Overview of all features.
+- [Welcome to PeopleSphere](/how-to-use/welcome-to-openhrapp) — Overview of all features.
 
 ---
 
-## Roles and Permissions in OpenHRApp
+## Roles and Permissions in PeopleSphere
 
 URL: https://openhrapp.com/how-to-use/roles-and-permissions
 Category: Getting Started
 Author: Monirul Islam
 Published: 2026-03-13
 
-OpenHR uses role-based access control (RBAC) to ensure each user sees only what they need and can only perform actions appropriate to their role. This guide covers every role and its exact permissions.
+PeopleSphere uses role-based access control (RBAC) to ensure each user sees only what they need and can only perform actions appropriate to their role. This guide covers every role and its exact permissions.
 
-This is a sub-guide of [Welcome to OpenHR](/how-to-use/welcome-to-openhr) — read that first for a general overview.
+This is a sub-guide of [Welcome to PeopleSphere](/how-to-use/welcome-to-openhr) — read that first for a general overview.
 
-#### Available Roles in OpenHR
+#### Available Roles in PeopleSphere
 
 | Role | Description |
 | --- | --- |
@@ -828,7 +828,7 @@ This is a sub-guide of [Welcome to OpenHR](/how-to-use/welcome-to-openhr) — re
 
 #### Related Guides
 
-- [Welcome to OpenHR](/how-to-use/welcome-to-openhr) — Overview of all features.
+- [Welcome to PeopleSphere](/how-to-use/welcome-to-openhr) — Overview of all features.
 - [Managing Employees](/how-to-use/managing-employees) — How to add employees and assign roles.
 - [Attendance Audit for Admins](/how-to-use/attendance-admin-audit) — Role-scoped attendance visibility.
 
@@ -841,7 +841,7 @@ Category: Settings
 Author: Monirul Islam
 Published: 2026-03-13
 
-The Settings page lets you view your profile information, update your details, change your password, and personalize your OpenHR experience.
+The Settings page lets you view your profile information, update your details, change your password, and personalize your PeopleSphere experience.
 
 #### Viewing Your Employee Profile
 
@@ -892,7 +892,7 @@ Need help? Use the **Contact Support** form at the bottom of the Settings page:
 
 #### Related Guides
 
-- [Welcome to OpenHR](/how-to-use/welcome-to-openhr) — Overview of all features.
+- [Welcome to PeopleSphere](/how-to-use/welcome-to-openhr) — Overview of all features.
 - [Notifications Guide](/how-to-use/notifications-guide) — How bell and email notifications work.
 - [Theme Customization](/how-to-use/theme-customization) — Full guide to themes and dark mode.
 
@@ -905,7 +905,7 @@ Category: Reports
 Author: Monirul Islam
 Published: 2026-03-13
 
-OpenHR's [Reports module](/features/reports-analytics) lets you generate detailed attendance and leave reports for your organization, export them as CSV or branded PDF, and email them directly to stakeholders.
+PeopleSphere's [Reports module](/features/reports-analytics) lets you generate detailed attendance and leave reports for your organization, export them as CSV or branded PDF, and email them directly to stakeholders.
 
 #### Accessing the Reports Page
 
@@ -986,7 +986,7 @@ Category: Organization
 Author: Monirul Islam
 Published: 2026-03-13
 
-Organization Settings is where Admins configure the structure and policies of their company in OpenHR. This is typically the first thing you do after [registering your organization](/). Access it from the sidebar by clicking **"Organization."**
+Organization Settings is where Admins configure the structure and policies of their company in PeopleSphere. This is typically the first thing you do after [registering your organization](/). Access it from the sidebar by clicking **"Organization."**
 
 The settings page has 9 tabs covering everything from departments to notification preferences.
 
@@ -1114,7 +1114,7 @@ Configure application-level settings like your company name, office/factory labe
 
 #### Related Guides
 
-- [Welcome to OpenHR](/how-to-use/welcome-to-openhr) — Overview of all features.
+- [Welcome to PeopleSphere](/how-to-use/welcome-to-openhr) — Overview of all features.
 - [How to Clock In and Out](/how-to-use/how-to-clock-in-and-out) — How shifts and locations affect attendance.
 - [How to Apply for Leave](/how-to-use/how-to-apply-for-leave) — How leave policies affect employees.
 - [Managing Employees](/how-to-use/managing-employees) — Adding and assigning employees to teams and shifts.
@@ -1225,7 +1225,7 @@ For full details on what each role can access, see the [Roles and Permissions gu
 
 #### Related Guides
 
-- [Welcome to OpenHR](/how-to-use/welcome-to-openhr) — Overview of all OpenHR features.
+- [Welcome to PeopleSphere](/how-to-use/welcome-to-openhr) — Overview of all PeopleSphere features.
 - [Setting Up Your Organization](/how-to-use/setting-up-organization) — Configure departments, teams, and shifts.
 - [Roles and Permissions](/how-to-use/roles-and-permissions) — What each role can access.
 - [Exporting Employee Data](/how-to-use/exporting-employee-data) — CSV and PDF export options.
@@ -1239,11 +1239,11 @@ Category: Leave
 Author: Monirul Islam
 Published: 2026-03-13
 
-our leave allocation and approval process in OpenHR are determined by your organization's [leave management](/features/leave-management) policies. This guide explains how everything works together.
+our leave allocation and approval process in PeopleSphere are determined by your organization's [leave management](/features/leave-management) policies. This guide explains how everything works together.
 
-#### Leave Types Available in OpenHR
+#### Leave Types Available in PeopleSphere
 
-OpenHR supports 7 built-in leave types:
+PeopleSphere supports 7 built-in leave types:
 
 | Type | Description |
 | --- | --- |
@@ -1306,7 +1306,7 @@ Category: Leave
 Author: Monirul Islam
 Published: 2026-03-13
 
-HR and Admin users have the final say in OpenHR's [leave approval process](/features/leave-management). You also have tools to create, edit, and delete leave records directly — making you the central point of leave administration.
+HR and Admin users have the final say in PeopleSphere's [leave approval process](/features/leave-management). You also have tools to create, edit, and delete leave records directly — making you the central point of leave administration.
 
 #### HR Leave Administration Panel
 
@@ -1383,7 +1383,7 @@ Category: Leave
 Author: Monirul Islam
 Published: 2026-03-13
 
-As a Manager, you are the first step in OpenHR's [leave approval workflow](/features/leave-management). Leave requests from your direct reports land in your approval queue and require your action before moving to HR.
+As a Manager, you are the first step in PeopleSphere's [leave approval workflow](/features/leave-management). Leave requests from your direct reports land in your approval queue and require your action before moving to HR.
 
 This guide is part of the [leave management system](/how-to-use/how-to-apply-for-leave) — make sure you also understand the [leave policy configuration](/how-to-use/understanding-leave-policies) for your organization.
 
@@ -1433,7 +1433,7 @@ Category: Leave
 Author: Monirul Islam
 Published: 2026-03-13
 
-OpenHR's [leave management system](/features/leave-management) makes it easy to apply for leave, check your remaining balance, and follow your request through the approval process — all from your browser or phone.
+PeopleSphere's [leave management system](/features/leave-management) makes it easy to apply for leave, check your remaining balance, and follow your request through the approval process — all from your browser or phone.
 
 #### Step 1: Check Your Leave Balance
 
@@ -1456,7 +1456,7 @@ Click the **"Apply Leave"** button on the Leave page. A form will open asking fo
 3. **End Date** — When your leave ends.
 4. **Reason** — A mandatory explanation for your absence.
 
-#### How OpenHR Calculates Leave Days Automatically
+#### How PeopleSphere Calculates Leave Days Automatically
 
 As you select your dates, the system automatically calculates the total working days:
 
@@ -1633,7 +1633,7 @@ Category: Attendance
 Author: Monirul Islam
 Published: 2026-02-17
 
-OpenHR uses a smart [attendance tracking system](/features/attendance-tracking) that combines a **live selfie**, **[GPS location verification](/features/gps-geofencing)**, and **time tracking** to create a tamper-proof attendance record — eliminating buddy punching and manual errors.
+PeopleSphere uses a smart [attendance tracking system](/features/attendance-tracking) that combines a **live selfie**, **[GPS location verification](/features/gps-geofencing)**, and **time tracking** to create a tamper-proof attendance record — eliminating buddy punching and manual errors.
 
 #### Before You Start Clocking In
 
@@ -1643,7 +1643,7 @@ Make sure you have:
 2. **Location access** — GPS must be enabled on your device. Allow location permission when prompted.
 3. **HTTPS connection** — The app must be accessed over a secure connection for camera and GPS to work.
 
-If you're using OpenHR on your phone, make sure you've [installed it as a PWA](/how-to-use/install-openhr-pwa) for the best experience with camera and GPS.
+If you're using PeopleSphere on your phone, make sure you've [installed it as a PWA](/how-to-use/install-openhr-pwa) for the best experience with camera and GPS.
 
 #### Navigate to the Attendance Screen
 
@@ -1726,22 +1726,22 @@ If you forget to clock out, the system automatically closes your session:
 - [Understanding Your Attendance Logs](/how-to-use/understanding-attendance-logs) — Review your attendance history and records.
 - [Attendance Audit for Admins](/how-to-use/attendance-admin-audit) — Admin tools for editing and managing attendance.
 - [Setting Up Your Organization](/how-to-use/setting-up-organization) — Configure shifts, office locations, and geofencing.
-- [Welcome to OpenHR](/how-to-use/welcome-to-openhr) — Overview of all features.
+- [Welcome to PeopleSphere](/how-to-use/welcome-to-openhr) — Overview of all features.
 
 ---
 
-## Welcome to OpenHRApp — Your First Steps
+## Welcome to PeopleSphere — Your First Steps
 
 URL: https://openhrapp.com/how-to-use/welcome-to-openhrapp
 Category: Getting Started
 Author: Monirul Islam
 Published: 2026-02-17
 
-# Welcome to OpenHRApp — Your First Steps
+# Welcome to PeopleSphere — Your First Steps
 
-OpenHRApp handles the administrative half of employing people: recording who worked when, managing time off, keeping employee records in one place, and running performance reviews. This guide is the map — what the app does, what you will see on your first day, and what to set up first if the organization is yours.
+PeopleSphere handles the administrative half of employing people: recording who worked when, managing time off, keeping employee records in one place, and running performance reviews. This guide is the map — what the app does, what you will see on your first day, and what to set up first if the organization is yours.
 
-## What OpenHRApp does
+## What PeopleSphere does
 
 - **Attendance** — employees clock in and out from their phone or computer, with a selfie and location recorded at the moment of the punch.
 - **Leave** — requests, approvals and balances, with weekends and public holidays excluded from the count automatically.
@@ -1754,7 +1754,7 @@ It is free, with no paid tier and no employee limit — see [subscription and up
 
 ## What you see depends on your role
 
-OpenHRApp shows different screens to different roles, so your sidebar may be shorter than a colleague's and that is not a fault.
+PeopleSphere shows different screens to different roles, so your sidebar may be shorter than a colleague's and that is not a fault.
 
 - **Employees** — their own attendance and leave, their team, announcements and reviews.
 - **Managers** — the same, plus the people they lead and requests to approve.
@@ -1802,8 +1802,8 @@ When something behaves unexpectedly, one of those five is usually the answer.
 - **Clocking in** — [how to clock in and out](https://openhrapp.com/how-to-use/how-to-clock-in-and-out)
 - **Taking time off** — [how to apply for leave](https://openhrapp.com/how-to-use/how-to-apply-for-leave)
 - **Setting up** — [setting up your organization](https://openhrapp.com/how-to-use/setting-up-organization)
-- **Adding people** — [managing employees](https://github.com/mimnets/OpenHRApp/blob/main/how-to-use/managing-employees)
-- **On your phone** — [installing OpenHRApp](https://openhrapp.com/how-to-use/install-openhrapp-pwa)
+- **Adding people** — [managing employees](https://github.com/mimnets/PeopleSphere/blob/main/how-to-use/managing-employees)
+- **On your phone** — [installing PeopleSphere](https://openhrapp.com/how-to-use/install-openhrapp-pwa)
 
 ## Getting help
 
@@ -1817,32 +1817,32 @@ Every screen has guidance available, and the [full guide list](https://openhrapp
 
 # Blog
 
-## The Complete Guide to OpenHR: Free Open Source HR Software That Actually Works
+## The Complete Guide to PeopleSphere: Free Open Source HR Software That Actually Works
 
 URL: https://openhrapp.com/blog/openhr-complete-guide
 Category: Feature Guide
 Author: Monirul Islam
 Published: 2026-08-21
 
-# The Complete Guide to OpenHRApp: Features, Setup, and Daily Workflows
+# The Complete Guide to PeopleSphere: Features, Setup, and Daily Workflows
 
-Look, I get it. You've probably spent hours Googling "free HR software" and every result either wants your credit card after five users or looks like it hasn't been updated since Windows XP was cool. I was in the same boat when I started working on OpenHR.
+Look, I get it. You've probably spent hours Googling "free HR software" and every result either wants your credit card after five users or looks like it hasn't been updated since Windows XP was cool. I was in the same boat when I started working on PeopleSphere.
 
 Here's what happened: a friend of mine runs a garments factory outside Dhaka with about 200 workers. He was tracking attendance on paper. Paper! In 2026. Workers would sign a register, someone would manually type it into Excel at the end of the week, and payroll was always a mess because nobody could agree on who showed up when. He asked me if there was something cheap that could fix this. I looked around, and honestly? Nothing fit. The enterprise tools wanted $8 per user per month (do the math on 200 employees), and the free ones were either half-broken or required a PhD in DevOps to set up.
 
-So we built OpenHRApp, powered by Supabase for database, auth, and file storage. And after running it in production for a while now, I figured it was worth writing down everything it does and how to actually get it running, because the README only tells half the story.
+So we built PeopleSphere, powered by Supabase for database, auth, and file storage. And after running it in production for a while now, I figured it was worth writing down everything it does and how to actually get it running, because the README only tells half the story.
 
 ## Why We Didn't Just Use BambooHR or Zoho
 
 People ask this a lot, so let me get it out of the way.
 
-**The setup is dead simple.** Most open source HR platforms need Docker, PostgreSQL, Redis, Nginx reverse proxies, SSL certificates... you get the idea. OpenHRApp runs on Supabase, an open-source Firebase alternative. Create a free Supabase project, run one migration, and your entire backend — database, authentication, file storage — is ready. No Docker, no PostgreSQL config, no reverse proxies needed.
+**The setup is dead simple.** Most open source HR platforms need Docker, PostgreSQL, Redis, Nginx reverse proxies, SSL certificates... you get the idea. PeopleSphere runs on Supabase, an open-source Firebase alternative. Create a free Supabase project, run one migration, and your entire backend — database, authentication, file storage — is ready. No Docker, no PostgreSQL config, no reverse proxies needed.
 
-**Your data stays yours.** This was non-negotiable for us. Employee selfies, GPS locations, salary information, national ID numbers — this stuff shouldn't sit on someone else's server. OpenHR is fully self-hosted. You run it on your own machine or your own cloud VPS, and nobody else touches your data. For companies in Bangladesh, the Middle East, or anywhere with strict data residency rules, this was a big deal.
+**Your data stays yours.** This was non-negotiable for us. Employee selfies, GPS locations, salary information, national ID numbers — this stuff shouldn't sit on someone else's server. PeopleSphere is fully self-hosted. You run it on your own machine or your own cloud VPS, and nobody else touches your data. For companies in Bangladesh, the Middle East, or anywhere with strict data residency rules, this was a big deal.
 
 **It's actually free.** Not the "free for 5 users" kind of free. Not the "free but you can only track attendance and everything else is premium" kind. Every feature works. There's an ad-supported mode after the trial if you don't want to pay anything, and honestly the ads are pretty unobtrusive — small banners in the sidebar, nothing during clock-in or clock-out.
 
-## What Does OpenHRApp Actually Do? A Walkthrough of Every Feature
+## What Does PeopleSphere Actually Do? A Walkthrough of Every Feature
 
 Let me walk through the major features, because "HR software" can mean a hundred different things.
 
@@ -1852,9 +1852,9 @@ Let me walk through the major features, because "HR software" can mean a hundred
 
 This is the one feature people always want to talk about first, and I think it's because it solves a problem that drives every factory and office manager crazy: buddy punching.
 
-You know the drill — Ahmad tells Rafiq "hey, punch in for me, I'm running late" and suddenly your attendance data is fiction. With OpenHR's [biometric selfie verification](https://openhrapp.com/features/biometric-selfie-verification), that trick doesn't work anymore. Every clock-in captures a selfie from the front camera. You can literally see who punched in. It's dead simple and it works without any special hardware — no fingerprint scanners, no face recognition servers, just a phone camera.
+You know the drill — Ahmad tells Rafiq "hey, punch in for me, I'm running late" and suddenly your attendance data is fiction. With PeopleSphere's [biometric selfie verification](https://openhrapp.com/features/biometric-selfie-verification), that trick doesn't work anymore. Every clock-in captures a selfie from the front camera. You can literally see who punched in. It's dead simple and it works without any special hardware — no fingerprint scanners, no face recognition servers, just a phone camera.
 
-But the selfie is only half of it. The [GPS and location verification](https://openhrapp.com/features/gps-geofencing) system runs alongside the camera. When someone hits "Check In," OpenHR grabs their GPS coordinates and matches them against your office geofences. Set up your office at lat/lng with a 200-meter radius, and the system automatically tags whether the employee was inside or outside that zone. If they're outside all your defined locations, it falls back to OpenStreetMap reverse geocoding and records the street address instead.
+But the selfie is only half of it. The [GPS and location verification](https://openhrapp.com/features/gps-geofencing) system runs alongside the camera. When someone hits "Check In," PeopleSphere grabs their GPS coordinates and matches them against your office geofences. Set up your office at lat/lng with a 200-meter radius, and the system automatically tags whether the employee was inside or outside that zone. If they're outside all your defined locations, it falls back to OpenStreetMap reverse geocoding and records the street address instead.
 
 We built two duty modes because one size doesn't fit all. Office mode is your standard 9-to-5 setup. Factory mode (or Field mode — same thing) is for employees at job sites, construction zones, or satellite offices, and it forces them to write remarks about what site they're working at. That distinction turned out to be surprisingly useful for our factory friend, because now his site supervisors can see at a glance who's at which location.
 
@@ -1876,7 +1876,7 @@ Every status change fires a notification. Employee submits? Manager gets a bell 
 
 ### Performance Reviews That Don't Make Everyone Miserable
 
-Nobody loves performance reviews, but they're a reality, and [OpenHR's performance review system](https://openhrapp.com/features/performance-reviews) tries to make them as painless as possible.
+Nobody loves performance reviews, but they're a reality, and [PeopleSphere's performance review system](https://openhrapp.com/features/performance-reviews) tries to make them as painless as possible.
 
 It's a three-step process: the employee does a self-assessment, their manager adds their evaluation, and HR finalizes everything. Each step uses competency ratings on a 1-to-5 scale. The default competencies are things like Agility, Collaboration, Customer Focus, but you can change them to whatever makes sense for your company. A software company might add "Code Quality" and "Technical Leadership." A sales org might want "Client Retention" and "Pipeline Management."
 
@@ -1888,7 +1888,7 @@ Review cycles have proper lifecycle management too. HR creates a cycle with star
 
 The [employee directory](https://openhrapp.com/features/employee-directory) might seem boring on the surface — it's a list of employees, right? — but the role-based access control is where it gets interesting.
 
-OpenHR has five roles: Admin, HR, Manager, Team Lead, and Employee. What each role can see is carefully scoped. An Admin or HR person sees the entire organization. A Manager sees their team members and direct reports. A Team Lead sees their specific team. An Employee sees only their teammates — peers in the same team.
+PeopleSphere has five roles: Admin, HR, Manager, Team Lead, and Employee. What each role can see is carefully scoped. An Admin or HR person sees the entire organization. A Manager sees their team members and direct reports. A Team Lead sees their specific team. An Employee sees only their teammates — peers in the same team.
 
 This scoping applies everywhere, not just the directory. When a Manager opens the attendance audit page, they only see their team's records. When they open the leave section, they only see requests from their reports. It's not just UI filtering either — the API enforces it, so even if someone messed with the frontend code, they couldn't pull data they shouldn't see.
 
@@ -1902,7 +1902,7 @@ You pick a date range, optionally filter by department or team, and generate att
 
 The reports pull from actual punch data, so they're accurate down to the minute. Late arrivals are calculated against the employee's assigned shift and grace period, not some arbitrary global threshold.
 
-## How to Get OpenHRApp Running (The Honest Version)
+## How to Get PeopleSphere Running (The Honest Version)
 
 I'm going to give you the actual setup steps, not the marketing-sanitized version.
 
@@ -1910,7 +1910,7 @@ I'm going to give you the actual setup steps, not the marketing-sanitized versio
 
 ### Step 1: Set Up Supabase
 
-OpenHRApp uses Supabase as its backend. Create a free account at [supabase.com](https://supabase.com/) and start a new project (takes about 2 minutes). Go to Project Settings → API and copy your project URL and anon key.
+PeopleSphere uses Supabase as its backend. Create a free account at [supabase.com](https://supabase.com/) and start a new project (takes about 2 minutes). Go to Project Settings → API and copy your project URL and anon key.
 
 Then, in your local clone of the repo:
 
@@ -1926,8 +1926,8 @@ Total time: about 5 minutes.
 ### Step 2: Run the Frontend
 
 ```
-git clone https://github.com/mimnets/OpenHRApp.git
-cd OpenHRApp
+git clone https://github.com/mimnets/PeopleSphere.git
+cd PeopleSphere
 npm install
 npm run dev
 ```
@@ -1977,9 +1977,9 @@ You get the organizational view. Attendance rates by department, leave trends, o
 
 The announcement system is actually pretty useful for company-wide communications. You can target messages by role (e.g., "only managers need to see this policy update") and set expiry dates so outdated announcements clean themselves up.
 
-## Running OpenHRApp on Phones
+## Running PeopleSphere on Phones
 
-OpenHR is a Progressive Web App, which in plain English means you can install it to your phone's home screen directly from the browser. No app store involved.
+PeopleSphere is a Progressive Web App, which in plain English means you can install it to your phone's home screen directly from the browser. No app store involved.
 
 On Android, open it in Chrome and tap "Install App" from the menu. On iPhone, use Safari and hit Share > Add to Home Screen. Either way, it shows up as an icon, opens full-screen, and works offline for basic stuff.
 
@@ -1987,7 +1987,7 @@ For the selfie-based attendance to work on mobile, you do need to grant camera a
 
 ## Shifts, Holidays, and the Fiddly Scheduling Stuff
 
-Not everyone works 9-to-5, and OpenHR doesn't assume they do.
+Not everyone works 9-to-5, and PeopleSphere doesn't assume they do.
 
 You define shifts with a name (Morning, Night, Split, whatever), start and end times, and grace periods. The late grace period is the one that matters most in practice — if your shift starts at 9:00 and grace is 5 minutes, an employee checking in at 9:04 is on time but 9:06 is late. Getting this right saves you from a lot of complaints.
 
@@ -2001,7 +2001,7 @@ Holidays are centralized in a calendar. Mark them as National, Festival, Religio
 
 ## What It Costs (Actually Nothing, Seriously)
 
-I know "free" gets thrown around loosely in software. Here's the deal with OpenHR.
+I know "free" gets thrown around loosely in software. Here's the deal with PeopleSphere.
 
 You get a 14-day ad-free with every feature unlocked. After that, three paths:
 
@@ -2017,7 +2017,7 @@ There are no per-user fees. No enterprise tiers. No "contact sales" pricing page
 
 Since you're self-hosting, security is your responsibility — but that also means you're in control.
 
-All employee data lives in your Supabase project. Selfies, GPS logs, personal info, salary data — it's all on your server. The only external service OpenHR talks to is OpenStreetMap's Nominatim API for converting GPS coordinates into human-readable addresses, and that's a simple lookup — no employee data is transmitted.
+All employee data lives in your Supabase project. Selfies, GPS logs, personal info, salary data — it's all on your server. The only external service PeopleSphere talks to is OpenStreetMap's Nominatim API for converting GPS coordinates into human-readable addresses, and that's a simple lookup — no employee data is transmitted.
 
 Supabase provides encryption at rest, audit logging, and configurable backup policies out of the box.
 
@@ -2027,7 +2027,7 @@ Uploaded images (selfies, avatars, logos) are automatically converted to WebP fo
 
 ## Who This Is Really Built For
 
-I'm not going to pretend OpenHR is for everyone. It won't replace Workday for a 10,000-person enterprise, and it doesn't have payroll or applicant tracking (yet).
+I'm not going to pretend PeopleSphere is for everyone. It won't replace Workday for a 10,000-person enterprise, and it doesn't have payroll or applicant tracking (yet).
 
 But if you recognize yourself in any of these, it's probably worth trying:
 
@@ -2042,11 +2042,11 @@ It works well for garments factories, IT companies, NGOs, schools, construction 
 
 ## Frequently Asked Questions
 
-### Q: Is OpenHRApp really free?
+### Q: Is PeopleSphere really free?
 
 A: Yes. After the 14-day trial, you can keep using it free with ads, or choose the ad-free plan ($3 a month or $24 a year per organization). No per-user fees, and the free plan needs no credit card.
 
-### Q: Do I need a server to run OpenHRApp?
+### Q: Do I need a server to run PeopleSphere?
 
 A: No. Use Supabase cloud (free tier) and you're set. For self-hosting, Supabase Docker deployment is also supported. Both options work with the same setup steps.
 
@@ -2054,42 +2054,42 @@ A: No. Use Supabase cloud (free tier) and you're set. For self-hosting, Supabase
 
 A: Migration scripts are available in the repo under scripts/migrate-from-pb/. The migration covers users, attendance, leaves, reviews, and all settings.
 
-### Q: What happens to my data if I stop using OpenHRApp?
+### Q: What happens to my data if I stop using PeopleSphere?
 
 A: Your data stays in your Supabase project — you keep full access. Export anytime via the Supabase dashboard or API.
 
 ## Wrapping Up
 
-OpenHR does four things and tries to do them well: [attendance tracking](https://openhrapp.com/features/attendance-tracking) with real verification, [leave management](https://openhrapp.com/features/leave-management) with flexible approval workflows, [performance reviews](https://openhrapp.com/features/performance-reviews) backed by actual data, and an [employee directory](https://openhrapp.com/features/employee-directory) with proper access control. It doesn't try to be a Swiss Army knife for every HR function imaginable.
+PeopleSphere does four things and tries to do them well: [attendance tracking](https://openhrapp.com/features/attendance-tracking) with real verification, [leave management](https://openhrapp.com/features/leave-management) with flexible approval workflows, [performance reviews](https://openhrapp.com/features/performance-reviews) backed by actual data, and an [employee directory](https://openhrapp.com/features/employee-directory) with proper access control. It doesn't try to be a Swiss Army knife for every HR function imaginable.
 
 If you are ready to dive deeper into specific areas, we have dedicated guides for each major feature:
 
-- [Getting Started with OpenHRApp: A Step-by-Step Setup Guide](https://openhrapp.com/blog/getting-started-with-openhrapp) — Walk through organization setup, employee provisioning, and policy configuration.
-- [How Selfie-Based Attendance Works in OpenHRApp](https://openhrapp.com/blog/how-selfie-attendance-works) — Deep dive into the check-in flow, GPS verification, audit trails, and troubleshooting.
-- [Managing Employee Leave with OpenHRApp](https://openhrapp.com/blog/managing-leave-with-openhrapp) — Leave applications, multi-level approvals, balance tracking, and team calendars.
-- [A Guide to OpenHRApp's Performance Review Module](https://openhrapp.com/blog/openhrapp-performance-review-guide) — Competency frameworks, multi-stage evaluations, and integrated attendance data.
-- [OpenHRApp Reports and Analytics](https://openhrapp.com/blog/openhrapp-reports-analytics-guide) — Attendance summaries, leave analytics, interactive charts, and CSV exports.
+- [Getting Started with PeopleSphere: A Step-by-Step Setup Guide](https://openhrapp.com/blog/getting-started-with-openhrapp) — Walk through organization setup, employee provisioning, and policy configuration.
+- [How Selfie-Based Attendance Works in PeopleSphere](https://openhrapp.com/blog/how-selfie-attendance-works) — Deep dive into the check-in flow, GPS verification, audit trails, and troubleshooting.
+- [Managing Employee Leave with PeopleSphere](https://openhrapp.com/blog/managing-leave-with-openhrapp) — Leave applications, multi-level approvals, balance tracking, and team calendars.
+- [A Guide to PeopleSphere's Performance Review Module](https://openhrapp.com/blog/openhrapp-performance-review-guide) — Competency frameworks, multi-stage evaluations, and integrated attendance data.
+- [PeopleSphere Reports and Analytics](https://openhrapp.com/blog/openhrapp-reports-analytics-guide) — Attendance summaries, leave analytics, interactive charts, and CSV exports.
 
-You can also check out all [OpenHRApp features](https://openhrapp.com/features) to see everything in one place before committing.
+You can also check out all [PeopleSphere features](https://openhrapp.com/features) to see everything in one place before committing.
 
-*OpenHR is open source under the MIT License. Code, issues, and contributions live on [GitHub](https://github.com/mimnets/OpenHRApp).*
+*PeopleSphere is open source under the MIT License. Code, issues, and contributions live on [GitHub](https://github.com/mimnets/PeopleSphere).*
 
 ---
 
-## OpenHRApp Reports and Analytics: Making Data-Driven HR Decisions
+## PeopleSphere Reports and Analytics: Making Data-Driven HR Decisions
 
 URL: https://openhrapp.com/blog/openhrapp-reports-analytics-guide
 Category: Feature Guide
-Author: OpenHRApp Team
+Author: PeopleSphere Team
 Published: 2026-07-22
 
-Data is one of the most underutilized assets in HR. Every attendance punch, leave request, and performance review generates data that can reveal patterns, predict trends, and inform better decisions — if you have the right tools to analyze it. OpenHR's reporting module transforms raw HR data into clear, actionable insights.
+Data is one of the most underutilized assets in HR. Every attendance punch, leave request, and performance review generates data that can reveal patterns, predict trends, and inform better decisions — if you have the right tools to analyze it. PeopleSphere's reporting module transforms raw HR data into clear, actionable insights.
 
 ## The Report Types Available
 
 ![](https://cixryuwtlwbofabctrkk.supabase.co/storage/v1/object/public/content-images/1784697138541-s767kta.webp)
 
-OpenHR provides several categories of reports, accessible from the **Reports** page by HR and Admin users.
+PeopleSphere provides several categories of reports, accessible from the **Reports** page by HR and Admin users.
 
 ### Attendance Summary Reports
 
@@ -2119,7 +2119,7 @@ Leave reports help you understand how leave is being utilized across your organi
 
 ### Interactive Charts and Visualizations
 
-Reports are not just tables of numbers. OpenHR includes interactive charts that make trends immediately visible:
+Reports are not just tables of numbers. PeopleSphere includes interactive charts that make trends immediately visible:
 
 - **Attendance trend lines** — See how attendance rates change week over week or month over month.
 - **Department comparison bar charts** — Visually compare metrics across departments.
@@ -2186,7 +2186,7 @@ These widgets update in real time and provide the most frequently needed informa
 
 ## Data Accuracy and Integrity
 
-Reports are only as good as the data they are built on. OpenHR ensures data accuracy through:
+Reports are only as good as the data they are built on. PeopleSphere ensures data accuracy through:
 
 - **Server-verified timestamps** — Attendance times are recorded server-side, preventing manipulation.
 - **Automated calculations** — Leave balances are calculated based on configured policies, not manual entries.
@@ -2195,27 +2195,27 @@ Reports are only as good as the data they are built on. OpenHR ensures data accu
 
 ## Conclusion
 
-HR data contains valuable insights about your workforce — if you can access and understand it. OpenHR's reporting module transforms attendance and leave data into clear, actionable reports with one-click CSV export. Whether you need a daily attendance check, monthly payroll input, or quarterly strategic analysis, the data is ready when you are.
+HR data contains valuable insights about your workforce — if you can access and understand it. PeopleSphere's reporting module transforms attendance and leave data into clear, actionable reports with one-click CSV export. Whether you need a daily attendance check, monthly payroll input, or quarterly strategic analysis, the data is ready when you are.
 
 **Further Reading**
 
-- [Managing Employee Leave with OpenHRApp](/blog/managing-leave-with-openhrapp) — See how leave data flows from employee applications into the reports and analytics covered here.
-- [How Selfie-Based Attendance Works in OpenHRApp](/blog/how-selfie-attendance-works) — Understand the attendance data pipeline — from check-in to the summary reports that feed payroll.
+- [Managing Employee Leave with PeopleSphere](/blog/managing-leave-with-openhrapp) — See how leave data flows from employee applications into the reports and analytics covered here.
+- [How Selfie-Based Attendance Works in PeopleSphere](/blog/how-selfie-attendance-works) — Understand the attendance data pipeline — from check-in to the summary reports that feed payroll.
 
 ---
 
-*Explore OpenHR's reporting and analytics — completely free. [Get started](/).*
+*Explore PeopleSphere's reporting and analytics — completely free. [Get started](/).*
 
 ---
 
-## Getting Started with OpenHRApp: A Step-by-Step Setup Guide
+## Getting Started with PeopleSphere: A Step-by-Step Setup Guide
 
 URL: https://openhrapp.com/blog/getting-started-with-openhrapp
 Category: Feature Guide
-Author: OpenHRApp Team
+Author: PeopleSphere Team
 Published: 2026-07-20
 
-Welcome to OpenHRApp! This guide will walk you through every step of setting up your organization, from creating your account to configuring advanced policies. By the end, you will have a fully functional HR management system ready for your team.
+Welcome to PeopleSphere! This guide will walk you through every step of setting up your organization, from creating your account to configuring advanced policies. By the end, you will have a fully functional HR management system ready for your team.
 
 The entire setup process takes about 30 to 60 minutes, depending on how many employees you have and how much customization you want. Let's get started.
 
@@ -2309,7 +2309,7 @@ Go to the **Leaves** tab under Organization.
 
 ### Leave Types
 
-OpenHR comes with default leave types, but you should customize them to match your organization's policies:
+PeopleSphere comes with default leave types, but you should customize them to match your organization's policies:
 
 - **Annual Leave** — Set the yearly allowance per employee (e.g., 20 days).
 - **Sick Leave** — Typically 7–14 days per year, with or without carry-over.
@@ -2363,7 +2363,7 @@ If you have many employees to add, you can use the bulk import feature:
 
 ## Step 6: Review and Test
 
-Before announcing OpenHR to your entire organization, take these final verification steps:
+Before announcing PeopleSphere to your entire organization, take these final verification steps:
 
 1. **Log in as a test employee** — If you created a test account, log in as that employee and verify they see only what they should see.
 2. **Test attendance check-in** — Do a test check-in and check-out. Verify the timestamp, location, and selfie are captured correctly.
@@ -2373,11 +2373,11 @@ Before announcing OpenHR to your entire organization, take these final verificat
 
 ## Step 7: Announce to Your Team
 
-Once everything is verified, it is time to roll out OpenHR to your organization:
+Once everything is verified, it is time to roll out PeopleSphere to your organization:
 
-1. Send an announcement email introducing OpenHR, explaining why you chose it, and what employees should do first.
-2. Share our [Complete Guide to OpenHRApp](/blog/complete-guide-openhrapp) with employees (or create your own short guide).
-3. Set a go-live date when everyone should start using OpenHR for attendance and leave.
+1. Send an announcement email introducing PeopleSphere, explaining why you chose it, and what employees should do first.
+2. Share our [Complete Guide to PeopleSphere](/blog/complete-guide-openhrapp) with employees (or create your own short guide).
+3. Set a go-live date when everyone should start using PeopleSphere for attendance and leave.
 4. Offer a brief training session or record a short walkthrough video.
 5. Make yourself available for questions during the first week.
 6. ![](https://cixryuwtlwbofabctrkk.supabase.co/storage/v1/object/public/content-images/1784524264766-psqz107.webp)
@@ -2390,16 +2390,16 @@ Now that your organization is set up, explore these next steps:
 - **Customize Notifications** — Adjust which notification types are enabled and how frequently they are sent.
 - **Configure Shifts** — If you operate multiple shifts (e.g., Office and Factory), set up shift definitions with different start/end times.
 - **Explore Reports** — Run attendance summaries, leave utilization reports, and export data for payroll.
-- **Install the PWA** — On mobile devices, install OpenHR as a Progressive Web App for a native app-like experience with offline support.
+- **Install the PWA** — On mobile devices, install PeopleSphere as a Progressive Web App for a native app-like experience with offline support.
 
 ---
 
 **Further Reading**
 
-- [Managing Employee Leave with OpenHRApp](/blog/managing-leave-with-openhrapp) — Configure leave types, approval workflows, and balance tracking.
-- [How Selfie-Based Attendance Works in OpenHRApp](/blog/how-selfie-attendance-works) — Set up shifts, test check-in/check-out, and understand the audit trail.
-- [A Guide to OpenHRApp's Performance Review Module](/blog/openhrapp-performance-review-guide) — Create your first review cycle with custom competencies.
-- [The Complete Guide to OpenHRApp](/blog/complete-guide-openhrapp) — A comprehensive walkthrough of every feature, setup, and daily workflow.
+- [Managing Employee Leave with PeopleSphere](/blog/managing-leave-with-openhrapp) — Configure leave types, approval workflows, and balance tracking.
+- [How Selfie-Based Attendance Works in PeopleSphere](/blog/how-selfie-attendance-works) — Set up shifts, test check-in/check-out, and understand the audit trail.
+- [A Guide to PeopleSphere's Performance Review Module](/blog/openhrapp-performance-review-guide) — Create your first review cycle with custom competencies.
+- [The Complete Guide to PeopleSphere](/blog/complete-guide-openhrapp) — A comprehensive walkthrough of every feature, setup, and daily workflow.
 
 ---
 
@@ -2411,20 +2411,20 @@ Now that your organization is set up, explore these next steps:
 
 URL: https://openhrapp.com/blog/the-ultimate-no-install-hrms-high-precision-attendance-without-the-app-store-headache
 Category: Product
-Author: OpenHRApp Team
+Author: PeopleSphere Team
 Published: 2026-07-20
 
-Ditch the bulky downloads and expensive licenses. [OpenHRApp](/) uses modern PWA (Progressive Web App) technology to provide a high-precision, "no-install" attendance system. From geofencing with GPS coordinates to [biometric selfie verification](/features/biometric-selfie-verification), we've built a tool that ensures accountability for teams in the office or the field. Whether you host it yourself via [GitHub](https://github.com/mimnets/OpenHRApp) or use our managed service at [OpenHRApp.com](/), get enterprise-level leave workflows and daily reporting for free.
+Ditch the bulky downloads and expensive licenses. [PeopleSphere](/) uses modern PWA (Progressive Web App) technology to provide a high-precision, "no-install" attendance system. From geofencing with GPS coordinates to [biometric selfie verification](/features/biometric-selfie-verification), we've built a tool that ensures accountability for teams in the office or the field. Whether you host it yourself via [GitHub](https://github.com/mimnets/PeopleSphere) or use our managed service at [PeopleSphere.com](/), get enterprise-level leave workflows and daily reporting for free.
 
 ## The HR App That Lives in Your Browser (No Download Required)
 
-Forget the app store. No storage warnings, no forced updates, no IT tickets. OpenHRApp runs directly in your mobile browser — with [GPS attendance tracking](/features/attendance-tracking), selfie verification, and [leave management](/features/leave-management) built in. Free to self-host, or use the managed version at [OpenHRApp.com](/).
+Forget the app store. No storage warnings, no forced updates, no IT tickets. PeopleSphere runs directly in your mobile browser — with [GPS attendance tracking](/features/attendance-tracking), selfie verification, and [leave management](/features/leave-management) built in. Free to self-host, or use the managed version at [PeopleSphere.com](/).
 
 ## Why "No Install" Actually Matters
 
 Most HR apps ask a lot from employees before they've even clocked in. Download this, allow that, update before you can log in. On a Monday morning, that friction adds up fast.
 
-OpenHRApp works as a Progressive Web App (PWA). Employees open a URL, save it to their home screen, and it behaves like a native app — without touching the App Store or Play Store. No storage issues, no version mismatches, no complaints from the team.
+PeopleSphere works as a Progressive Web App (PWA). Employees open a URL, save it to their home screen, and it behaves like a native app — without touching the App Store or Play Store. No storage issues, no version mismatches, no complaints from the team.
 
 And every time they open it, they're already on the latest version. That's just how PWAs work.
 
@@ -2456,11 +2456,11 @@ No more digging through email threads to figure out if two people from the same 
 
 ## Two Ways to Get Started
 
-**Self-Hosted (Open Source)** — Pull the code from [GitHub](https://github.com/mimnets/OpenHRApp), deploy it on your own server, and own your data completely. If you're comfortable with that setup, it's fully free and fully yours.
+**Self-Hosted (Open Source)** — Pull the code from [GitHub](https://github.com/mimnets/PeopleSphere), deploy it on your own server, and own your data completely. If you're comfortable with that setup, it's fully free and fully yours.
 
-**Managed (OpenHRApp.com)** — We handle hosting, security, and backups. You log in and use it. Good option if you want the features without the infrastructure work.
+**Managed (PeopleSphere.com)** — We handle hosting, security, and backups. You log in and use it. Good option if you want the features without the infrastructure work.
 
-For a step-by-step walkthrough, check out the [Getting Started with OpenHR guide](/blog/getting-started-with-openhrapp).
+For a step-by-step walkthrough, check out the [Getting Started with PeopleSphere guide](/blog/getting-started-with-openhrapp).
 
 ![](https://cixryuwtlwbofabctrkk.supabase.co/storage/v1/object/public/content-images/1784526339732-fjnqb8r.webp)
 
@@ -2471,11 +2471,11 @@ For a step-by-step walkthrough, check out the [Getting Started with OpenHR guide
 - **Ad-free Plan** — If you prefer no ads, the ad-free plan costs $3 a month or $24 a year per organization and helps fund ongoing development.
 - **Ad-Supported Free Plan** — Prefer to pay nothing at all? The ad-supported version is completely free. Ads cover server costs, nothing more.
 
-For a detailed breakdown of all costs and options, see our [OpenHRApp vs Commercial HRMS comparison](https://github.com/mimnets/OpenHRApp/blob/main/blog/openhr-vs-commercial-hrms-comparison).
+For a detailed breakdown of all costs and options, see our [PeopleSphere vs Commercial HRMS comparison](https://github.com/mimnets/PeopleSphere/blob/main/blog/openhr-vs-commercial-hrms-comparison).
 
 ## Who This Is For
 
-If you're a developer, the [GitHub repo](https://github.com/mimnets/OpenHRApp) is open and built with React, TypeScript, and Supabase — so customizing it for your own needs is straightforward.
+If you're a developer, the [GitHub repo](https://github.com/mimnets/PeopleSphere) is open and built with React, TypeScript, and Supabase — so customizing it for your own needs is straightforward.
 
 If you're a business owner, you get GPS attendance tracking, selfie verification, and leave management without paying per-seat enterprise pricing or dealing with app deployment.
 
@@ -2491,7 +2491,7 @@ A: A Progressive Web App (PWA) runs in your browser and can be saved to your pho
 
 A: Yes. Modern smartphones use a combination of GPS, Wi-Fi positioning, and cell tower triangulation. Indoor accuracy is typically within 10-30 meters — more than enough for geofencing. If GPS is unavailable, the app falls back to the best available location data.
 
-### Q: Can I use OpenHRApp for field teams and remote workers?
+### Q: Can I use PeopleSphere for field teams and remote workers?
 
 A: Absolutely. The app supports two duty modes: Office mode for standard 9-to-5 setups and Field mode for employees at job sites, construction zones, or satellite offices. Field mode prompts workers to add site remarks so managers know exactly where each person is working.
 
@@ -2505,36 +2505,36 @@ A: You have three options: continue free with ads, choose the ad-free plan ($3 a
 
 ---
 
-**Start your free trial at [OpenHRApp.com](/)** or **[View the source code on GitHub](https://github.com/mimnets/OpenHRApp).**
+**Start your free trial at [PeopleSphere.com](/)** or **[View the source code on GitHub](https://github.com/mimnets/PeopleSphere).**
 
-*OpenHR is open source under the MIT License. For more on how we compare to commercial alternatives, read our [OpenHRApp vs Commercial HRMS comparison](/blog/openhrapp-vs-commercial-hrms-comparison).*
+*PeopleSphere is open source under the MIT License. For more on how we compare to commercial alternatives, read our [PeopleSphere vs Commercial HRMS comparison](/blog/openhrapp-vs-commercial-hrms-comparison).*
 
 ---
 
-## The Complete Guide to OpenHRApp: Features, Setup, and Daily Workflows
+## The Complete Guide to PeopleSphere: Features, Setup, and Daily Workflows
 
 URL: https://openhrapp.com/blog/complete-guide-openhrapp
 Category: Feature Guide
-Author: OpenHRApp Team
+Author: PeopleSphere Team
 Published: 2026-07-19
 
-Look, I get it. You've probably spent hours Googling "free HR software" and every result either wants your credit card after five users or looks like it hasn't been updated since Windows XP was cool. I was in the same boat when I started working on OpenHR.
+Look, I get it. You've probably spent hours Googling "free HR software" and every result either wants your credit card after five users or looks like it hasn't been updated since Windows XP was cool. I was in the same boat when I started working on PeopleSphere.
 
 Here's what happened: a friend of mine runs a garments factory outside Dhaka with about 200 workers. He was tracking attendance on paper. Paper! In 2026. Workers would sign a register, someone would manually type it into Excel at the end of the week, and payroll was always a mess because nobody could agree on who showed up when. He asked me if there was something cheap that could fix this. I looked around, and honestly? Nothing fit. The enterprise tools wanted $8 per user per month (do the math on 200 employees), and the free ones were either half-broken or required a PhD in DevOps to set up.
 
-So we built OpenHRApp, powered by Supabase for database, auth, and file storage. And after running it in production for a while now, I figured it was worth writing down everything it does and how to actually get it running, because the README only tells half the story.
+So we built PeopleSphere, powered by Supabase for database, auth, and file storage. And after running it in production for a while now, I figured it was worth writing down everything it does and how to actually get it running, because the README only tells half the story.
 
 ## Why We Didn't Just Use BambooHR or Zoho
 
 People ask this a lot, so let me get it out of the way.
 
-**The setup is dead simple.** Most open source HR platforms need Docker, PostgreSQL, Redis, Nginx reverse proxies, SSL certificates... you get the idea. OpenHRApp runs on Supabase, an open-source Firebase alternative. Create a free Supabase project, run one migration, and your entire backend — database, authentication, file storage — is ready. No Docker, no PostgreSQL config, no reverse proxies needed.
+**The setup is dead simple.** Most open source HR platforms need Docker, PostgreSQL, Redis, Nginx reverse proxies, SSL certificates... you get the idea. PeopleSphere runs on Supabase, an open-source Firebase alternative. Create a free Supabase project, run one migration, and your entire backend — database, authentication, file storage — is ready. No Docker, no PostgreSQL config, no reverse proxies needed.
 
-**Your data stays yours.** This was non-negotiable for us. Employee selfies, GPS locations, salary information, national ID numbers — this stuff shouldn't sit on someone else's server. OpenHR is fully self-hosted. You run it on your own machine or your own cloud VPS, and nobody else touches your data. For companies in Bangladesh, the Middle East, or anywhere with strict data residency rules, this was a big deal.
+**Your data stays yours.** This was non-negotiable for us. Employee selfies, GPS locations, salary information, national ID numbers — this stuff shouldn't sit on someone else's server. PeopleSphere is fully self-hosted. You run it on your own machine or your own cloud VPS, and nobody else touches your data. For companies in Bangladesh, the Middle East, or anywhere with strict data residency rules, this was a big deal.
 
 **It's actually free.** Not the "free for 5 users" kind of free. Not the "free but you can only track attendance and everything else is premium" kind. Every feature works. There's an ad-supported mode after the trial if you don't want to pay anything, and honestly the ads are pretty unobtrusive — small banners in the sidebar, nothing during clock-in or clock-out.
 
-## What Does OpenHRApp Actually Do? A Walkthrough of Every Feature
+## What Does PeopleSphere Actually Do? A Walkthrough of Every Feature
 
 Let me walk through the major features, because "HR software" can mean a hundred different things.
 
@@ -2544,9 +2544,9 @@ Let me walk through the major features, because "HR software" can mean a hundred
 
 This is the one feature people always want to talk about first, and I think it's because it solves a problem that drives every factory and office manager crazy: buddy punching.
 
-You know the drill — Ahmad tells Rafiq "hey, punch in for me, I'm running late" and suddenly your attendance data is fiction. With OpenHR's [biometric selfie verification](/features/biometric-selfie-verification), that trick doesn't work anymore. Every clock-in captures a selfie from the front camera. You can literally see who punched in. It's dead simple and it works without any special hardware — no fingerprint scanners, no face recognition servers, just a phone camera.
+You know the drill — Ahmad tells Rafiq "hey, punch in for me, I'm running late" and suddenly your attendance data is fiction. With PeopleSphere's [biometric selfie verification](/features/biometric-selfie-verification), that trick doesn't work anymore. Every clock-in captures a selfie from the front camera. You can literally see who punched in. It's dead simple and it works without any special hardware — no fingerprint scanners, no face recognition servers, just a phone camera.
 
-But the selfie is only half of it. The [GPS and location verification](/features/gps-geofencing) system runs alongside the camera. When someone hits "Check In," OpenHR grabs their GPS coordinates and matches them against your office geofences. Set up your office at lat/lng with a 200-meter radius, and the system automatically tags whether the employee was inside or outside that zone. If they're outside all your defined locations, it falls back to OpenStreetMap reverse geocoding and records the street address instead.
+But the selfie is only half of it. The [GPS and location verification](/features/gps-geofencing) system runs alongside the camera. When someone hits "Check In," PeopleSphere grabs their GPS coordinates and matches them against your office geofences. Set up your office at lat/lng with a 200-meter radius, and the system automatically tags whether the employee was inside or outside that zone. If they're outside all your defined locations, it falls back to OpenStreetMap reverse geocoding and records the street address instead.
 
 We built two duty modes because one size doesn't fit all. Office mode is your standard 9-to-5 setup. Factory mode (or Field mode — same thing) is for employees at job sites, construction zones, or satellite offices, and it forces them to write remarks about what site they're working at. That distinction turned out to be surprisingly useful for our factory friend, because now his site supervisors can see at a glance who's at which location.
 
@@ -2568,7 +2568,7 @@ Every status change fires a notification. Employee submits? Manager gets a bell 
 
 ### Performance Reviews That Don't Make Everyone Miserable
 
-Nobody loves performance reviews, but they're a reality, and [OpenHR's performance review system](/features/performance-reviews) tries to make them as painless as possible.
+Nobody loves performance reviews, but they're a reality, and [PeopleSphere's performance review system](/features/performance-reviews) tries to make them as painless as possible.
 
 It's a three-step process: the employee does a self-assessment, their manager adds their evaluation, and HR finalizes everything. Each step uses competency ratings on a 1-to-5 scale. The default competencies are things like Agility, Collaboration, Customer Focus, but you can change them to whatever makes sense for your company. A software company might add "Code Quality" and "Technical Leadership." A sales org might want "Client Retention" and "Pipeline Management."
 
@@ -2580,7 +2580,7 @@ Review cycles have proper lifecycle management too. HR creates a cycle with star
 
 The [employee directory](/features/employee-directory) might seem boring on the surface — it's a list of employees, right? — but the role-based access control is where it gets interesting.
 
-OpenHR has five roles: Admin, HR, Manager, Team Lead, and Employee. What each role can see is carefully scoped. An Admin or HR person sees the entire organization. A Manager sees their team members and direct reports. A Team Lead sees their specific team. An Employee sees only their teammates — peers in the same team.
+PeopleSphere has five roles: Admin, HR, Manager, Team Lead, and Employee. What each role can see is carefully scoped. An Admin or HR person sees the entire organization. A Manager sees their team members and direct reports. A Team Lead sees their specific team. An Employee sees only their teammates — peers in the same team.
 
 This scoping applies everywhere, not just the directory. When a Manager opens the attendance audit page, they only see their team's records. When they open the leave section, they only see requests from their reports. It's not just UI filtering either — the API enforces it, so even if someone messed with the frontend code, they couldn't pull data they shouldn't see.
 
@@ -2594,7 +2594,7 @@ You pick a date range, optionally filter by department or team, and generate att
 
 The reports pull from actual punch data, so they're accurate down to the minute. Late arrivals are calculated against the employee's assigned shift and grace period, not some arbitrary global threshold.
 
-## How to Get OpenHRApp Running (The Honest Version)
+## How to Get PeopleSphere Running (The Honest Version)
 
 I'm going to give you the actual setup steps, not the marketing-sanitized version.
 
@@ -2602,7 +2602,7 @@ I'm going to give you the actual setup steps, not the marketing-sanitized versio
 
 **Step 1: Set Up Supabase**
 
-OpenHRApp uses Supabase as its backend. Create a free account at [supabase.com](https://supabase.com/) and start a new project (takes about 2 minutes). Go to Project Settings → API and copy your project URL and anon key.
+PeopleSphere uses Supabase as its backend. Create a free account at [supabase.com](https://supabase.com/) and start a new project (takes about 2 minutes). Go to Project Settings → API and copy your project URL and anon key.
 
 Then, in your local clone of the repo:
 
@@ -2618,8 +2618,8 @@ Total time: about 5 minutes.
 ### Step 2: Run the Frontend
 
 ```
-git clone https://github.com/mimnets/OpenHRApp.git
-cd OpenHRApp
+git clone https://github.com/mimnets/PeopleSphere.git
+cd PeopleSphere
 npm install
 npm run dev
 ```
@@ -2669,9 +2669,9 @@ You get the organizational view. Attendance rates by department, leave trends, o
 
 The announcement system is actually pretty useful for company-wide communications. You can target messages by role (e.g., "only managers need to see this policy update") and set expiry dates so outdated announcements clean themselves up.
 
-## Running OpenHRApp on Phones
+## Running PeopleSphere on Phones
 
-OpenHR is a Progressive Web App, which in plain English means you can install it to your phone's home screen directly from the browser. No app store involved.
+PeopleSphere is a Progressive Web App, which in plain English means you can install it to your phone's home screen directly from the browser. No app store involved.
 
 On Android, open it in Chrome and tap "Install App" from the menu. On iPhone, use Safari and hit Share > Add to Home Screen. Either way, it shows up as an icon, opens full-screen, and works offline for basic stuff.
 
@@ -2679,7 +2679,7 @@ For the selfie-based attendance to work on mobile, you do need to grant camera a
 
 ## Shifts, Holidays, and the Fiddly Scheduling Stuff
 
-Not everyone works 9-to-5, and OpenHR doesn't assume they do.
+Not everyone works 9-to-5, and PeopleSphere doesn't assume they do.
 
 You define shifts with a name (Morning, Night, Split, whatever), start and end times, and grace periods. The late grace period is the one that matters most in practice — if your shift starts at 9:00 and grace is 5 minutes, an employee checking in at 9:04 is on time but 9:06 is late. Getting this right saves you from a lot of complaints.
 
@@ -2693,7 +2693,7 @@ Holidays are centralized in a calendar. Mark them as National, Festival, Religio
 
 **What It Costs (Actually Nothing, Seriously)**
 
-I know "free" gets thrown around loosely in software. Here's the deal with OpenHR.
+I know "free" gets thrown around loosely in software. Here's the deal with PeopleSphere.
 
 You get a 14-day trial with every feature unlocked. After that, three paths:
 
@@ -2709,7 +2709,7 @@ There are no per-user fees. No enterprise tiers. No "contact sales" pricing page
 
 Since you're self-hosting, security is your responsibility — but that also means you're in control.
 
-All employee data lives in your Supabase project. Selfies, GPS logs, personal info, salary data — it's all on your server. The only external service OpenHR talks to is OpenStreetMap's Nominatim API for converting GPS coordinates into human-readable addresses, and that's a simple lookup — no employee data is transmitted.
+All employee data lives in your Supabase project. Selfies, GPS logs, personal info, salary data — it's all on your server. The only external service PeopleSphere talks to is OpenStreetMap's Nominatim API for converting GPS coordinates into human-readable addresses, and that's a simple lookup — no employee data is transmitted.
 
 Supabase provides encryption at rest, audit logging, and configurable backup policies out of the box.
 
@@ -2719,7 +2719,7 @@ Uploaded images (selfies, avatars, logos) are automatically converted to WebP fo
 
 ## Who This Is Really Built For
 
-I'm not going to pretend OpenHR is for everyone. It won't replace Workday for a 10,000-person enterprise, and it doesn't have payroll or applicant tracking (yet).
+I'm not going to pretend PeopleSphere is for everyone. It won't replace Workday for a 10,000-person enterprise, and it doesn't have payroll or applicant tracking (yet).
 
 But if you recognize yourself in any of these, it's probably worth trying:
 
@@ -2734,11 +2734,11 @@ It works well for garments factories, IT companies, NGOs, schools, construction 
 
 ## Frequently Asked Questions
 
-### Q: Is OpenHRApp really free?
+### Q: Is PeopleSphere really free?
 
 A: Yes. After the 14-day trial, you can keep using it free with ads, or choose the ad-free plan ($3 a month or $24 a year per organization). No per-user fees, and the free plan needs no credit card.
 
-### Q: Do I need a server to run OpenHRApp?
+### Q: Do I need a server to run PeopleSphere?
 
 A: No. Use Supabase cloud (free tier) and you're set. For self-hosting, Supabase Docker deployment is also supported. Both options work with the same setup steps.
 
@@ -2746,25 +2746,25 @@ A: No. Use Supabase cloud (free tier) and you're set. For self-hosting, Supabase
 
 A: Migration scripts are available in the repo under scripts/migrate-from-pb/. The migration covers users, attendance, leaves, reviews, and all settings.
 
-### Q: What happens to my data if I stop using OpenHRApp?
+### Q: What happens to my data if I stop using PeopleSphere?
 
 A: Your data stays in your Supabase project — you keep full access. Export anytime via the Supabase dashboard or API.
 
 ## Wrapping Up
 
-OpenHR does four things and tries to do them well: [attendance tracking](/features/attendance-tracking) with real verification, [leave management](/features/leave-management) with flexible approval workflows, [performance reviews](/features/performance-reviews) backed by actual data, and an [employee directory](/features/employee-directory) with proper access control. It doesn't try to be a Swiss Army knife for every HR function imaginable.
+PeopleSphere does four things and tries to do them well: [attendance tracking](/features/attendance-tracking) with real verification, [leave management](/features/leave-management) with flexible approval workflows, [performance reviews](/features/performance-reviews) backed by actual data, and an [employee directory](/features/employee-directory) with proper access control. It doesn't try to be a Swiss Army knife for every HR function imaginable.
 
 If you are ready to dive deeper into specific areas, we have dedicated guides for each major feature:
 
-- [Getting Started with OpenHRApp: A Step-by-Step Setup Guide](/blog/getting-started-with-openhrapp) — Walk through organization setup, employee provisioning, and policy configuration.
-- [How Selfie-Based Attendance Works in OpenHRApp](/blog/how-selfie-attendance-works) — Deep dive into the check-in flow, GPS verification, audit trails, and troubleshooting.
-- [Managing Employee Leave with OpenHRApp](/blog/managing-leave-with-openhrapp) — Leave applications, multi-level approvals, balance tracking, and team calendars.
-- [A Guide to OpenHRApp's Performance Review Module](/blog/openhrapp-performance-review-guide) — Competency frameworks, multi-stage evaluations, and integrated attendance data.
-- [OpenHRApp Reports and Analytics](/blog/openhrapp-reports-analytics-guide) — Attendance summaries, leave analytics, interactive charts, and CSV exports.
+- [Getting Started with PeopleSphere: A Step-by-Step Setup Guide](/blog/getting-started-with-openhrapp) — Walk through organization setup, employee provisioning, and policy configuration.
+- [How Selfie-Based Attendance Works in PeopleSphere](/blog/how-selfie-attendance-works) — Deep dive into the check-in flow, GPS verification, audit trails, and troubleshooting.
+- [Managing Employee Leave with PeopleSphere](/blog/managing-leave-with-openhrapp) — Leave applications, multi-level approvals, balance tracking, and team calendars.
+- [A Guide to PeopleSphere's Performance Review Module](/blog/openhrapp-performance-review-guide) — Competency frameworks, multi-stage evaluations, and integrated attendance data.
+- [PeopleSphere Reports and Analytics](/blog/openhrapp-reports-analytics-guide) — Attendance summaries, leave analytics, interactive charts, and CSV exports.
 
-You can also check out all [OpenHRApp features](/features) to see everything in one place before committing.
+You can also check out all [PeopleSphere features](/features) to see everything in one place before committing.
 
-*OpenHR is open source under the MIT License. Code, issues, and contributions live on [GitHub](https://github.com/mimnets/OpenHRApp).*
+*PeopleSphere is open source under the MIT License. Code, issues, and contributions live on [GitHub](https://github.com/mimnets/PeopleSphere).*
 
 ---
 
@@ -2772,7 +2772,7 @@ You can also check out all [OpenHRApp features](/features) to see everything in 
 
 URL: https://openhrapp.com/blog/building-effective-performance-review-process
 Category: HR Management
-Author: OpenHRApp Team
+Author: PeopleSphere Team
 Published: 2026-07-19
 
 Let's be honest: most employees and managers dread performance reviews. The annual ritual of filling out forms, recalling accomplishments from 11 months ago, and sitting through awkward conversations serves neither the employee nor the organization. Yet performance management — done right — is one of the most powerful tools for developing talent, aligning goals, and retaining top performers.
@@ -2885,7 +2885,7 @@ A good HR platform handles the administrative overhead so you can focus on the a
 - **Progress tracking** — HR can see at a glance which reviews are in draft, submitted, or completed.
 - **Reminder notifications** — Automatic emails nudge employees and managers as deadlines approach.
 
-> **See it in action:** Our [guide to OpenHRApp's Performance Review module](/blog/openhrapp-performance-review-guide) walks through setting up review cycles, configuring competencies, and running multi-stage evaluations with the platform.
+> **See it in action:** Our [guide to PeopleSphere's Performance Review module](/blog/openhrapp-performance-review-guide) walks through setting up review cycles, configuring competencies, and running multi-stage evaluations with the platform.
 
 ## Conclusion
 
@@ -2895,11 +2895,11 @@ Performance reviews do not have to be an annual dread-fest. When designed though
 
 **Further Reading**
 
-- [A Guide to OpenHRApp's Performance Review Module](/blog/openhrapp-performance-review-guide) — Step-by-step instructions for setting up and running review cycles in OpenHR.
+- [A Guide to PeopleSphere's Performance Review Module](/blog/openhrapp-performance-review-guide) — Step-by-step instructions for setting up and running review cycles in PeopleSphere.
 
 ---
 
-*OpenHRApp includes a full performance review module with customizable competencies, multi-stage evaluations, and integrated attendance/leave data. [Start building better reviews](/) — completely free.*
+*PeopleSphere includes a full performance review module with customizable competencies, multi-stage evaluations, and integrated attendance/leave data. [Start building better reviews](/) — completely free.*
 
 ---
 
@@ -2967,7 +2967,7 @@ Open-source HR platforms flip this model entirely. The software is free. There i
 
 ## Why Open-Source HR Software Is Worth Considering
 
-Open-source HR tools like OpenHRApp offer distinct advantages for small businesses:
+Open-source HR tools like PeopleSphere offer distinct advantages for small businesses:
 
 1. **No vendor lock-in** — Your data is yours. You can export it anytime in standard formats. If you outgrow the platform, you are not trapped.
 2. **Transparency** — The code is public. You can inspect it for security issues, or have a developer customize it to your exact needs.
@@ -2998,29 +2998,29 @@ If you are moving from spreadsheets (or another system) to a new HR platform, fo
 
 ## Conclusion
 
-The right HR software saves time, reduces errors, and gives you back hours every week. For most small businesses, the best choice is a platform that handles attendance, leave, and employee records well — without locking you into expensive per-user pricing. Open-source options like OpenHRApp make it possible to get enterprise-grade HR tools completely free.
+The right HR software saves time, reduces errors, and gives you back hours every week. For most small businesses, the best choice is a platform that handles attendance, leave, and employee records well — without locking you into expensive per-user pricing. Open-source options like PeopleSphere make it possible to get enterprise-grade HR tools completely free.
 
 Take your time evaluating options. Test with real data. Ask hard questions about pricing and data portability. And remember: the goal is not to buy the most feature-packed software. It is to buy the software that makes your HR processes easier, faster, and more reliable.
 
 ---
 
-*Ready to get started? OpenHRApp is completely free — no credit card required, no per-user fees, no time limits. [Sign up today](/) and have your HR system running in minutes.*
+*Ready to get started? PeopleSphere is completely free — no credit card required, no per-user fees, no time limits. [Sign up today](/) and have your HR system running in minutes.*
 
 ---
 
-## Why We Built OpenHRApp: The Story Behind the Open-Source HR Platform
+## Why We Built PeopleSphere: The Story Behind the Open-Source HR Platform
 
 URL: https://openhrapp.com/blog/why-we-built-openhrapp
 Author: Admin
 Published: 2026-07-18
 
-# Why We Built OpenHRApp: The Story Behind the Open-Source HR Platform
+# Why We Built PeopleSphere: The Story Behind the Open-Source HR Platform
 
-Every software project starts with a moment of frustration. For OpenHRApp, that moment came when a small business owner — let's call him Rafiq — showed us his "HR system": a folder of spreadsheets, a notebook of leave requests, and a WhatsApp group where employees messaged their sick days.
+Every software project starts with a moment of frustration. For PeopleSphere, that moment came when a small business owner — let's call him Rafiq — showed us his "HR system": a folder of spreadsheets, a notebook of leave requests, and a WhatsApp group where employees messaged their sick days.
 
 Rafiq managed 35 employees across two locations. He needed attendance tracking, leave management, and employee records — basic HR functionality. But when he looked at commercial HR software, the pricing was absurd: $12 per employee per month. For 35 people, that was $5,040 per year. His business could not justify it. So he made do with spreadsheets and chat messages, spending hours every week on manual data entry and reconciliation.
 
-Rafiq's story is not unique. It is the reality for millions of small and medium businesses around the world. And it was the spark that ignited OpenHRApp.
+Rafiq's story is not unique. It is the reality for millions of small and medium businesses around the world. And it was the spark that ignited PeopleSphere.
 
 ## The Problem We Set Out to Solve
 
@@ -3036,7 +3036,7 @@ We saw three specific problems we wanted to solve:
 
 ## The Decision to Go Open Source
 
-We could have built OpenHRApp as a freemium SaaS product — free for small teams, paid for larger ones. It is a common and perfectly valid business model. But we chose open source for a reason that goes deeper than pricing:
+We could have built PeopleSphere as a freemium SaaS product — free for small teams, paid for larger ones. It is a common and perfectly valid business model. But we chose open source for a reason that goes deeper than pricing:
 
 **HR data is some of the most sensitive data an organization holds.** Employee personal information, attendance records, leave history, performance reviews, salary data — this is not data you should entrust to a black box. Organizations deserve to know exactly how their HR data is stored, processed, and protected. The only way to provide that transparency is to make the code public.
 
@@ -3065,13 +3065,13 @@ Everything was built on a foundation of multi-tenant architecture, role-based ac
 Building an open-source product that competes with well-funded proprietary alternatives is not easy. Some of the challenges we faced:
 
 - **Balancing simplicity and flexibility.** HR processes vary widely across organizations. We needed a system that worked out of the box for a 10-person startup while being configurable enough for a 200-person company with complex leave policies and multiple shifts. The solution was sensible defaults with optional configuration — everything works immediately, but you can customize as needed.
-- **Building for mobile-first.** Many of our users access OpenHRApp primarily on phones — factory workers checking in, field staff applying for leave, managers approving requests on the go. The PWA architecture was essential, but getting camera access, GPS, and offline support right across iOS, Android, and desktop browsers was a significant engineering effort.
+- **Building for mobile-first.** Many of our users access PeopleSphere primarily on phones — factory workers checking in, field staff applying for leave, managers approving requests on the go. The PWA architecture was essential, but getting camera access, GPS, and offline support right across iOS, Android, and desktop browsers was a significant engineering effort.
 - **Maintaining quality without a QA team.** In a proprietary company, a dedicated QA team tests every release. In an open-source project, the community is the QA team. We invested heavily in making the software resilient — clear error messages, automatic data validation, and graceful degradation when features are not available (e.g., camera access denied on certain browsers).
 - **Sustainability.** How do you keep building and improving a free product without a revenue model? Our approach: optional ads (which organizations can remove with a low-cost ad-free plan), community contributions, and the conviction that building something valuable for the world is worth doing regardless.
 
 ## What Makes Us Different
 
-There are other HR platforms — both proprietary and open-source. Here is what we believe sets OpenHRApp apart:
+There are other HR platforms — both proprietary and open-source. Here is what we believe sets PeopleSphere apart:
 
 **Actually free.** Not "free for up to 5 users." Not "free, but reports are a paid add-on." Free. Every feature. Unlimited employees. No time limits. No credit card required.
 
@@ -3085,7 +3085,7 @@ There are other HR platforms — both proprietary and open-source. Here is what 
 
 ## The Road Ahead
 
-OpenHRApp is still in its early chapters. Some of what we are working on:
+PeopleSphere is still in its early chapters. Some of what we are working on:
 
 - **Expanded integrations** — Payroll system connectors, calendar sync, and API access for custom integrations.
 - **Multi-language support** — Making the platform accessible to organizations around the world in their local language.
@@ -3096,13 +3096,13 @@ But our core commitment will not change: essential HR tools should be free, tran
 
 ## Join Us
 
-OpenHRApp is not just software. It is a community of HR professionals, developers, and organization leaders who believe that HR technology should be open, fair, and accessible. Whether you use the platform, contribute code, report bugs, suggest features, or simply tell a colleague about us — you are part of that community.
+PeopleSphere is not just software. It is a community of HR professionals, developers, and organization leaders who believe that HR technology should be open, fair, and accessible. Whether you use the platform, contribute code, report bugs, suggest features, or simply tell a colleague about us — you are part of that community.
 
 The best way to get involved:
 
 - **Use it:** Sign up at [openhrapp.com](/) and set up your organization. It takes 30 minutes and costs nothing.
 - **Contribute:** Check out our [GitHub repository](https://github.com/mimnets/openhrapp). Good first issues are tagged for new contributors.
-- **Share feedback:** Tell us what is working, what is not, and what you wish existed. Every feature in OpenHRApp started as a user request.
+- **Share feedback:** Tell us what is working, what is not, and what you wish existed. Every feature in PeopleSphere started as a user request.
 - **Spread the word:** If you know a small business owner struggling with spreadsheets, tell them there is a better way — and it is free.
 
 ## A Final Word
@@ -3111,7 +3111,7 @@ To Rafiq — and to every small business owner, HR manager, and team lead who ha
 
 ---
 
-*OpenHRApp is free, open-source, and ready when you are. [Get started in minutes](/).*
+*PeopleSphere is free, open-source, and ready when you are. [Get started in minutes](/).*
 
 ---
 
@@ -3119,7 +3119,7 @@ To Rafiq — and to every small business owner, HR manager, and team lead who ha
 
 URL: https://openhrapp.com/blog/hr-compliance-mistakes-to-avoid
 Category: HR Management
-Author: OpenHRApp Team
+Author: PeopleSphere Team
 Published: 2026-06-18
 
 HR compliance is not the most exciting topic. But getting it wrong can be devastating — fines, lawsuits, damaged reputation, and lost employee trust. The good news is that most compliance violations are entirely preventable with the right systems and processes in place.
@@ -3234,7 +3234,7 @@ HR compliance does not have to be overwhelming. The key is building systems that
 
 ---
 
-*OpenHRApp helps you stay compliant with automated attendance tracking, role-based access control, and comprehensive audit trails — all completely free. [Get started today](/).*
+*PeopleSphere helps you stay compliant with automated attendance tracking, role-based access control, and comprehensive audit trails — all completely free. [Get started today](/).*
 
 ---
 
@@ -3242,7 +3242,7 @@ HR compliance does not have to be overwhelming. The key is building systems that
 
 URL: https://openhrapp.com/blog/employee-attendance-tracking-guide
 Category: HR Management
-Author: OpenHRApp Team
+Author: PeopleSphere Team
 Published: 2026-05-06
 
 Attendance tracking is one of the most fundamental HR functions — and one of the most commonly mismanaged. Whether you are transitioning from paper timesheets, upgrading from spreadsheets, or evaluating your first automated system, this guide covers everything you need to know about modern attendance tracking.
@@ -3386,35 +3386,35 @@ If you are moving from paper or spreadsheets to a digital system, follow these s
 
 Attendance tracking does not need to be complicated or expensive. Modern smartphone-based systems eliminate the need for dedicated hardware, provide reliable identity verification, and give managers real-time visibility — all at no cost. The key is choosing a system that is easy for employees to use, provides the verification and reporting you need, and integrates naturally with your other HR processes.
 
-> **See how OpenHR does it:** Our [deep dive into selfie-based attendance](/blog/how-selfie-attendance-works) covers the complete check-in flow, GPS verification, and how photo capture eliminates buddy punching — all without dedicated hardware.
+> **See how PeopleSphere does it:** Our [deep dive into selfie-based attendance](/blog/how-selfie-attendance-works) covers the complete check-in flow, GPS verification, and how photo capture eliminates buddy punching — all without dedicated hardware.
 
 **Further Reading**
 
-- [How Selfie-Based Attendance Works in OpenHRApp](/blog/how-selfie-attendance-works) — The technical details behind photo + GPS check-in.
+- [How Selfie-Based Attendance Works in PeopleSphere](/blog/how-selfie-attendance-works) — The technical details behind photo + GPS check-in.
 - [Remote Work and HR: Adapting Your Policies for a Distributed Workforce](/blog/remote-work-hr-policies) — How attendance tracking changes when your team is distributed.
 
 ---
 
-*OpenHRApp provides selfie-based attendance tracking with GPS verification, shift support, and real-time dashboards — completely free. [Start tracking attendance today](/).*
+*PeopleSphere provides selfie-based attendance tracking with GPS verification, shift support, and real-time dashboards — completely free. [Start tracking attendance today](/).*
 
 ---
 
-## Comparing OpenHRApp vs Commercial HRMS: An Honest Look
+## Comparing PeopleSphere vs Commercial HRMS: An Honest Look
 
 URL: https://openhrapp.com/blog/openhrapp-vs-commercial-hrms-comparison
 Category: Company
-Author: OpenHRApp Team
+Author: PeopleSphere Team
 Published: 2026-04-29
 
-If you are evaluating HR software, you have probably noticed the enormous range of options — from free open-source platforms to enterprise systems costing tens of thousands of dollars per year. This article provides a transparent comparison between OpenHRApp and typical commercial HRMS platforms to help you make an informed decision.
+If you are evaluating HR software, you have probably noticed the enormous range of options — from free open-source platforms to enterprise systems costing tens of thousands of dollars per year. This article provides a transparent comparison between PeopleSphere and typical commercial HRMS platforms to help you make an informed decision.
 
-We will be honest about where OpenHRApp excels and where commercial alternatives may be a better fit. Our goal is not to convince you that OpenHRApp is the right choice for everyone — it is to give you the information you need to decide what is right for your organization.
+We will be honest about where PeopleSphere excels and where commercial alternatives may be a better fit. Our goal is not to convince you that PeopleSphere is the right choice for everyone — it is to give you the information you need to decide what is right for your organization.
 
 ## Feature Comparison
 
 ![](https://cixryuwtlwbofabctrkk.supabase.co/storage/v1/object/public/content-images/1784868753552-abwub62.webp)
 
-| Feature | OpenHRApp | Typical Commercial HRMS |
+| Feature | PeopleSphere | Typical Commercial HRMS |
 | --- | --- | --- |
 | Attendance tracking | Selfie + GPS verification | Varies — some use biometrics, some use manual entry |
 | Leave management | Full lifecycle with custom types and workflows | Full lifecycle, often with more complex rule engines |
@@ -3436,7 +3436,7 @@ We will be honest about where OpenHRApp excels and where commercial alternatives
 
 Let's compare the total cost of ownership for a 50-employee organization over 3 years:
 
-### OpenHRApp (Free Cloud Tier)
+### PeopleSphere (Free Cloud Tier)
 
 | Item | Year 1 | Year 2 | Year 3 | 3-Year Total |
 | --- | --- | --- | --- | --- |
@@ -3464,51 +3464,51 @@ Let's compare the total cost of ownership for a 50-employee organization over 3 
 | Training + change management | $5,000 | $2,000 | $2,000 | $9,000 |
 | **Total** | **$24,000** | **$11,000** | **$11,000** | **$46,000** |
 
-For a 50-person company, the savings with OpenHRApp range from **$18,900 to $46,000 over three years** — money that can fund an additional employee, invest in other tools, or simply improve the bottom line.
+For a 50-person company, the savings with PeopleSphere range from **$18,900 to $46,000 over three years** — money that can fund an additional employee, invest in other tools, or simply improve the bottom line.
 
 And these numbers scale linearly: a 100-person company saves $37,800–$92,000 over three years.
 
-## When OpenHRApp Is the Right Choice
+## When PeopleSphere Is the Right Choice
 
-OpenHRApp is an excellent fit when:
+PeopleSphere is an excellent fit when:
 
-**Budget is a primary concern.** If you are a startup, small business, or non-profit that cannot justify $5,000–$25,000+ per year for HR software, OpenHRApp gives you enterprise-grade features at zero cost.
+**Budget is a primary concern.** If you are a startup, small business, or non-profit that cannot justify $5,000–$25,000+ per year for HR software, PeopleSphere gives you enterprise-grade features at zero cost.
 
-**You want to avoid vendor lock-in.** Your data is yours, exportable at any time in standard formats. If you outgrow OpenHRApp, you can migrate to another system without a costly data extraction process.
+**You want to avoid vendor lock-in.** Your data is yours, exportable at any time in standard formats. If you outgrow PeopleSphere, you can migrate to another system without a costly data extraction process.
 
 **You value transparency.** The code is public. You can inspect it for security, customize it to your needs, or have a developer extend it. No black boxes.
 
-**You have a distributed or mobile workforce.** The PWA architecture means OpenHRApp works on any device — phones, tablets, laptops — without installing anything. Selfie + GPS attendance works for remote teams, field workers, and multi-location organizations.
+**You have a distributed or mobile workforce.** The PWA architecture means PeopleSphere works on any device — phones, tablets, laptops — without installing anything. Selfie + GPS attendance works for remote teams, field workers, and multi-location organizations.
 
-**You need core HR functionality without complexity.** If your needs are attendance tracking, leave management, employee directory, basic reporting, and performance reviews, OpenHRApp covers them all — without the overwhelming complexity of enterprise platforms.
+**You need core HR functionality without complexity.** If your needs are attendance tracking, leave management, employee directory, basic reporting, and performance reviews, PeopleSphere covers them all — without the overwhelming complexity of enterprise platforms.
 
 ## When a Commercial HRMS Might Be Better
 
 We believe in being honest about our limitations. A commercial HRMS may be a better fit when:
 
-**You need direct payroll integration.** OpenHRApp exports attendance and leave data to CSV for payroll import, but it does not integrate directly with payroll processors like ADP, Gusto, or QuickBooks Payroll. If real-time payroll sync is critical, a commercial platform with native payroll integration may save you time.
+**You need direct payroll integration.** PeopleSphere exports attendance and leave data to CSV for payroll import, but it does not integrate directly with payroll processors like ADP, Gusto, or QuickBooks Payroll. If real-time payroll sync is critical, a commercial platform with native payroll integration may save you time.
 
-**You require guaranteed SLAs.** OpenHRApp's free cloud tier does not offer an SLA with financial penalties for downtime. For mission-critical HR operations where downtime has significant financial impact, a commercial platform with a contractual SLA may be necessary.
+**You require guaranteed SLAs.** PeopleSphere's free cloud tier does not offer an SLA with financial penalties for downtime. For mission-critical HR operations where downtime has significant financial impact, a commercial platform with a contractual SLA may be necessary.
 
-**You need 24/7 phone support.** OpenHRApp provides community support through GitHub, documentation, and tutorials. If your organization requires immediate phone support with guaranteed response times, commercial platforms offer this (typically in higher pricing tiers).
+**You need 24/7 phone support.** PeopleSphere provides community support through GitHub, documentation, and tutorials. If your organization requires immediate phone support with guaranteed response times, commercial platforms offer this (typically in higher pricing tiers).
 
-**You operate in a highly regulated industry requiring specific certifications.** Some industries (finance, healthcare, government) require vendors to hold specific compliance certifications (SOC 2 Type II, ISO 27001, FedRAMP). OpenHRApp has not yet obtained these certifications.
+**You operate in a highly regulated industry requiring specific certifications.** Some industries (finance, healthcare, government) require vendors to hold specific compliance certifications (SOC 2 Type II, ISO 27001, FedRAMP). PeopleSphere has not yet obtained these certifications.
 
-**You need advanced workflow automation.** If your HR processes involve complex, multi-step workflows with conditional logic across multiple systems, enterprise platforms like Workday or SAP SuccessFactors offer visual workflow builders that OpenHRApp does not yet match.
+**You need advanced workflow automation.** If your HR processes involve complex, multi-step workflows with conditional logic across multiple systems, enterprise platforms like Workday or SAP SuccessFactors offer visual workflow builders that PeopleSphere does not yet match.
 
 ## The Hybrid Approach
 
-Some organizations take a hybrid approach: use OpenHRApp for core HR operations (attendance, leave, employee records) and a specialized tool for advanced needs (e.g., a dedicated payroll system, an applicant tracking system for recruiting, or a learning management system for training). This gives you the best of both worlds — free core HR infrastructure plus specialized tools where you need them.
+Some organizations take a hybrid approach: use PeopleSphere for core HR operations (attendance, leave, employee records) and a specialized tool for advanced needs (e.g., a dedicated payroll system, an applicant tracking system for recruiting, or a learning management system for training). This gives you the best of both worlds — free core HR infrastructure plus specialized tools where you need them.
 
-OpenHRApp's CSV export makes this hybrid approach practical: export attendance and leave data, import into your payroll system, and you have a complete workflow without paying for HR software you only partially use.
+PeopleSphere's CSV export makes this hybrid approach practical: export attendance and leave data, import into your payroll system, and you have a complete workflow without paying for HR software you only partially use.
 
 ## Making the Switch: Migration Considerations
 
-If you are currently using a commercial HRMS and considering switching to OpenHRApp, here is a practical migration approach:
+If you are currently using a commercial HRMS and considering switching to PeopleSphere, here is a practical migration approach:
 
 1. **Export all data from your current system** — Employee records, attendance history, leave history, performance reviews. Get everything in CSV or Excel format.
-2. **Set up OpenHRApp** — Configure your organization structure, leave policies, shifts, and other settings before importing data.
-3. **Import employee records** — Use OpenHRApp's bulk import to add all employees at once.
+2. **Set up PeopleSphere** — Configure your organization structure, leave policies, shifts, and other settings before importing data.
+3. **Import employee records** — Use PeopleSphere's bulk import to add all employees at once.
 4. **Import historical attendance and leave data** — This can be done via the admin interface or (for large datasets) via direct database import if you self-host.
 5. **Run both systems in parallel for one pay period** — Verify that attendance and leave data matches between the old and new systems before fully switching over.
 6. **Decommission the old system** — Export one final backup, then cancel your subscription.
@@ -3517,11 +3517,11 @@ If you are currently using a commercial HRMS and considering switching to OpenHR
 
 ## The Bottom Line
 
-For the vast majority of small and medium organizations, OpenHRApp provides all the HR functionality needed — at zero cost. The trade-offs (no direct payroll integration, no contractual SLA, community-based support) are acceptable for most teams, especially given the enormous cost savings.
+For the vast majority of small and medium organizations, PeopleSphere provides all the HR functionality needed — at zero cost. The trade-offs (no direct payroll integration, no contractual SLA, community-based support) are acceptable for most teams, especially given the enormous cost savings.
 
 For larger enterprises with complex requirements, regulated environments, or mission-critical uptime needs, a commercial HRMS may be the right investment. But even then, the cost difference is worth understanding — $46,000 over three years for a 50-person company is real money that could be invested elsewhere.
 
-The best choice depends on your specific needs, budget, and priorities. We hope this honest comparison helps you make the right decision for your organization — whether that is OpenHRApp, a commercial alternative, or a hybrid of both.
+The best choice depends on your specific needs, budget, and priorities. We hope this honest comparison helps you make the right decision for your organization — whether that is PeopleSphere, a commercial alternative, or a hybrid of both.
 
 **Further Reading**
 
@@ -3530,24 +3530,24 @@ The best choice depends on your specific needs, budget, and priorities. We hope 
 
 ---
 
-*Try OpenHRApp risk-free. It is completely free — no credit card, no time limit, no catch. [Get started today](/).*
+*Try PeopleSphere risk-free. It is completely free — no credit card, no time limit, no catch. [Get started today](/).*
 
 ---
 
-## A Day in the Life: How HR Teams Use OpenHRApp to Save 10+ Hours Per Week
+## A Day in the Life: How HR Teams Use PeopleSphere to Save 10+ Hours Per Week
 
 URL: https://openhrapp.com/blog/day-in-life-hr-teams-openhrapp
 Category: Industry Insights
-Author: OpenHRApp Team
+Author: PeopleSphere Team
 Published: 2026-04-20
 
-Let's follow Priya, an HR manager at a 45-person technology company, through a typical workday. Priya's company switched to OpenHRApp six months ago after struggling with spreadsheets and email-based leave approvals. Here is how automation has transformed her daily workflow.
+Let's follow Priya, an HR manager at a 45-person technology company, through a typical workday. Priya's company switched to PeopleSphere six months ago after struggling with spreadsheets and email-based leave approvals. Here is how automation has transformed her daily workflow.
 
 ![](https://cixryuwtlwbofabctrkk.supabase.co/storage/v1/object/public/content-images/1784867413855-rcjt11z.webp)
 
 ## 8:45 AM — Morning Check-In Review
 
-Priya arrives at the office, opens OpenHRApp on her laptop, and glances at the dashboard. The real-time attendance summary shows:
+Priya arrives at the office, opens PeopleSphere on her laptop, and glances at the dashboard. The real-time attendance summary shows:
 
 - 42 of 45 employees have checked in.
 - 1 employee is marked late (checked in 18 minutes after shift start).
@@ -3569,7 +3569,7 @@ Priya checks the pending leave requests. Two requests came in overnight:
 
 ## 10:30 AM — New Hire Onboarding
 
-A new developer starts today. Priya adds them to OpenHRApp:
+A new developer starts today. Priya adds them to PeopleSphere:
 
 - Full name, email, designation (Junior Developer), department (Engineering).
 - Assigns the Engineering Manager as their line manager.
@@ -3632,9 +3632,9 @@ Across a typical workweek, Priya saves approximately 10–12 hours that were pre
 - Improving onboarding and training programs.
 - Professional development — Priya recently completed an HR analytics certification.
 
-## What Changed with OpenHRApp
+## What Changed with PeopleSphere
 
-| Task | Before OpenHRApp (per week) | With OpenHRApp (per week) | Time Saved |
+| Task | Before PeopleSphere (per week) | With PeopleSphere (per week) | Time Saved |
 | --- | --- | --- | --- |
 | Morning attendance check | 1.5 hours | 30 minutes | 1 hour |
 | Leave request processing | 2 hours | 30 minutes | 1.5 hours |
@@ -3653,15 +3653,15 @@ HR automation is not about replacing HR professionals — it is about freeing th
 
 **Further Reading**
 
-- [Getting Started with OpenHRApp: A Step-by-Step Setup Guide](/blog/getting-started-with-openhrapp) — Set up your organization from scratch in under an hour.
-- [How Selfie-Based Attendance Works in OpenHRApp](/blog/how-selfie-attendance-works) — A deep dive into the attendance system Priya relies on every morning.
-- [Managing Employee Leave with OpenHRApp](/blog/managing-leave-with-openhrapp) — How leave applications, approvals, and balance tracking work.
-- [A Guide to OpenHRApp's Performance Review Module](/blog/openhrapp-performance-review-guide) — Set up and run review cycles like Priya did.
-- [OpenHRApp Reports and Analytics](/blog/openhrapp-reports-analytics-guide) — Generate the reports that save hours of manual compilation.
+- [Getting Started with PeopleSphere: A Step-by-Step Setup Guide](/blog/getting-started-with-openhrapp) — Set up your organization from scratch in under an hour.
+- [How Selfie-Based Attendance Works in PeopleSphere](/blog/how-selfie-attendance-works) — A deep dive into the attendance system Priya relies on every morning.
+- [Managing Employee Leave with PeopleSphere](/blog/managing-leave-with-openhrapp) — How leave applications, approvals, and balance tracking work.
+- [A Guide to PeopleSphere's Performance Review Module](/blog/openhrapp-performance-review-guide) — Set up and run review cycles like Priya did.
+- [PeopleSphere Reports and Analytics](/blog/openhrapp-reports-analytics-guide) — Generate the reports that save hours of manual compilation.
 
 ---
 
-*OpenHRApp automates the administrative side of HR so you can focus on what matters: your people. Completely free. [Start saving time today](/).*
+*PeopleSphere automates the administrative side of HR so you can focus on what matters: your people. Completely free. [Start saving time today](/).*
 
 ---
 
@@ -3669,7 +3669,7 @@ HR automation is not about replacing HR professionals — it is about freeing th
 
 URL: https://openhrapp.com/blog/leave-management-best-practices
 Category: HR Management
-Author: OpenHRApp Team
+Author: PeopleSphere Team
 Published: 2026-04-06
 
 Leave management seems simple when you have five employees and the founder approves requests by text message. But as your team grows to 20, 50, or 100+ people, that informal system breaks down spectacularly. Requests get lost. Balances are calculated incorrectly. Two critical team members take leave the same week, leaving no coverage. And nobody is quite sure how many days anyone has left.
@@ -3798,26 +3798,26 @@ Integration eliminates the most common source of payroll errors: mismatched data
 
 Effective leave management is about designing policies that are clear, fair, and easy to administer — then using technology to enforce them consistently. Start with a well-documented policy. Configure your HR system to handle accruals, approvals, and balance calculations automatically. Give employees self-service access to their balances and leave history. And review your policies annually — what worked for 10 employees may need adjustment at 50.
 
-> **See it in practice:** Our guide to [managing leave with OpenHRApp](/blog/managing-leave-with-openhrapp) covers the complete leave lifecycle — employee applications, manager approvals, HR policy configuration, and team calendar visibility.
+> **See it in practice:** Our guide to [managing leave with PeopleSphere](/blog/managing-leave-with-openhrapp) covers the complete leave lifecycle — employee applications, manager approvals, HR policy configuration, and team calendar visibility.
 
 **Further Reading**
 
-- [Managing Employee Leave with OpenHRApp](/blog/managing-leave-with-openhrapp) — A practical walkthrough of leave applications, approvals, and policy configuration in OpenHRApp.
+- [Managing Employee Leave with PeopleSphere](/blog/managing-leave-with-openhrapp) — A practical walkthrough of leave applications, approvals, and policy configuration in PeopleSphere.
 
 ---
 
-*OpenHRApp provides a complete leave management system with custom leave types, automatic balance tracking, configurable workflows, and team calendars — all free. [Start managing leave effectively](/).*
+*PeopleSphere provides a complete leave management system with custom leave types, automatic balance tracking, configurable workflows, and team calendars — all free. [Start managing leave effectively](/).*
 
 ---
 
-## How Selfie-Based Attendance Works in OpenHRApp
+## How Selfie-Based Attendance Works in PeopleSphere
 
 URL: https://openhrapp.com/blog/how-selfie-attendance-works
 Category: Feature Guide
-Author: OpenHRApp Team
+Author: PeopleSphere Team
 Published: 2026-03-26
 
-One of OpenHRApp's standout features is selfie-based attendance tracking. Instead of fingerprint scanners, RFID cards, or old-school punch clocks, employees simply take a selfie using their phone — and the system captures their photo, GPS location, and timestamp all together. This guide explains exactly how it works under the hood and how to use it effectively.
+One of PeopleSphere's standout features is selfie-based attendance tracking. Instead of fingerprint scanners, RFID cards, or old-school punch clocks, employees simply take a selfie using their phone — and the system captures their photo, GPS location, and timestamp all together. This guide explains exactly how it works under the hood and how to use it effectively.
 
 ## The Check-In Flow
 
@@ -3844,7 +3844,7 @@ At the end of the workday (or shift), the employee returns to the Attendance pag
 3. Calculates the total work duration.
 4. Closes the attendance session.
 
-If an employee forgets to check out, OpenHR's auto-close mechanism kicks in. At a configured time (e.g., 10 PM), any open attendance sessions are automatically closed with a system note, and the employee is notified.
+If an employee forgets to check out, PeopleSphere's auto-close mechanism kicks in. At a configured time (e.g., 10 PM), any open attendance sessions are automatically closed with a system note, and the employee is notified.
 
 ## Identity Verification: How It Prevents Buddy Punching
 
@@ -3856,7 +3856,7 @@ Buddy punching — when a colleague checks in for an absent employee — is one 
 
 ### Privacy Safeguards
 
-Selfie verification is not facial recognition. OpenHR does not process or analyze facial features. The photo is stored as evidence for manual verification by authorized personnel only. Specifically:
+Selfie verification is not facial recognition. PeopleSphere does not process or analyze facial features. The photo is stored as evidence for manual verification by authorized personnel only. Specifically:
 
 - Photos are only visible to managers and HR/Admin — not to other employees.
 - Photos are stored securely alongside attendance records with the same access controls.
@@ -3872,11 +3872,11 @@ Every check-in captures the device's GPS coordinates. This serves multiple purpo
 
 The GPS data is displayed in the attendance logs as coordinates and, where available, as a reverse-geocoded address (e.g., "123 Main Street, Dhaka"). Managers can view check-in locations on a map for visual verification.
 
-> **Important:** GPS is only captured at the moment of check-in (and check-out, if configured). OpenHR does not track employee location continuously throughout the day. The purpose is verification, not surveillance.
+> **Important:** GPS is only captured at the moment of check-in (and check-out, if configured). PeopleSphere does not track employee location continuously throughout the day. The purpose is verification, not surveillance.
 
 ## Attendance Modes: Office vs. Factory
 
-OpenHR supports two distinct attendance modes to accommodate different work environments:
+PeopleSphere supports two distinct attendance modes to accommodate different work environments:
 
 ### Office Mode
 
@@ -3924,7 +3924,7 @@ If the camera fails to activate:
 
 - Ensure the browser has camera permission. Check the browser's site settings.
 - On iOS, make sure you are using Safari (PWA mode) — some third-party browsers have limited camera access.
-- Try the gallery upload fallback: in environments where live camera access is blocked, OpenHR allows uploading a recently taken photo as an alternative (this is configurable by the admin).
+- Try the gallery upload fallback: in environments where live camera access is blocked, PeopleSphere allows uploading a recently taken photo as an alternative (this is configurable by the admin).
 
 ### GPS Not Available
 
@@ -3955,12 +3955,12 @@ Selfie-based attendance tracking gives you biometric-level identity verification
 **Further Reading**
 
 - [The Complete Guide to Employee Attendance Tracking](/blog/employee-attendance-tracking-guide) — Compare selfie-based check-in against paper, biometric, RFID, and spreadsheet methods.
-- [Employee Privacy in the Age of Workplace Surveillance](/blog/employee-privacy-workplace-surveillance) — How OpenHR balances identity verification with employee privacy.
+- [Employee Privacy in the Age of Workplace Surveillance](/blog/employee-privacy-workplace-surveillance) — How PeopleSphere balances identity verification with employee privacy.
 - [Remote Work and HR: Adapting Your Policies for a Distributed Workforce](/blog/remote-work-hr-policies) — How selfie + GPS attendance works for distributed and hybrid teams.
 
 ---
 
-*OpenHRApp's attendance system is completely free, with no limits on employees, check-ins, or storage. [Start tracking attendance today](/).*
+*PeopleSphere's attendance system is completely free, with no limits on employees, check-ins, or storage. [Start tracking attendance today](/).*
 
 ---
 
@@ -3968,7 +3968,7 @@ Selfie-based attendance tracking gives you biometric-level identity verification
 
 URL: https://openhrapp.com/blog/employee-privacy-workplace-surveillance
 Category: Industry Insights
-Author: OpenHRApp Team
+Author: PeopleSphere Team
 Published: 2026-03-17
 
 Workplace monitoring technology has exploded. From keystroke loggers and screen recorders to GPS tracking and webcam monitoring, employers now have more tools than ever to watch what their employees are doing. But capability does not equal wisdom — and many organizations are discovering that heavy surveillance damages trust, morale, and ultimately, productivity.
@@ -4018,7 +4018,7 @@ Attendance tracking illustrates the difference between verification and surveill
 
 **Bad approach:** Require employees to install an app that tracks their location continuously from 9 AM to 6 PM, flagging any time they leave a designated geofenced area. This treats adults like parolees and generates constant anxiety.
 
-**Good approach (OpenHR's approach):** Employees take a selfie and the app captures GPS coordinates at the moment of check-in. That is it. No continuous tracking. The data shows: "Employee X checked in at 8:58 AM from location Y." It does not show where the employee went for lunch.
+**Good approach (PeopleSphere's approach):** Employees take a selfie and the app captures GPS coordinates at the moment of check-in. That is it. No continuous tracking. The data shows: "Employee X checked in at 8:58 AM from location Y." It does not show where the employee went for lunch.
 
 This approach achieves the legitimate business goal — verifying attendance and work location — without unnecessary intrusion.
 
@@ -4037,7 +4037,7 @@ Use role-based access controls (RBAC) to ensure:
 - HR can see organization-wide data but only for legitimate HR functions.
 - No single person has unrestricted access to all employee data without oversight.
 
-OpenHR implements these controls by default — every query is scoped to the user's role and organization.
+PeopleSphere implements these controls by default — every query is scoped to the user's role and organization.
 
 ### Have a Retention Policy
 
@@ -4098,12 +4098,12 @@ The goal of HR technology should be to support and empower employees, not to sur
 
 **Further Reading**
 
-- [How Selfie-Based Attendance Works in OpenHRApp](/blog/how-selfie-attendance-works) — See how OpenHR balances identity verification with privacy (GPS at check-in only, no continuous tracking).
+- [How Selfie-Based Attendance Works in PeopleSphere](/blog/how-selfie-attendance-works) — See how PeopleSphere balances identity verification with privacy (GPS at check-in only, no continuous tracking).
 - [Remote Work and HR: Adapting Your Policies for a Distributed Workforce](/blog/remote-work-hr-policies) — Privacy considerations for distributed teams, including data security for remote workers.
 
 ---
 
-*OpenHRApp is designed with employee privacy in mind: selfie verification at check-in only, GPS captured only at the moment of check-in, no continuous tracking, and role-based access controls. [Learn more](/).*
+*PeopleSphere is designed with employee privacy in mind: selfie verification at check-in only, GPS captured only at the moment of check-in, no continuous tracking, and role-based access controls. [Learn more](/).*
 
 ---
 
@@ -4111,7 +4111,7 @@ The goal of HR technology should be to support and empower employees, not to sur
 
 URL: https://openhrapp.com/blog/remote-work-hr-policies
 Category: Industry Insights
-Author: OpenHRApp Team
+Author: PeopleSphere Team
 Published: 2026-02-24
 
 The shift to remote and hybrid work is one of the most significant changes in the history of human resources. What started as a necessity has become a permanent expectation for millions of workers. But remote work introduces unique HR challenges that traditional policies — designed for in-office teams — do not address.
@@ -4221,28 +4221,28 @@ Remote work does not require reinventing HR — but it does require adapting pol
 
 **Further Reading**
 
-- [How Selfie-Based Attendance Works in OpenHRApp](/blog/how-selfie-attendance-works) — Photo + GPS check-in that works for remote and distributed teams without continuous tracking.
+- [How Selfie-Based Attendance Works in PeopleSphere](/blog/how-selfie-attendance-works) — Photo + GPS check-in that works for remote and distributed teams without continuous tracking.
 - [Employee Privacy in the Age of Workplace Surveillance](/blog/employee-privacy-workplace-surveillance) — How to adopt HR technology responsibly — verification, not surveillance.
 - [Leave Management Best Practices for Growing Teams](/blog/leave-management-best-practices) — Multi-jurisdiction leave policies, team calendars, and scaling leave across distributed teams.
 
 ---
 
-*OpenHRApp is built for remote and distributed teams — cloud-based, works as a PWA on any device, with selfie-based check-in and GPS verification. Completely free. [Get started](/).*
+*PeopleSphere is built for remote and distributed teams — cloud-based, works as a PWA on any device, with selfie-based check-in and GPS verification. Completely free. [Get started](/).*
 
 ---
 
-## A Guide to OpenHRApp's Performance Review Module
+## A Guide to PeopleSphere's Performance Review Module
 
 URL: https://openhrapp.com/blog/openhrapp-performance-review-guide
 Category: Feature Guide
-Author: OpenHRApp Team
+Author: PeopleSphere Team
 Published: 2026-02-08
 
-OpenHRApp's performance review module enables structured, multi-stage evaluations with customizable competencies and rating scales. Whether you are running annual appraisals, quarterly check-ins, or probation reviews, this guide walks you through the complete process.
+PeopleSphere's performance review module enables structured, multi-stage evaluations with customizable competencies and rating scales. Whether you are running annual appraisals, quarterly check-ins, or probation reviews, this guide walks you through the complete process.
 
 ## Overview of the Review Lifecycle
 
-A performance review in OpenHR follows a defined lifecycle:
+A performance review in PeopleSphere follows a defined lifecycle:
 
 1. **Draft** — The review cycle is created but not yet active.
 2. **Self-Assessment** — Employees rate themselves on each competency and provide written reflections.
@@ -4262,7 +4262,7 @@ Define the competencies that will be evaluated across all review cycles. Compete
 - **Name** — A short, descriptive label (e.g., "Collaboration," "Technical Expertise," "Problem-Solving").
 - **Description** — A clear explanation of what the competency means in your organizational context. This description is visible to both employees and managers during the review.
 
-OpenHR comes with six default competencies — Agility, Collaboration, Customer Focus, Developing Others, Global Mindset, and Innovation Mindset — but you can customize these completely. Add, remove, or rename competencies to match what matters to your organization.
+PeopleSphere comes with six default competencies — Agility, Collaboration, Customer Focus, Developing Others, Global Mindset, and Innovation Mindset — but you can customize these completely. Add, remove, or rename competencies to match what matters to your organization.
 
 > **Tip:** Keep your competency list to 5–8 items. Too many competencies make reviews tedious and unfocused.
 
@@ -4390,27 +4390,27 @@ Evaluates a new hire at the end of their probation period (typically 3–6 month
 
 ## Conclusion
 
-OpenHR's performance review module provides everything you need to run fair, consistent, and data-driven evaluations — from customizable competencies to multi-stage workflows to integrated attendance and leave data. Whether you are a small team running your first review cycle or a growing organization scaling your performance management process, the tools are ready.
+PeopleSphere's performance review module provides everything you need to run fair, consistent, and data-driven evaluations — from customizable competencies to multi-stage workflows to integrated attendance and leave data. Whether you are a small team running your first review cycle or a growing organization scaling your performance management process, the tools are ready.
 
 **Further Reading**
 
 - [Building a Performance Review Process That Actually Works](/blog/building-effective-performance-review-process) — General best practices for designing review cycles, competencies, and rating scales.
-- [OpenHRApp Reports and Analytics: Making Data-Driven HR Decisions](/blog/openhrapp-reports-analytics-guide) — Pull attendance and leave data into reviews and track performance trends over time.
+- [PeopleSphere Reports and Analytics: Making Data-Driven HR Decisions](/blog/openhrapp-reports-analytics-guide) — Pull attendance and leave data into reviews and track performance trends over time.
 
 ---
 
-*Set up your first performance review cycle in OpenHRApp today — completely free. [Start here](/).*
+*Set up your first performance review cycle in PeopleSphere today — completely free. [Start here](/).*
 
 ---
 
-## Managing Employee Leave with OpenHRApp
+## Managing Employee Leave with PeopleSphere
 
 URL: https://openhrapp.com/blog/managing-leave-with-openhrapp
 Category: Feature Guide
-Author: OpenHRApp Team
+Author: PeopleSphere Team
 Published: 2026-01-13
 
-OpenHRApp's leave management system handles the entire lifecycle — from application to approval to balance tracking — with minimal administrative overhead. This guide walks through how each role uses the leave system and how to configure it for your organization.
+PeopleSphere's leave management system handles the entire lifecycle — from application to approval to balance tracking — with minimal administrative overhead. This guide walks through how each role uses the leave system and how to configure it for your organization.
 
 ## For Employees: Applying for Leave
 
@@ -4519,7 +4519,7 @@ The calendar is particularly useful for:
 
 ### Leave Spanning Weekends and Holidays
 
-When an employee selects a date range, OpenHR automatically calculates the number of working days — excluding weekends and holidays. For example, if an employee takes Monday through the following Monday (8 calendar days) and the weekend falls in between, only 6 working days are deducted from their balance.
+When an employee selects a date range, PeopleSphere automatically calculates the number of working days — excluding weekends and holidays. For example, if an employee takes Monday through the following Monday (8 calendar days) and the weekend falls in between, only 6 working days are deducted from their balance.
 
 ### Half-Day Leave
 
@@ -4537,20 +4537,20 @@ At each step, all relevant parties are notified by email.
 
 ### Leave During Notice Period
 
-When an employee is serving their notice period, leave requests may follow different rules (e.g., requiring HR approval regardless of the standard workflow). OpenHR supports role-based routing rules that can be configured to handle this scenario.
+When an employee is serving their notice period, leave requests may follow different rules (e.g., requiring HR approval regardless of the standard workflow). PeopleSphere supports role-based routing rules that can be configured to handle this scenario.
 
 ## Conclusion
 
-OpenHR's leave management system handles the entire leave lifecycle — from one-click employee applications to automated balance tracking to comprehensive HR reporting. It adapts to your organization's policies, not the other way around. And like everything in OpenHR, it is completely free.
+PeopleSphere's leave management system handles the entire leave lifecycle — from one-click employee applications to automated balance tracking to comprehensive HR reporting. It adapts to your organization's policies, not the other way around. And like everything in PeopleSphere, it is completely free.
 
 **Further Reading**
 
 - [Leave Management Best Practices for Growing Teams](/blog/leave-management-best-practices) — Design leave policies that scale: accruals, carry-over, team calendars, and multi-department rules.
-- [Getting Started with OpenHRApp: A Step-by-Step Setup Guide](/blog/getting-started-with-openhrapp) — Configure your organization's leave types, workflows, and policies from scratch.
+- [Getting Started with PeopleSphere: A Step-by-Step Setup Guide](/blog/getting-started-with-openhrapp) — Configure your organization's leave types, workflows, and policies from scratch.
 
 ---
 
-*Set up your leave policies in OpenHRApp today. Free, no limits, no per-user fees. [Get started](/).*
+*Set up your leave policies in PeopleSphere today. Free, no limits, no per-user fees. [Get started](/).*
 
 ---
 
@@ -4558,7 +4558,7 @@ OpenHR's leave management system handles the entire leave lifecycle — from one
 
 URL: https://openhrapp.com/blog/rise-of-open-source-hr-software
 Category: Industry Insights
-Author: OpenHRApp Team
+Author: PeopleSphere Team
 Published: 2026-01-05
 
 The HR software market has been dominated by a handful of large, proprietary vendors for decades. Companies like Workday, SAP SuccessFactors, and BambooHR built powerful platforms — and charged accordingly. But a quiet revolution has been building: open-source HR software is reaching maturity, and organizations of all sizes are taking notice.
@@ -4575,7 +4575,7 @@ For small businesses and startups, these numbers are simply not viable. They are
 - Using spreadsheets that do not scale.
 - Going without HR software entirely, accepting the administrative burden and compliance risk.
 
-Open-source changes this equation entirely. The software itself is free. There are no per-user license fees. Organizations pay only for hosting (if self-hosting) or nothing at all (if using a free cloud tier). A 100-person company using OpenHRApp pays $0 for the software — versus potentially $24,000+ per year for a proprietary alternative.
+Open-source changes this equation entirely. The software itself is free. There are no per-user license fees. Organizations pay only for hosting (if self-hosting) or nothing at all (if using a free cloud tier). A 100-person company using PeopleSphere pays $0 for the software — versus potentially $24,000+ per year for a proprietary alternative.
 
 ## Beyond Cost: The Transparency Advantage
 
@@ -4606,15 +4606,15 @@ Open-source HR software improves faster than proprietary alternatives because of
 
 Around the world, organizations are making the switch:
 
-- A 50-person tech company in Southeast Asia switched from a $12/user/month proprietary HRMS to OpenHRApp, saving $7,200/year. They used those savings to fund an additional junior developer position.
-- A non-profit with 30 employees needed attendance tracking and leave management but had zero budget for software. OpenHRApp provided everything they needed at no cost.
-- A 200-person manufacturing company with factory shifts was quoted $30,000/year for an enterprise HRMS. They adopted OpenHRApp, customized the shift management module to their needs, and paid nothing.
+- A 50-person tech company in Southeast Asia switched from a $12/user/month proprietary HRMS to PeopleSphere, saving $7,200/year. They used those savings to fund an additional junior developer position.
+- A non-profit with 30 employees needed attendance tracking and leave management but had zero budget for software. PeopleSphere provided everything they needed at no cost.
+- A 200-person manufacturing company with factory shifts was quoted $30,000/year for an enterprise HRMS. They adopted PeopleSphere, customized the shift management module to their needs, and paid nothing.
 
 ## The Role of Managed Hosting
 
 One valid concern about open-source software is the technical expertise required to self-host. Not every organization has a DevOps engineer on staff who can manage servers, databases, and backups. This is where managed hosting (or free cloud tiers) comes in.
 
-OpenHRApp, for example, provides a free cloud-hosted version at openhrapp.com. Organizations sign up and start using the software immediately — no servers to manage, no databases to configure, no backups to schedule. The experience is identical to signing up for a proprietary SaaS product, except there is no bill at the end of the month.
+PeopleSphere, for example, provides a free cloud-hosted version at openhrapp.com. Organizations sign up and start using the software immediately — no servers to manage, no databases to configure, no backups to schedule. The experience is identical to signing up for a proprietary SaaS product, except there is no bill at the end of the month.
 
 For organizations that prefer self-hosting (for data sovereignty, compliance, or customization reasons), the option is always available. This flexibility — use our cloud, or host it yourself — is something proprietary vendors cannot offer.
 
@@ -4650,9 +4650,9 @@ The rise of open-source HR software is not just about saving money — it is abo
 
 **Further Reading**
 
-- [OpenHRApp vs Commercial HRMS: An Honest Look](/blog/openhrapp-vs-commercial-hrms-comparison) — Feature-by-feature comparison, total cost analysis, and guidance on when to choose each option.
-- [Why We Built OpenHRApp: The Story Behind the Open-Source HR Platform](/blog/why-we-built-openhrapp) — The origin story, the problems we set out to solve, and our vision for the future of HR technology.
+- [PeopleSphere vs Commercial HRMS: An Honest Look](/blog/openhrapp-vs-commercial-hrms-comparison) — Feature-by-feature comparison, total cost analysis, and guidance on when to choose each option.
+- [Why We Built PeopleSphere: The Story Behind the Open-Source HR Platform](/blog/why-we-built-openhrapp) — The origin story, the problems we set out to solve, and our vision for the future of HR technology.
 
 ---
 
-*OpenHRApp is a free, open-source HR management platform. No per-user fees, no time limits, no catch. [Start today](/).*
+*PeopleSphere is a free, open-source HR management platform. No per-user fees, no time limits, no catch. [Start today](/).*

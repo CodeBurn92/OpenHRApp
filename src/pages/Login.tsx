@@ -35,7 +35,7 @@ const BrandLogo = () => (
         <img
           src="/img/logwintech_pvt_ltd_logo.jpeg?v=20261222"
           className="w-full h-full object-contain"
-          alt="OpenHRApp Logo"
+          alt="PeopleSphere Logo"
         />
       </div>
     </div>

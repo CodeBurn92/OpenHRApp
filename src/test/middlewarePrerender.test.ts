@@ -115,7 +115,7 @@ describe('article document', () => {
     expect(blocks[0]['@type']).toBe('BlogPosting');
     expect(blocks[0].headline).toBe('How to Stop Buddy Punching');
     expect(blocks[0].author).toEqual({ '@type': 'Person', name: 'Monirul Islam' });
-    expect(blocks[0].publisher.name).toBe('OpenHRApp');
+    expect(blocks[0].publisher.name).toBe('PeopleSphere');
     expect(blocks[0].datePublished).toBe('2026-08-01T09:00:00Z');
 
     expect(blocks[1]['@type']).toBe('BreadcrumbList');
@@ -123,8 +123,8 @@ describe('article document', () => {
   });
 
   it.each([
-    ['OpenHRApp', 'Organization'],
-    ['OpenHR Team', 'Organization'],
+    ['PeopleSphere', 'Organization'],
+    ['PeopleSphere Team', 'Organization'],
     ['Monirul Islam', 'Person'],
     ['Jane Doe', 'Person'],
   ])('types the byline "%s" as a schema.org %s', async (author, expectedType) => {
