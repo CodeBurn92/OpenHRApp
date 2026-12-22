@@ -102,6 +102,32 @@ describe('employeeService.createEmployeeProfile', () => {
       password: 'initial-pass',
     });
   });
+
+  it('sends an HR role when an Admin creates an HR login profile', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(
+      JSON.stringify({ success: true, profileId: 'hr-user-id', employeeId: 'EMP-2026-HR' }),
+      { status: 201, headers: { 'Content-Type': 'application/json' } },
+    ));
+    vi.stubGlobal('fetch', fetchMock);
+    const { employeeService } = await import('../employee.service');
+
+    await employeeService.createEmployeeProfile({
+      name: 'HRName1',
+      role: 'HR',
+      createLogin: true,
+      username: 'HRName1',
+      password: 'HR@2002',
+    });
+
+    const requestBody = fetchMock.mock.calls[0][1].body as FormData;
+    const employeeData = JSON.parse(requestBody.get('employeeData') as string);
+    expect(employeeData).toMatchObject({
+      role: 'HR',
+      createLogin: true,
+      username: 'HRName1',
+      password: 'HR@2002',
+    });
+  });
 });
 
 describe('employeeService.enableEmployeeLogin', () => {

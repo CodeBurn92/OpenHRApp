@@ -76,8 +76,16 @@ export async function handler(req: Request): Promise<Response> {
     } else if (body.username || body.password) {
       return jsonError(400, 'Username and password require Create login access');
     }
-    if (requestedRole && requestedRole !== 'EMPLOYEE') {
-      return jsonError(400, 'New employee profiles do not include application login roles');
+    const allowedCreatedRoles = new Set(['EMPLOYEE', 'HR', 'MANAGER', 'TEAM_LEAD', 'MANAGEMENT', 'ADMIN']);
+    const newProfileRole = requestedRole || 'EMPLOYEE';
+    if (!allowedCreatedRoles.has(newProfileRole)) {
+      return jsonError(400, 'Invalid account role');
+    }
+    if (newProfileRole === 'HR' && callerProfile.role !== 'ADMIN') {
+      return jsonError(403, 'Only an organization Admin can create HR accounts');
+    }
+    if (newProfileRole !== 'EMPLOYEE' && callerProfile.role !== 'ADMIN') {
+      return jsonError(403, 'Only an organization Admin can create privileged accounts');
     }
     if (employeeIdInput.length > 80) return jsonError(400, 'Employee ID must be 80 characters or fewer');
     if (lineManagerId && !uuidPattern.test(lineManagerId)) return jsonError(400, 'Invalid Reports To selection');
@@ -176,7 +184,7 @@ export async function handler(req: Request): Promise<Response> {
         name,
         email: email || null,
         username: null,
-        role: 'EMPLOYEE',
+        role: newProfileRole,
         employee_id: employeeId,
         department: nullableString(body.department),
         designation: nullableString(body.designation),
@@ -210,7 +218,7 @@ export async function handler(req: Request): Promise<Response> {
       const token = crypto.randomUUID();
       const { error: tokenError } = await adminClient
         .from('profile_login_link_tokens')
-        .insert({ token, profile_id: profile.id, username });
+        .insert({ token, profile_id: profile.id, username, role: newProfileRole });
       if (tokenError) {
         await cleanupCreatedProfile(adminClient, profile.id, avatarPath);
         console.error('[CREATE-EMPLOYEE-PROFILE] Login token creation failed:', tokenError.message);
@@ -246,6 +254,7 @@ export async function handler(req: Request): Promise<Response> {
             id: authData.user.id,
             auth_user_id: authData.user.id,
             username,
+            role: newProfileRole,
           })
           .eq('id', profile.id)
           .eq('auth_user_id', null)

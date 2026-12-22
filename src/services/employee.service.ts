@@ -133,7 +133,7 @@ export const employeeService = {
       location: emp.location,
       emergencyContact: emp.emergencyContact,
       salary: emp.salary,
-      role: 'EMPLOYEE',
+      role: emp.role || 'EMPLOYEE',
       createLogin: emp.createLogin === true,
       username: emp.createLogin ? emp.username : undefined,
       password: emp.createLogin ? emp.password : undefined,

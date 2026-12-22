@@ -21,6 +21,7 @@ export const changelog: ChangelogRelease[] = [
       { type: 'feature', description: 'Organization Admin and HR can create directory-only employee profiles without an invitation or login account; existing employee login accounts remain available.' },
       { type: 'feature', description: 'Admin/HR can enable username/password login later for a directory-only employee profile and share the initial credentials directly, without sending an invitation.' },
       { type: 'feature', description: 'The Create Employee Profile form can now create login access immediately with an Admin/HR-selected username and initial password.' },
+      { type: 'feature', description: 'Admin can select the account role, including HR, when creating a new employee profile and login account.' },
       { type: 'fix', description: 'Connected delete and offboard employee actions to their Edge Function routes, so confirmed actions now actually remove or deactivate profiles instead of showing success for an unexecuted operation.' },
       { type: 'fix', description: 'Hide delete, offboard, and reactivate controls for the signed-in user in Organization Directory so an Admin cannot act on their own profile.' },
       { type: 'fix', description: 'Prevent create-time login setup from leaving an Auth account disconnected from the employee profile; repair username/profile linking and verify the login mapping before returning success.' },
