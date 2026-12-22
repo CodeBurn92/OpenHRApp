@@ -790,15 +790,17 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
 
             {/* Login Identifier & Role Badge */}
             <div className="mt-4 pt-4 border-t border-slate-50 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-1.5 text-slate-400 min-w-0 flex-1">
-                <UserRound size={10} className="flex-shrink-0" />
+              <div className={`flex items-center gap-2 min-w-0 flex-1 px-2.5 py-1.5 rounded-lg ${
+                emp.hasLogin ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'
+              }`}>
+                <UserRound size={11} className="flex-shrink-0" />
                 <span className="text-[9px] font-bold truncate">
                   {emp.hasLogin
-                    ? (emp.username ? `@${emp.username}` : emp.email || 'Email sign-in')
-                    : 'Profile only · no login'}
+                    ? (emp.username ? `@${emp.username}` : emp.email || 'Login enabled')
+                    : 'Profile only'}
                 </span>
               </div>
-              <span className={`flex-shrink-0 px-2.5 py-1 rounded-md text-[8px] font-semibold uppercase tracking-widest ${emp.role === 'ADMIN' ? 'bg-rose-100 text-rose-700' : 'bg-primary-light text-primary'}`}>
+              <span className={`flex-shrink-0 px-2.5 py-1.5 rounded-lg text-[8px] font-semibold uppercase tracking-widest ${emp.role === 'ADMIN' ? 'bg-rose-100 text-rose-700' : 'bg-primary-light text-primary'}`}>
                 {emp.role}
               </span>
             </div>
@@ -879,10 +881,29 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
           <div className="bg-white rounded-2xl w-full max-w-3xl shadow-xl overflow-hidden animate-in zoom-in duration-300">
             <div className="bg-primary p-8 flex justify-between items-center text-white">
               <div className="flex items-center gap-4">
-                <div className="p-3 bg-white/10 rounded-2xl"><UserPlus size={24}/></div>
-                <h3 className="text-xl font-semibold uppercase tracking-tight">{editingId ? 'Edit Employee Profile' : 'Create Employee Profile'}</h3>
+                <div className="p-3 bg-white/12 border border-white/10 rounded-2xl shadow-sm"><UserPlus size={24}/></div>
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-blue-100 mb-1">
+                    {editingId ? 'Personnel record' : 'New personnel record'}
+                  </p>
+                  <h3 className="text-xl font-semibold tracking-tight">{editingId ? 'Edit Employee Profile' : 'Create Employee Profile'}</h3>
+                </div>
               </div>
-              <button onClick={() => setShowModal(false)} className="hover:bg-white/10 p-2 rounded-xl"><X size={28} /></button>
+              <div className="flex items-center gap-3">
+                {editingId && (
+                  <span className={`hidden sm:inline-flex items-center gap-2 px-3 py-2 rounded-xl text-[10px] font-bold uppercase tracking-widest border ${
+                    editingHasLogin
+                      ? 'bg-emerald-400/15 text-emerald-100 border-emerald-300/20'
+                      : 'bg-white/10 text-blue-100 border-white/10'
+                  }`}>
+                    <span className={`w-2 h-2 rounded-full ${editingHasLogin ? 'bg-emerald-300' : 'bg-slate-300'}`} />
+                    {editingHasLogin ? 'Login enabled' : 'Profile only'}
+                  </span>
+                )}
+                <button type="button" onClick={() => setShowModal(false)} className="hover:bg-white/10 p-2 rounded-xl transition-colors" aria-label="Close employee profile">
+                  <X size={24} />
+                </button>
+              </div>
             </div>
             
             <form onSubmit={handleSubmit} className="p-10 space-y-8 max-h-[80vh] overflow-y-auto no-scrollbar">
@@ -933,6 +954,15 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
                 {editingHasLogin ? (
                   <>
                     <div className="space-y-1.5">
+                      <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 mb-4">
+                        <div className="flex items-center gap-3">
+                          <div className="p-2 rounded-xl bg-emerald-100 text-emerald-700"><ShieldCheck size={18} /></div>
+                          <div>
+                            <p className="text-sm font-bold text-emerald-900">Login access enabled</p>
+                            <p className="text-xs text-emerald-700 mt-0.5">This employee can sign in with the username and password below.</p>
+                          </div>
+                        </div>
+                      </div>
                       <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest px-1">Username</label>
                       <input
                         type="text"

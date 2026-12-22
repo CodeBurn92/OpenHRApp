@@ -55,7 +55,7 @@ function mapProfileToEmployee(r: any): Employee {
     teamId: r.team_id || undefined,
     shiftId: r.shift_id || undefined,
     organizationId: r.organization_id,
-    name: r.name || 'No Name',
+    name: (typeof r.name === 'string' && r.name.trim()) ? r.name.trim() : 'Unnamed Employee',
     email: r.email || r.work_email || '',
     role: (r.role || 'EMPLOYEE').toUpperCase(),
     department: getDirectoryDepartment(r.department),
