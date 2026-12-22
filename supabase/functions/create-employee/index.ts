@@ -65,7 +65,7 @@ export async function handler(req: Request): Promise<Response> {
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return jsonError(400, 'Enter a valid contact email or leave it blank');
     }
-    const createLogin = body.createLogin === true;
+    const createLogin = body.createLogin !== false;
     const username = typeof body.username === 'string' ? normalizeUsername(body.username) : '';
     const password = typeof body.password === 'string' ? body.password : '';
     if (createLogin) {

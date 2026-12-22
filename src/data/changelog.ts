@@ -25,6 +25,7 @@ export const changelog: ChangelogRelease[] = [
       { type: 'fix', description: 'Hide delete, offboard, and reactivate controls for the signed-in user in Organization Directory so an Admin cannot act on their own profile.' },
       { type: 'fix', description: 'Prevent create-time login setup from leaving an Auth account disconnected from the employee profile; repair username/profile linking and verify the login mapping before returning success.' },
       { type: 'fix', description: 'Removed stale Unknown employee/auth records and refined login-status presentation in the employee card and edit profile modal.' },
+      { type: 'feature', description: 'Creating an employee profile now creates login access by default. Username and initial password are required during creation, with no separate profile-only option.' },
       { type: 'improvement', description: 'Removed employee self-signup and invitation acceptance. Existing login-enabled profiles can still be managed without changing their login credentials.' },
       { type: 'fix', description: 'Refresh the PostgREST schema cache after adding the profile-to-login identity link so new employee profiles can be saved immediately.' },
       { type: 'fix', description: 'Refresh the login and demo-login logo URL so browsers and installed PWAs fetch updated image content instead of reusing a stale cached image.' },

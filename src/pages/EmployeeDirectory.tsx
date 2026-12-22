@@ -202,7 +202,7 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
     employeeId: '', 
     username: '',
     password: '',
-    createLogin: false,
+    createLogin: true,
     nid: '',
     role: 'EMPLOYEE' as any,
     department: '',
@@ -1025,26 +1025,15 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
                 )}
 
                 {!editingId && (
-                  <div className="md:col-span-2 rounded-2xl border border-slate-200 p-5 space-y-4">
-                    <label className="flex items-start gap-3 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={formState.createLogin}
-                        onChange={e => setFormState({
-                          ...formState,
-                          createLogin: e.target.checked,
-                          username: e.target.checked ? formState.username : '',
-                          password: e.target.checked ? formState.password : '',
-                        })}
-                        className="mt-1 h-4 w-4"
-                      />
-                      <span>
-                        <span className="block text-sm font-bold text-slate-700">Create login access</span>
-                        <span className="block mt-1 text-xs text-slate-500">Set a username and initial password now. No invitation is sent.</span>
-                      </span>
-                    </label>
-                    {formState.createLogin && (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="md:col-span-2 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 space-y-4">
+                    <div className="flex items-start gap-3">
+                      <div className="p-2 rounded-xl bg-emerald-100 text-emerald-700"><ShieldCheck size={18} /></div>
+                      <div>
+                        <p className="text-sm font-bold text-emerald-900">Login access will be created</p>
+                        <p className="text-xs text-emerald-700 mt-1">Set the username and initial password now. Share them directly; no invitation email is sent.</p>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="space-y-1.5">
                           <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest px-1">Login Username</label>
                           <input
@@ -1079,7 +1068,6 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
                           </div>
                         </div>
                       </div>
-                    )}
                   </div>
                 )}
                 
