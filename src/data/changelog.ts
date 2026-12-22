@@ -27,6 +27,7 @@ export const changelog: ChangelogRelease[] = [
       { type: 'fix', description: 'Removed stale Unknown employee/auth records and refined login-status presentation in the employee card and edit profile modal.' },
       { type: 'feature', description: 'Creating an employee profile now creates login access by default. Username and initial password are required during creation, with no separate profile-only option.' },
       { type: 'fix', description: 'Employees can update their own name, contact details, and profile avatar. Admin/HR-only organization fields remain restricted.' },
+      { type: 'fix', description: 'Notification clicks now navigate to the correct module, announcement notifications can highlight or report missing records, and the Announcements page has a clear professional empty state with refresh and create actions.' },
       { type: 'improvement', description: 'Removed employee self-signup and invitation acceptance. Existing login-enabled profiles can still be managed without changing their login credentials.' },
       { type: 'fix', description: 'Refresh the PostgREST schema cache after adding the profile-to-login identity link so new employee profiles can be saved immediately.' },
       { type: 'fix', description: 'Refresh the login and demo-login logo URL so browsers and installed PWAs fetch updated image content instead of reusing a stale cached image.' },

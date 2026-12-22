@@ -10,6 +10,7 @@ interface Props {
   onEdit?: (announcement: Announcement) => void;
   onDelete?: (id: string) => void;
   truncate?: boolean;
+  highlighted?: boolean;
 }
 
 function timeAgo(dateStr: string): string {
@@ -33,6 +34,7 @@ export const AnnouncementCard: React.FC<Props> = ({
   onEdit,
   onDelete,
   truncate = false,
+  highlighted = false,
 }) => {
   const [expanded, setExpanded] = useState(false);
   const isUrgent = announcement.priority === 'URGENT';
@@ -43,9 +45,9 @@ export const AnnouncementCard: React.FC<Props> = ({
   const showTruncated = truncate && !expanded && contentLong;
 
   return (
-    <div className={`bg-white rounded-2xl border shadow-sm overflow-hidden transition-all ${
+    <div id={`announcement-${announcement.id}`} className={`bg-white rounded-2xl border shadow-sm overflow-hidden transition-all ${
       isUrgent ? 'border-l-4 border-l-rose-400 border-rose-100' : 'border-slate-100'
-    }`}>
+    } ${highlighted ? 'ring-2 ring-primary/40 ring-offset-2 animate-pulse' : ''}`}>
       <div className="p-5">
         {/* Header */}
         <div className="flex items-start justify-between gap-3">

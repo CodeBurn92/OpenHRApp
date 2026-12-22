@@ -1,6 +1,6 @@
 
-import React, { useState, useMemo } from 'react';
-import { Megaphone, Plus, Loader2, AlertTriangle, Inbox } from 'lucide-react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { Megaphone, Plus, Loader2, AlertTriangle, Inbox, RefreshCw } from 'lucide-react';
 import { hrService } from '../services/hrService';
 import { Announcement } from '../types';
 import { useAnnouncements } from '../hooks/announcements/useAnnouncements';
@@ -12,12 +12,13 @@ import { AdFrame } from '../components/ads/AdBanner';
 
 interface Props {
   user: any;
+  selectedAnnouncementId?: string;
 }
 
-const Announcements: React.FC<Props> = ({ user }) => {
+const Announcements: React.FC<Props> = ({ user, selectedAnnouncementId }) => {
   const { canPerformAction, subscription } = useSubscription();
   const canWrite = canPerformAction('write');
-  const { announcements, visibleAnnouncements, isLoading } = useAnnouncements(user);
+  const { announcements, visibleAnnouncements, isLoading, refresh } = useAnnouncements(user);
   const [showModal, setShowModal] = useState(false);
   const [editingAnnouncement, setEditingAnnouncement] = useState<Announcement | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
@@ -26,6 +27,18 @@ const Announcements: React.FC<Props> = ({ user }) => {
 
   // Show all announcements for admin/HR (even expired/targeted), visible for others
   const displayAnnouncements = isAdminHR ? announcements : visibleAnnouncements;
+  const selectedAnnouncement = selectedAnnouncementId
+    ? displayAnnouncements.find(announcement => announcement.id === selectedAnnouncementId)
+    : undefined;
+
+  useEffect(() => {
+    if (!selectedAnnouncementId || isLoading) return;
+    const timer = window.setTimeout(() => {
+      document.getElementById(`announcement-${selectedAnnouncementId}`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 120);
+    return () => window.clearTimeout(timer);
+  }, [selectedAnnouncementId, isLoading, displayAnnouncements]);
 
   // Sort: urgent first, then by created date desc
   const sortedAnnouncements = useMemo(() => {
@@ -111,12 +124,42 @@ const Announcements: React.FC<Props> = ({ user }) => {
         )}
       </div>
 
+      {selectedAnnouncementId && !selectedAnnouncement && !isLoading && (
+        <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-amber-800">
+          <AlertTriangle size={18} className="mt-0.5 flex-shrink-0" />
+          <div>
+            <p className="text-sm font-bold">This announcement is no longer available</p>
+            <p className="mt-1 text-xs text-amber-700">It may have been deleted or expired.</p>
+          </div>
+        </div>
+      )}
+
       {/* List */}
       {sortedAnnouncements.length === 0 ? (
-        <div className="text-center py-16">
-          <Inbox size={48} className="mx-auto text-slate-200 mb-4" />
-          <p className="text-slate-400 font-medium">No announcements yet</p>
-          <p className="text-xs text-slate-300 mt-1">Create one to get started</p>
+        <div className="text-center py-16 px-6 rounded-3xl border border-slate-100 bg-white">
+          <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-slate-50 flex items-center justify-center">
+            <Inbox size={28} className="text-slate-300" />
+          </div>
+          <p className="text-slate-700 font-semibold">No announcements available</p>
+          <p className="text-xs text-slate-400 mt-1.5">
+            {isAdminHR ? 'Create an announcement to share an update with your organization.' : 'You will see new organization announcements here.'}
+          </p>
+          {isAdminHR && canWrite && (
+            <button
+              type="button"
+              onClick={() => { setEditingAnnouncement(null); setShowModal(true); }}
+              className="mt-5 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-white text-xs font-bold"
+            >
+              <Plus size={14} /> Create announcement
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => { void refresh(); }}
+            className="mt-3 mx-auto block text-xs font-semibold text-slate-400 hover:text-primary"
+          >
+            <span className="inline-flex items-center gap-1"><RefreshCw size={12} /> Refresh</span>
+          </button>
         </div>
       ) : (
         <div className="space-y-3">
@@ -129,6 +172,7 @@ const Announcements: React.FC<Props> = ({ user }) => {
               onEdit={canWrite ? handleEdit : undefined}
               onDelete={canWrite ? handleDelete : undefined}
               truncate
+              highlighted={selectedAnnouncementId === a.id}
             />
           ))}
         </div>

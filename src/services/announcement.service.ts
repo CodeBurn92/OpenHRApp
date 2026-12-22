@@ -1,6 +1,6 @@
 
 import { supabase, isSupabaseConfigured } from './supabase';
-import { apiClient } from './api.client';
+import { apiClient, resolveOrgId } from './api.client';
 import { Announcement, AnnouncementPriority, Role } from '../types';
 import { notificationService } from './notification.service';
 import { employeeService } from './employee.service';
@@ -10,7 +10,7 @@ export const announcementService = {
   async getAnnouncements(): Promise<Announcement[]> {
     if (!isSupabaseConfigured()) return [];
     try {
-      const orgId = apiClient.getOrganizationId();
+      const orgId = apiClient.getOrganizationId() || await resolveOrgId();
       let query = supabase
         .from('announcements')
         .select('*')

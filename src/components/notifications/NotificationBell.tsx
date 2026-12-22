@@ -5,7 +5,7 @@ import { useNotifications } from '../../hooks/notifications/useNotifications';
 import { AppNotification, NotificationType, EmailDigestFrequency } from '../../types';
 
 interface NotificationBellProps {
-  onNavigate: (path: string) => void;
+  onNavigate: (path: string, params?: any) => void;
 }
 
 const typeIcons: Record<NotificationType, React.ReactNode> = {
@@ -50,6 +50,27 @@ function timeAgo(dateStr: string): string {
   return date.toLocaleDateString();
 }
 
+function resolveNotificationTarget(notification: AppNotification): { path: string; params?: any } | null {
+  const normalized = notification.actionUrl?.toString().trim().replace(/^\/+/, '').replace(/^#\/+/, '');
+  if (normalized) {
+    const params = notification.referenceId ? { referenceId: notification.referenceId } : undefined;
+    return { path: normalized, params };
+  }
+
+  const fallbackPaths: Partial<Record<NotificationType, string>> = {
+    ANNOUNCEMENT: 'announcements',
+    LEAVE: 'leave',
+    ATTENDANCE: 'attendance',
+    REVIEW: 'performance-review',
+    NEW_REGISTRATION: 'directory',
+    UPGRADE_REQUEST: 'upgrade',
+  };
+  const path = fallbackPaths[notification.type];
+  return path
+    ? { path, params: notification.referenceId ? { referenceId: notification.referenceId } : undefined }
+    : null;
+}
+
 const NotificationBell: React.FC<NotificationBellProps> = ({ onNavigate }) => {
   const { notifications, unreadCount, markAsRead, markAllAsRead, userPreferences, updatePreferences } = useNotifications();
   const [isOpen, setIsOpen] = useState(false);
@@ -83,8 +104,9 @@ const NotificationBell: React.FC<NotificationBellProps> = ({ onNavigate }) => {
     if (!notification.isRead) {
       await markAsRead(notification.id);
     }
-    if (notification.actionUrl) {
-      onNavigate(notification.actionUrl);
+    const target = resolveNotificationTarget(notification);
+    if (target) {
+      onNavigate(target.path, target.params);
     }
     setIsOpen(false);
     setShowPrefs(false);
@@ -246,7 +268,7 @@ const NotificationBell: React.FC<NotificationBellProps> = ({ onNavigate }) => {
               {/* Footer */}
               <div className="border-t border-slate-100 px-4 py-2.5">
                 <button
-                  onClick={() => { onNavigate('announcements'); setIsOpen(false); }}
+                  onClick={() => { onNavigate('announcements', null); setIsOpen(false); }}
                   className="text-xs text-primary hover:text-primary/80 font-medium transition-colors"
                 >
                   View All Announcements

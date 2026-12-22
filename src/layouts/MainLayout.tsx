@@ -11,7 +11,7 @@ import AvatarImage from '../components/AvatarImage';
 interface MainLayoutProps {
   children: React.ReactNode;
   currentPath: string;
-  onNavigate: (path: string) => void;
+  onNavigate: (path: string, params?: any) => void;
 }
 
 const MainLayout: React.FC<MainLayoutProps> = ({ children, currentPath, onNavigate }) => {
@@ -19,8 +19,8 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, currentPath, onNaviga
   const { darkMode, setDarkModePreference } = useTheme();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  const handleNavigate = (path: string) => {
-    onNavigate(path);
+  const handleNavigate = (path: string, params?: any) => {
+    onNavigate(path, params);
     setIsMobileMenuOpen(false);
   };
 
