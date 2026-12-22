@@ -150,7 +150,7 @@ export interface Attendance {
   date: string;
   checkIn?: string;
   checkOut?: string;
-  status: 'PRESENT' | 'ABSENT' | 'LATE' | 'LEAVE' | 'EARLY_OUT' | 'HALF_DAY';
+  status: 'PRESENT' | 'ABSENT' | 'LEAVE' | 'EARLY_OUT' | 'HALF_DAY';
   location?: { lat: number; lng: number; address?: string };
   remarks?: string;
   selfie?: string;
@@ -426,7 +426,6 @@ export interface CompetencyRating {
 export interface AttendanceSummary {
   totalWorkingDays: number;
   presentDays: number;
-  lateDays: number;
   absentDays: number;
   earlyOutDays: number;
   attendancePercentage: number;
@@ -441,7 +440,6 @@ export interface EmployeeAttendanceSummary {
   totalWorkingDays: number;
   presentDays: number;
   absentDays: number;
-  lateDays: number;
   leaveDays: number;
   halfDays: number;
   attendancePercentage: number;

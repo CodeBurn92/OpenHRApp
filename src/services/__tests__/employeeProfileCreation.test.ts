@@ -33,6 +33,7 @@ describe('employeeService.createEmployeeProfile', () => {
     mocks.getSession.mockReset().mockResolvedValue({
       data: { session: { access_token: 'admin-session-token' } },
     });
+
     mocks.notify.mockReset();
   });
 
@@ -75,5 +76,61 @@ describe('employeeService.createEmployeeProfile', () => {
     expect(employeeData).not.toHaveProperty('username');
     expect(employeeData).not.toHaveProperty('password');
     expect(mocks.notify).toHaveBeenCalledOnce();
+  });
+});
+
+describe('employeeService.enableEmployeeLogin', () => {
+  beforeEach(() => {
+    vi.resetModules();
+    vi.stubEnv('VITE_SUPABASE_URL', 'https://supabase.example');
+    mocks.getSession.mockReset().mockResolvedValue({
+      data: { session: { access_token: 'admin-session-token' } },
+    });
+    mocks.notify.mockReset();
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it('creates login access using the employee profile and Admin/HR credentials', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(
+      JSON.stringify({ success: true, profileId: 'auth-user-id', username: 'akhilesh' }),
+      { status: 201, headers: { 'Content-Type': 'application/json' } },
+    ));
+    vi.stubGlobal('fetch', fetchMock);
+    const { employeeService } = await import('../employee.service');
+
+    await employeeService.enableEmployeeLogin('profile-id', 'akhilesh', 'initial-pass');
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://supabase.example/functions/v1/enable-employee-login',
+      expect.objectContaining({
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer admin-session-token',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          profileId: 'profile-id',
+          username: 'akhilesh',
+          password: 'initial-pass',
+        }),
+      }),
+    );
+    expect(mocks.notify).toHaveBeenCalledOnce();
+  });
+
+  it('surfaces server errors and does not notify on failure', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(
+      JSON.stringify({ message: 'That username is already used' }),
+      { status: 409, headers: { 'Content-Type': 'application/json' } },
+    )));
+    const { employeeService } = await import('../employee.service');
+
+    await expect(employeeService.enableEmployeeLogin('profile-id', 'akhilesh', 'initial-pass'))
+      .rejects.toThrow('That username is already used');
+    expect(mocks.notify).not.toHaveBeenCalled();
   });
 });

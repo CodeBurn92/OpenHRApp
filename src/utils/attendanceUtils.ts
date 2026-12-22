@@ -38,7 +38,7 @@ export const mergeCheckOutRemarks = (existing: string | undefined, entered: stri
  * Logic: 
  * - Check In = Earliest Punch
  * - Check Out = Latest Punch
- * - Status = the latest record's status. A stored LATE value counts as PRESENT.
+ * - Status = the latest record's status.
  */
 export const consolidateAttendance = (logs: Attendance[]): Attendance[] => {
   const groupedMap = new Map<string, Attendance>();
@@ -266,7 +266,7 @@ export const calculateEmployeeSummaries = (params: {
     dateSet.add(rec.date);
     recordedDateMap.set(rec.employeeId, dateSet);
 
-    if (rec.status === 'PRESENT' || rec.status === 'LATE') {
+    if (rec.status === 'PRESENT') {
       const set = presentMap.get(rec.employeeId) || new Set();
       set.add(rec.date);
       presentMap.set(rec.employeeId, set);
@@ -381,7 +381,6 @@ export const calculateEmployeeSummaries = (params: {
     }
 
     const presentDays = presentMap.get(emp.id)?.size ?? 0;
-    const lateDays = 0;
     const recordedAbsentDays = absentMap.get(emp.id)?.size ?? 0;
     const halfDays = halfDayMap.get(emp.id)?.size ?? 0;
     // Absent = explicitly marked absent records + gap analysis (working days with no punch)
@@ -389,7 +388,7 @@ export const calculateEmployeeSummaries = (params: {
 
     const effectiveWorkingDays = Math.max(1, totalWorkingDays - leaveDays);
     const attendancePercentage = Math.round(
-      ((presentDays + lateDays) / effectiveWorkingDays) * 100
+      (presentDays / effectiveWorkingDays) * 100
     );
 
     return {
@@ -400,7 +399,6 @@ export const calculateEmployeeSummaries = (params: {
       totalWorkingDays,
       presentDays,
       absentDays,
-      lateDays,
       leaveDays,
       halfDays,
       attendancePercentage: Math.min(100, attendancePercentage),

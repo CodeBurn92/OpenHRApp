@@ -215,7 +215,7 @@ Deno.serve(async (req: Request) => {
 
     // ── Step 5: Re-seed attendance (last 30 days) ────────────────────────────
     const attendanceRows: Record<string, unknown>[] = [];
-    const statuses = ['PRESENT', 'PRESENT', 'PRESENT', 'PRESENT', 'PRESENT', 'PRESENT', 'PRESENT', 'PRESENT', 'LATE', 'ABSENT']; // ~80% present, 10% late, 10% absent
+    const statuses = ['PRESENT', 'PRESENT', 'PRESENT', 'PRESENT', 'PRESENT', 'PRESENT', 'PRESENT', 'PRESENT', 'ABSENT']; // ~90% present, 10% absent
 
     for (const profile of profiles) {
       for (let days = 30; days >= 0; days--) {
@@ -225,7 +225,7 @@ Deno.serve(async (req: Request) => {
         if (dayOfWeek === 0 || dayOfWeek === 6) continue;
 
         const status = statuses[Math.floor(Math.random() * statuses.length)];
-        const checkInHour = status === 'LATE' ? 9 + Math.floor(Math.random() * 2) : 8 + Math.floor(Math.random() * 1);
+        const checkInHour = 8 + Math.floor(Math.random() * 1);
         const checkInMinute = Math.floor(Math.random() * 30);
         const checkInTime = `${String(checkInHour).padStart(2, '0')}:${String(checkInMinute).padStart(2, '0')}:00`;
 
@@ -243,7 +243,7 @@ Deno.serve(async (req: Request) => {
           check_in: status === 'ABSENT' ? null : `${checkInTime}`,
           check_out: checkOutTime,
           status,
-          note: status === 'LATE' ? 'Traffic delay' : status === 'ABSENT' ? 'Sick day' : null,
+          note: status === 'ABSENT' ? 'Sick day' : null,
           created: date,
           updated: date,
         });

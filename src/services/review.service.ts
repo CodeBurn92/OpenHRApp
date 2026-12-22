@@ -94,7 +94,6 @@ const mapReviewRecord = (r: any): PerformanceReview => {
     attendanceSummary: {
       totalWorkingDays: r.total_working_days || 0,
       presentDays: r.present_days || 0,
-      lateDays: r.late_days || 0,
       absentDays: r.absent_days || 0,
       earlyOutDays: r.early_out_days || 0,
       attendancePercentage: r.attendance_percentage || 0,
@@ -219,7 +218,7 @@ export const reviewService = {
     if (!isSupabaseConfigured()) return null;
     const orgId = apiClient.getOrganizationId();
 
-    let attendanceSummary: AttendanceSummary = { totalWorkingDays: 0, presentDays: 0, lateDays: 0, absentDays: 0, earlyOutDays: 0, attendancePercentage: 0 };
+    let attendanceSummary: AttendanceSummary = { totalWorkingDays: 0, presentDays: 0, absentDays: 0, earlyOutDays: 0, attendancePercentage: 0 };
     let leaveSummary: LeaveSummary = { typeBreakdown: {}, totalLeaveDays: 0 };
 
     try {
@@ -243,7 +242,6 @@ export const reviewService = {
         status: 'DRAFT',
         organization_id: orgId,
         present_days: attendanceSummary.presentDays,
-        late_days: attendanceSummary.lateDays,
         absent_days: attendanceSummary.absentDays,
         early_out_days: attendanceSummary.earlyOutDays,
         attendance_percentage: attendanceSummary.attendancePercentage,
@@ -326,7 +324,7 @@ export const reviewService = {
   // ─── Attendance & Leave Summaries ────────────────────────────
 
   async calculateAttendanceSummary(employeeId: string, startDate: string, endDate: string): Promise<AttendanceSummary> {
-    const summary: AttendanceSummary = { totalWorkingDays: 0, presentDays: 0, lateDays: 0, absentDays: 0, earlyOutDays: 0, attendancePercentage: 0 };
+    const summary: AttendanceSummary = { totalWorkingDays: 0, presentDays: 0, absentDays: 0, earlyOutDays: 0, attendancePercentage: 0 };
     if (!isSupabaseConfigured()) return summary;
     try {
       const { data, error } = await supabase
@@ -353,7 +351,7 @@ export const reviewService = {
       summary.totalWorkingDays = consolidated.length;
       consolidated.forEach(log => {
         const status = (log.status || '').toUpperCase();
-        if (status === 'PRESENT' || status === 'LATE') summary.presentDays++;
+        if (status === 'PRESENT') summary.presentDays++;
         else if (status === 'ABSENT') summary.absentDays++;
         else if (status === 'EARLY_OUT') { summary.earlyOutDays++; summary.presentDays++; }
       });

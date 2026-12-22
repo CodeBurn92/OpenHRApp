@@ -29,6 +29,7 @@ export const hrService = {
   // Employee
   getEmployees: employeeService.getEmployees,
   createEmployeeProfile: employeeService.createEmployeeProfile,
+  enableEmployeeLogin: employeeService.enableEmployeeLogin,
   updateProfile: employeeService.updateProfile,
   deleteEmployee: employeeService.deleteEmployee,
   offboardEmployee: employeeService.offboardEmployee,

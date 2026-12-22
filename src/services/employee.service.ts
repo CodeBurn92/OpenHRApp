@@ -152,6 +152,20 @@ export const employeeService = {
     return result;
   },
 
+  async enableEmployeeLogin(profileId: string, username: string, password: string) {
+    const result = await postAuthenticatedFunction<{
+      success: boolean;
+      profileId: string;
+      username: string;
+      warning?: string;
+    }>('enable-employee-login', { profileId, username, password });
+    if (!result.success || !result.profileId) throw new Error('Could not enable employee login access');
+
+    employeeService.clearCache();
+    apiClient.notify();
+    return result;
+  },
+
   async updateProfile(
     id: string,
     updates: Partial<Employee> | any,

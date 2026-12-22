@@ -43,7 +43,7 @@ function mapAttendance(r: any): Attendance {
     date: r.date,
     checkIn: r.check_in,
     checkOut: r.check_out || '',
-    status: (r.status === 'LATE' ? 'PRESENT' : r.status) as any,
+    status: r.status as any,
     location: {
       lat: Number(r.latitude) || 0,
       lng: Number(r.longitude) || 0,

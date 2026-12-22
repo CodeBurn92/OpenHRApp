@@ -636,16 +636,16 @@ const AppContent: React.FC = () => {
     if (showRegister) {
       return <RegisterOrganization onBack={() => { setShowRegister(false); setShowLanding(true); }} onSuccess={login} />;
     }
-    if (!showLanding) {
+    // if (!showLanding) {
       return <Login onLoginSuccess={login} onRegisterClick={() => setShowRegister(true)} onBackToLanding={() => { navigateTo('/'); setShowLanding(true); }} />;
-    }
-    return (
-      <LandingPage
-        onLoginClick={() => setShowLanding(false)}
-        onRegisterClick={() => { setShowLanding(false); setShowRegister(true); }}
-        onLoginSuccess={login}
-      />
-    );
+    // }
+    // return (
+    //   <LandingPage
+    //     onLoginClick={() => setShowLanding(false)}
+    //     onRegisterClick={() => { setShowLanding(false); setShowRegister(true); }}
+    //     onLoginSuccess={login}
+    //   />
+    // );
   }
 
   // Check if Super Admin

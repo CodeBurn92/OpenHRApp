@@ -2,6 +2,7 @@ import { handler as registerHandler } from '../register/index.ts';
 import { handler as createEmployeeHandler } from '../create-employee/index.ts';
 import { handler as adminResetPasswordHandler } from '../admin-reset-password/index.ts';
 import { handler as assignUsernameHandler } from '../assign-username/index.ts';
+import { handler as enableEmployeeLoginHandler } from '../enable-employee-login/index.ts';
 import { handler as adminVerifyEmployeeHandler } from '../admin-verify-employee/index.ts';
 import { handler as autoCloseSessionsHandler } from '../cron-auto-close-sessions/index.ts';
 import { handler as updateEmployeeProfileHandler } from '../update-employee-profile/index.ts';
@@ -36,6 +37,9 @@ Deno.serve(async (req: Request) => {
   }
   if (path === '/functions/v1/assign-username' || path === '/assign-username') {
     return assignUsernameHandler(req);
+  }
+  if (path === '/functions/v1/enable-employee-login' || path === '/enable-employee-login') {
+    return enableEmployeeLoginHandler(req);
   }
   if (path === '/functions/v1/admin-verify-employee' || path === '/admin-verify-employee') {
     return adminVerifyEmployeeHandler(req);

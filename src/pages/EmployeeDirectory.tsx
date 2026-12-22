@@ -398,7 +398,8 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
     try {
       if (editingId) {
         console.log('[EmployeeDirectory] Updating employee:', editingId);
-        await hrService.updateProfile(editingId, formState as any, { useAdminProfileFunction: true });
+        const updates = editingHasLogin ? formState : { ...formState, username: '', password: '' };
+        await hrService.updateProfile(editingId, updates as any, { useAdminProfileFunction: true });
       } else {
         await hrService.createEmployeeProfile(formState as any);
         showToast(`${formState.name} profile created`, 'success');
@@ -409,6 +410,30 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
     } catch (err: any) {
       console.error('[EmployeeDirectory] Submit error:', err);
       setFormError(err.message || 'Operation failed. Check server logs.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleEnableLogin = async () => {
+    if (!isAdmin || !editingId || editingHasLogin) return;
+    setIsSubmitting(true);
+    setFormError(null);
+    try {
+      const result = await hrService.enableEmployeeLogin(
+        editingId,
+        formState.username,
+        formState.password,
+      );
+      await fetchEmployees();
+      setShowModal(false);
+      setFormState(current => ({ ...current, password: '' }));
+      showToast(
+        result.warning || `${formState.name} login enabled. Share the username and password directly.`,
+        'success',
+      );
+    } catch (err: any) {
+      setFormError(err.message || 'Could not enable employee login access.');
     } finally {
       setIsSubmitting(false);
     }
@@ -918,11 +943,48 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
                             <p className="text-[10px] text-slate-400 px-1">Usernames are unique across all organizations. This employee signs in with username and password.</p>
                     </div>
                   </>
+                ) : editingId ? (
+                  <div className="md:col-span-2 rounded-2xl border border-blue-100 bg-blue-50 p-5 space-y-4">
+                    <p className="text-xs leading-relaxed text-blue-800">
+                      This employee profile has no login account. Set a username and initial password to enable sign-in; share them directly. No invitation or email is sent.
+                    </p>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="space-y-1.5">
+                        <label className="text-[10px] font-semibold text-slate-500 uppercase tracking-widest px-1">Login Username</label>
+                        <input
+                          type="text"
+                          autoComplete="off"
+                          minLength={3}
+                          maxLength={30}
+                          pattern="[A-Za-z0-9][A-Za-z0-9._-]{1,28}[A-Za-z0-9]"
+                          className="w-full px-5 py-4 bg-white border border-blue-200 rounded-2xl font-bold text-sm outline-none focus:ring-4 focus:ring-primary-light"
+                          value={formState.username}
+                          onChange={e => setFormState({ ...formState, username: e.target.value })}
+                          placeholder="Choose a username"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <label className="text-[10px] font-semibold text-slate-500 uppercase tracking-widest px-1">Initial Password</label>
+                        <div className="relative">
+                          <input
+                            type={showPassword ? 'text' : 'password'}
+                            autoComplete="new-password"
+                            minLength={8}
+                            className="w-full px-5 py-4 bg-white border border-blue-200 rounded-2xl font-bold text-sm outline-none focus:ring-4 focus:ring-primary-light"
+                            value={formState.password}
+                            onChange={e => setFormState({ ...formState, password: e.target.value })}
+                            placeholder="At least 8 characters"
+                          />
+                          <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400">
+                            {showPassword ? <EyeOff size={16}/> : <Eye size={16}/>}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 ) : (
                   <div className="md:col-span-2 rounded-2xl border border-blue-100 bg-blue-50 p-4 text-xs leading-relaxed text-blue-800">
-                    {editingId
-                      ? 'This employee profile does not have login access. Profile details can be managed here without creating an account.'
-                      : 'This creates an employee profile only. No invitation, username, password, or login account is created.'}
+                    This creates an employee profile only. No invitation, username, password, or login account is created.
                   </div>
                 )}
                 
@@ -1014,6 +1076,17 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
                    {isSubmitting ? <RefreshCw className="animate-spin" size={18} /> : <Save size={18} />}
                    {editingId ? 'Update Profile' : 'Create Profile'}
                 </button>
+                {editingId && !editingHasLogin && (
+                  <button
+                    type="button"
+                    disabled={isSubmitting}
+                    onClick={handleEnableLogin}
+                    className="flex-1 py-5 bg-emerald-600 text-white rounded-xl font-semibold uppercase text-[11px] tracking-widest shadow-xl flex items-center justify-center gap-3 hover:bg-emerald-700 disabled:opacity-50"
+                  >
+                    {isSubmitting ? <RefreshCw className="animate-spin" size={18} /> : <Key size={18} />}
+                    Enable Login
+                  </button>
+                )}
               </div>
             </form>
           </div>
