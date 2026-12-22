@@ -46,8 +46,8 @@ export async function handler(req: Request): Promise<Response> {
       .single();
 
     if (profileErr || !callerProfile) return jsonError(403, 'Caller profile not found');
-    if (!['ADMIN', 'HR', 'SUPER_ADMIN'].includes(callerProfile.role)) {
-      return jsonError(403, 'Only ADMIN or HR can delete employees');
+    if (!['ADMIN', 'SUPER_ADMIN'].includes(callerProfile.role)) {
+      return jsonError(403, 'Only organization Admin or Super Admin can delete employees');
     }
 
     const body = await req.json().catch(() => ({}));

@@ -326,17 +326,17 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
   };
 
   const handleDelete = (emp: Employee) => {
-    if (!isAdmin || emp.id === user.id) return;
+    if (!isOrganizationAdmin || emp.id === user.id) return;
     setConfirmAction({ type: 'delete', employee: emp });
   };
 
   const handleOffboard = (emp: Employee) => {
-    if (!isAdmin || emp.id === user.id) return;
+    if (!isOrganizationAdmin || emp.id === user.id) return;
     setConfirmAction({ type: 'offboard', employee: emp });
   };
 
   const handleReactivate = (emp: Employee) => {
-    if (!isAdmin || emp.id === user.id) return;
+    if (!isOrganizationAdmin || emp.id === user.id) return;
     setConfirmAction({ type: 'reactivate', employee: emp });
   };
 
@@ -761,7 +761,7 @@ const EmployeeDirectory: React.FC<EmployeeDirectoryProps> = ({ user, selectedEmp
                       <button onClick={() => handleActivate(emp)} title="Approve account" className="p-1.5 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-md transition-all"><BadgeCheck size={14} /></button>
                     )}
                     <button onClick={() => handleOpenEdit(emp)} className="p-1.5 text-slate-400 hover:text-primary hover:bg-white rounded-md transition-all"><Edit size={14} /></button>
-                    {emp.id !== user.id && (
+                    {isOrganizationAdmin && emp.id !== user.id && (
                       <>
                         {emp.status === 'INACTIVE' ? (
                           <button onClick={() => handleReactivate(emp)} title="Reactivate employee" className="p-1.5 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-md transition-all"><UserCheck size={14} /></button>
