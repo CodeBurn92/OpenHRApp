@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filterAuditAttendance, getDateRangeFromPreset, calculateWorkingHours, formatWorkingHours } from '../attendanceUtils';
+import { filterAuditAttendance, getDateRangeFromPreset } from '../attendanceUtils';
 import { Attendance, Employee } from '../../types';
 
 describe('filterAuditAttendance', () => {
@@ -30,7 +30,6 @@ describe('filterAuditAttendance', () => {
 
     expect(filterAuditAttendance(logs, employees).map(log => log.id)).toEqual(['1']);
   });
-
 });
 
 describe('getDateRangeFromPreset', () => {
@@ -45,31 +44,5 @@ describe('getDateRangeFromPreset', () => {
       startDate: '2026-01-01',
       endDate: '2026-12-22',
     });
-  });
-});
-
-describe('working hours', () => {
-  it('sums completed workdays and ignores active or invalid records', () => {
-    const logs = [
-      { id: '1', employeeId: 'employee-1', date: '2026-12-22', checkIn: '09:00', checkOut: '18:30' },
-      { id: '2', employeeId: 'employee-1', date: '2026-12-21', checkIn: '10:15', checkOut: '17:45' },
-      { id: '3', employeeId: 'employee-2', date: '2026-12-22', checkIn: '12:00', checkOut: '-' },
-    ] as Attendance[];
-
-    const minutes = calculateWorkingHours(
-      logs,
-      new Date(2026, 11, 21, 18, 0, 0),
-    );
-    expect(minutes).toBe(1020);
-    expect(formatWorkingHours(minutes)).toBe('17h');
-  });
-
-  it('includes elapsed time for an active session on today', () => {
-    const now = new Date(2026, 11, 22, 15, 30, 0);
-    const logs = [
-      { id: '1', employeeId: 'employee-1', date: '2026-12-22', checkIn: '09:15', checkOut: '-' },
-    ] as Attendance[];
-
-    expect(formatWorkingHours(calculateWorkingHours(logs, now))).toBe('6h 15m');
   });
 });

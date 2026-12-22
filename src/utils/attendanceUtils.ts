@@ -111,35 +111,6 @@ export const calculateDuration = (start: string, end: string): string => {
   return (diffMins / 60).toFixed(1);
 };
 
-export const calculateWorkingHours = (logs: Attendance[], now: Date = new Date()): number => {
-  const nowIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  const nowMinutes = now.getHours() * 60 + now.getMinutes();
-  return logs.reduce((total, log) => {
-    if (!log.checkIn || log.checkIn === '-') return total;
-    const [startHour, startMinute] = log.checkIn.split(':').map(Number);
-    if (![startHour, startMinute].every(Number.isFinite)) {
-      return total;
-    }
-
-    if (!log.checkOut || log.checkOut === '-') {
-      if (log.date !== nowIso) return total;
-      const minutes = nowMinutes - (startHour * 60 + startMinute);
-      return total + (minutes > 0 ? minutes : 0);
-    }
-
-    const [endHour, endMinute] = log.checkOut.split(':').map(Number);
-    if (![startHour, startMinute, endHour, endMinute].every(Number.isFinite)) return total;
-
-    const minutes = (endHour * 60 + endMinute) - (startHour * 60 + startMinute);
-    return total + (minutes > 0 ? minutes : 0);
-  }, 0);
-};
-
-export const formatWorkingHours = (minutes: number): string => {
-  const hours = Math.floor(minutes / 60);
-  const remainingMinutes = minutes % 60;
-  return remainingMinutes > 0 ? `${hours}h ${remainingMinutes}m` : `${hours}h`;
-};
 
 /**
  * Resolves a period preset to ISO date strings.
