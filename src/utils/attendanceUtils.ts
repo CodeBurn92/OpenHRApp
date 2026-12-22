@@ -78,12 +78,13 @@ export const filterAuditAttendance = (
   logs: Attendance[],
   employees: Employee[],
 ): Attendance[] => {
+  const employeeIds = new Set(employees.map(employee => employee.id));
   const privilegedIds = new Set(
     employees
       .filter(employee => ['ADMIN', 'HR', 'SUPER_ADMIN'].includes(String(employee.role || '').toUpperCase()))
       .map(employee => employee.id),
   );
-  return logs.filter(log => !privilegedIds.has(log.employeeId));
+  return logs.filter(log => employeeIds.has(log.employeeId) && !privilegedIds.has(log.employeeId));
 };
 
 /**

@@ -18,6 +18,19 @@ describe('filterAuditAttendance', () => {
     expect(filterAuditAttendance(logs, employees).map(log => log.id)).toEqual(['3']);
   });
 
+  it('excludes attendance from deleted or stale employee IDs', () => {
+    const employees = [
+      { id: 'employee-1', role: 'EMPLOYEE' },
+      { id: 'employee-2', role: 'EMPLOYEE' },
+    ] as Employee[];
+    const logs = [
+      { id: '1', employeeId: 'employee-1', date: '2026-12-22' },
+      { id: '2', employeeId: 'deleted-employee', date: '2026-12-22' },
+    ] as Attendance[];
+
+    expect(filterAuditAttendance(logs, employees).map(log => log.id)).toEqual(['1']);
+  });
+
   describe('getDateRangeFromPreset', () => {
     it('clamps current period presets to the current date', () => {
       const today = new Date(2026, 11, 22, 12, 0, 0);

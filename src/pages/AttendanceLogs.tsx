@@ -49,8 +49,13 @@ const AttendanceLogs: React.FC<AttendanceLogsProps> = ({ user, viewMode = 'MY', 
   const [employeeFilter, setEmployeeFilter] = useState('ALL');
   const [deptFilter, setDeptFilter] = useState('ALL');
   const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc');
-  const [dateFrom, setDateFrom] = useState('');
-  const [dateTo, setDateTo] = useState('');
+  const getLocalIsoDate = (date: Date) =>
+    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  const [dateFrom, setDateFrom] = useState(() => {
+    const today = new Date();
+    return getLocalIsoDate(new Date(today.getFullYear(), today.getMonth(), 1));
+  });
+  const [dateTo, setDateTo] = useState(() => getLocalIsoDate(new Date()));
   
   const [selectedLog, setSelectedLog] = useState<Attendance | null>(null);
   const [editState, setEditState] = useState<Partial<Attendance>>({});
@@ -91,7 +96,7 @@ const AttendanceLogs: React.FC<AttendanceLogsProps> = ({ user, viewMode = 'MY', 
           );
           setEmployees(auditEmployees);
           setDepartments(Array.from(new Set(auditEmployees.map(employee => employee.department).filter(Boolean) as string[])));
-          setLogs(filterAuditAttendance(allAttendance, fetchedEmployees));
+          setLogs(filterAuditAttendance(allAttendance, auditEmployees));
         } else if (isManager) {
           const managedEmployees = fetchedEmployees.filter(e => 
             (user.teamId && e.teamId === user.teamId) || 
@@ -268,11 +273,20 @@ const AttendanceLogs: React.FC<AttendanceLogsProps> = ({ user, viewMode = 'MY', 
 
   const auditSummary = useMemo(() => {
     const records = filteredAndSortedLogs;
+    const presentIds = new Set(records
+      .filter(record => record.status !== 'ABSENT' && record.status !== 'LEAVE')
+      .map(record => record.employeeId));
+    const absentIds = new Set(records
+      .filter(record => record.status === 'ABSENT')
+      .map(record => record.employeeId));
+    const activeIds = new Set(records
+      .filter(record => record.checkIn && record.checkIn !== '-' && (!record.checkOut || record.checkOut === '-'))
+      .map(record => record.employeeId));
     return {
       people: new Set(records.map(record => record.employeeId)).size,
-      present: records.filter(record => record.status !== 'ABSENT' && record.status !== 'LEAVE').length,
-      absent: records.filter(record => record.status === 'ABSENT').length,
-      active: records.filter(record => record.checkIn && record.checkIn !== '-' && (!record.checkOut || record.checkOut === '-')).length,
+      present: presentIds.size,
+      absent: absentIds.size,
+      active: activeIds.size,
     };
   }, [filteredAndSortedLogs]);
 
@@ -425,8 +439,9 @@ const AttendanceLogs: React.FC<AttendanceLogsProps> = ({ user, viewMode = 'MY', 
               setSearchTerm('');
               setEmployeeFilter('ALL');
               setDeptFilter('ALL');
-              setDateFrom('');
-              setDateTo('');
+              const today = new Date();
+              setDateFrom(getLocalIsoDate(new Date(today.getFullYear(), today.getMonth(), 1)));
+              setDateTo(getLocalIsoDate(today));
             }}
             className="text-xs font-bold text-primary hover:text-primary-hover"
           >
