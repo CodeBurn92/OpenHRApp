@@ -111,6 +111,27 @@ export const calculateDuration = (start: string, end: string): string => {
   return (diffMins / 60).toFixed(1);
 };
 
+export const calculateWorkingHours = (logs: Attendance[]): number => {
+  return logs.reduce((total, log) => {
+    if (!log.checkIn || log.checkIn === '-' || !log.checkOut || log.checkOut === '-') {
+      return total;
+    }
+
+    const [startHour, startMinute] = log.checkIn.split(':').map(Number);
+    const [endHour, endMinute] = log.checkOut.split(':').map(Number);
+    if (![startHour, startMinute, endHour, endMinute].every(Number.isFinite)) return total;
+
+    const minutes = (endHour * 60 + endMinute) - (startHour * 60 + startMinute);
+    return total + (minutes > 0 ? minutes : 0);
+  }, 0);
+};
+
+export const formatWorkingHours = (minutes: number): string => {
+  const hours = Math.floor(minutes / 60);
+  const remainingMinutes = minutes % 60;
+  return remainingMinutes > 0 ? `${hours}h ${remainingMinutes}m` : `${hours}h`;
+};
+
 /**
  * Resolves a period preset to ISO date strings.
  * Presets: 'THIS_WEEK' | 'THIS_MONTH' | 'THIS_YEAR' | 'LAST_MONTH' | 'LAST_YEAR'

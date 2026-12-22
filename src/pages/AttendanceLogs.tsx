@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { hrService } from '../services/hrService';
 import { Attendance, Employee, AppConfig } from '../types';
-import { consolidateAttendance, calculatePunctuality, calculateDuration, isNoLocationRecord, filterAuditAttendance } from '../utils/attendanceUtils';
+import { consolidateAttendance, calculatePunctuality, calculateDuration, isNoLocationRecord, filterAuditAttendance, calculateWorkingHours, formatWorkingHours } from '../utils/attendanceUtils';
 import HelpButton from '../components/onboarding/HelpButton';
 import { useToast } from '../context/ToastContext';
 
@@ -287,6 +287,7 @@ const AttendanceLogs: React.FC<AttendanceLogsProps> = ({ user, viewMode = 'MY', 
       present: presentIds.size,
       absent: absentIds.size,
       active: activeIds.size,
+      workingHours: formatWorkingHours(calculateWorkingHours(records)),
     };
   }, [filteredAndSortedLogs]);
 
@@ -323,12 +324,13 @@ const AttendanceLogs: React.FC<AttendanceLogsProps> = ({ user, viewMode = 'MY', 
       </header>
 
       {isAuditMode && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
           {[
             { label: 'Employees', value: auditSummary.people, icon: Users, tone: 'bg-slate-50 text-slate-700' },
             { label: 'Present', value: auditSummary.present, icon: CheckCircle2, tone: 'bg-emerald-50 text-emerald-700' },
             { label: 'Absent', value: auditSummary.absent, icon: UserX, tone: 'bg-rose-50 text-rose-700' },
             { label: 'Active', value: auditSummary.active, icon: CircleDashed, tone: 'bg-blue-50 text-blue-700' },
+            { label: 'Working Hours', value: auditSummary.workingHours, icon: Clock, tone: 'bg-indigo-50 text-indigo-700' },
           ].map(metric => (
             <div key={metric.label} className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
               <div className="flex items-center justify-between">
@@ -504,6 +506,13 @@ const AttendanceLogs: React.FC<AttendanceLogsProps> = ({ user, viewMode = 'MY', 
                         <Clock size={12} className="text-primary" />
                         <span className="text-[10px] font-semibold uppercase tracking-tight">{log.checkIn || '--:--'} — {log.checkOut || 'Active'}</span>
                       </div>
+                      {log.checkIn && log.checkIn !== '-' && log.checkOut && log.checkOut !== '-' && (
+                        <div className="flex items-center gap-1.5">
+                          <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[9px] font-bold">
+                            {calculateDuration(log.checkIn, log.checkOut)} hrs
+                          </span>
+                        </div>
+                      )}
                       <div className="flex items-center gap-1.5 truncate max-w-[150px]">
                         <MapPin size={12} className="text-rose-500" />
                         <span className="text-[10px] font-semibold uppercase tracking-tight truncate">{log.location?.address || 'Unknown'}</span>
