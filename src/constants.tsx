@@ -202,7 +202,7 @@ export const TIMEZONE_OPTIONS = [
 ];
 
 export const DEFAULT_CONFIG: AppConfig = {
-  companyName: "PeopleSphere Solutions Ltd.",
+  companyName: "PeopleSphere",
   timezone: "UTC",
   currency: "USD",
   dateFormat: "DD/MM/YYYY",
